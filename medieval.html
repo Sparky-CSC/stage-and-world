@@ -310,6 +310,48 @@ const SCENES = {
     };
   },
 
+  /* Renaissance: a court hall with a Serlian perspective street on a raised stage (Brockett 1974, pp. 116–117;
+     Hartnoll p. 56), the duke's chair at the ideal viewpoint, and a commedia booth stage where Arlecchino waits. */
+  renaissance({THREE, scene, add, M}){
+    const ground = add(new THREE.PlaneGeometry(500, 500), M(0x5a4a3a), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+    const floor = add(new THREE.PlaneGeometry(30, 34), M(0xb08d5e), 0, 0.02, -2, false); floor.rotation.x = -Math.PI / 2;
+    for (let x = -14; x <= 14; x += 2) { const t = add(new THREE.PlaneGeometry(0.05, 34), M(0x8a6a44), x, 0.03, -2, false); t.rotation.x = -Math.PI / 2; }
+    const wall = M(0x7a2f2a), gold = M(0xc9a24a);
+    add(new THREE.BoxGeometry(32, 14, 0.6), wall, 0, 7, 15); add(new THREE.BoxGeometry(0.6, 14, 34), wall, -15.5, 7, -2); add(new THREE.BoxGeometry(0.6, 14, 34), wall, 15.5, 7, -2);
+    for (const x of [-15.1, 15.1]) for (let z = -14; z <= 12; z += 6.5) add(new THREE.BoxGeometry(0.3, 12, 0.5), gold, x, 6, z);
+    /* the raised perspective stage: houses shrink toward a vanishing point */
+    add(new THREE.BoxGeometry(24, 1.4, 12), M(0x6e5538), 0, 0.7, -13);
+    const plaster = [0xe8dcc0, 0xd9b98a, 0xc9a074].map(c => M(c));
+    for (const side of [-1, 1]) for (let k = 0; k < 5; k++) {
+      const s = 1 - k * 0.17, z = -8 - k * 2.3, x = side * (8 - k * 1.45);
+      add(new THREE.BoxGeometry(2.6 * s, 8 * s, 2 * s), plaster[k % 3], x, 1.4 + 4 * s, z);
+      add(new THREE.BoxGeometry(0.8 * s, 1.2 * s, 0.05), M(0x3b2a1e), x - side * 1.31 * s, 1.4 + 2.2 * s, z);
+    }
+    add(new THREE.BoxGeometry(6, 5, 0.3), M(0x7d9ac4), 0, 3.9, -19.2);   /* painted sky at the end of the street */
+    /* the ruler's chair: the one seat where the perspective looks right */
+    add(new THREE.BoxGeometry(1.4, 0.6, 1.2), gold, 0, 0.9, 9); add(new THREE.BoxGeometry(1.4, 2.4, 0.2), wall, 0, 1.8, 9.6); add(new THREE.BoxGeometry(5, 0.6, 4), M(0x5a3a2a), 0, 0.3, 9.5);
+    /* commedia booth: trestle platform and painted curtain, stage left */
+    add(new THREE.BoxGeometry(6, 1.6, 4), M(0x8a6a44), -10, 0.8, 3); add(new THREE.BoxGeometry(6, 4, 0.15), M(0x2f5a7a), -10, 3.6, 4.9);
+    for (const x of [-13, -7]) add(new THREE.CylinderGeometry(0.1, 0.1, 5.6, 6), M(0x5a3a2a), x, 2.8, 4.9);
+    /* Arlecchino, master of lazzi: patchwork diamonds, black half-mask, slapstick */
+    const ar = new THREE.Group(), cols = [0xc9302c, 0x2f8a3a, 0x2f5aa8, 0xe8c44a].map(c => M(c));
+    for (let k = 0; k < 8; k++) { const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), cols[k % 4]); d.position.set((k % 2 ? 0.22 : -0.22), 0.6 + Math.floor(k / 2) * 0.36, 0.05); ar.add(d); }
+    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 8), cols[2]); legs.position.y = 0.45; ar.add(legs);
+    const headA = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), M(0xd9a77a)); headA.position.y = 2.2; ar.add(headA);
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0x1a1410)); mask.position.set(0, 2.18, 0.05); mask.rotation.x = Math.PI / 2.2; ar.add(mask);
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.25, 12), M(0xe8e1d2)); hat.position.y = 2.55; ar.add(hat);
+    const stick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.2, 0.18), M(0x8a5a32)); stick.position.set(0.55, 1.4, 0.2); stick.rotation.z = -0.5; ar.add(stick);
+    const eyes = [-0.12, 0.12].map(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({color: 0xf2b84b})); e.position.set(x, 2.25, 0.36); ar.add(e); return e; });
+    ar.position.set(-10, 1.6, 3); ar.rotation.y = 0.6;
+    return {
+      floors: [ground, floor], ghost: {x: 0, z: 0}, spawn: {x: 0, z: 7, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-13.5, Math.min(13.5, p.x)); p.z = Math.max(-6.5, Math.min(13.5, p.z)); if (p.x < -6.5 && p.z > 0.6 && p.z < 5.5) p.x = -6.5; },
+      propSlot(i, n){ const a = Math.PI * 0.2 + (i / Math.max(1, n - 1)) * Math.PI * 0.6; return [Math.cos(a) * 5, -Math.sin(a) * 4 + 0.5]; },
+      houseSlot(i, n){ const x = -11 + (i / Math.max(1, n - 1)) * 22; return {x, y: 7 + (i % 2) * 1.4, z: 14.4, lx: x, lz: 0}; },
+      boss: {group: ar, eyes, y: 1.6, size: 1.25, animate(now){ ar.rotation.y = 0.6 + Math.sin(now / 300) * 0.4; stick.rotation.z = -0.5 + Math.sin(now / 150) * 0.5; }}
+    };
+  },
+
   /* Rome: a stone theatre after the Theatre of Pompey (Brockett 1974, pp. 59–62): a semicircular cavea and orchestra,
      a raised stage (pulpitum) whose front lies on the orchestra's diameter, a tall columned scaenae frons,
      a temple of Venus at the top of the seating, and canvas awnings (vela). */

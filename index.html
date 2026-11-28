@@ -2346,6 +2346,7 @@ if (SECTION_JUST_SET) setTimeout(() => toast("Your instructor's settings are on.
   $("#resetTitle").textContent = "Replay " + (room === "all" ? "all rooms" : name);
   $("#resetMsg").innerHTML = `Your instructor sent a reset for <b>${esc(name)}</b>. This clears the boss, missions, Cue Board and the fragment for ${room === "all" ? "every room" : "this room"} so you can replay it. <b>Your notes and written work are kept.</b>`;
   const dlg = $("#resetDlg"); window.RESET_SHOWN = true;   /* the welcome-back dialog waits */
+  dlg.addEventListener("close", () => { const h = $("header h1") || $("h1"); h.setAttribute("tabindex", "-1"); h.focus(); }, {once: true});   /* opened on load, so there is no opener to return focus to */
   $("#resetSaveFirst").onclick = () => { download(`StageWorld_progress_${safeName()}.json`, JSON.stringify(S, null, 1), "application/json"); toast("Progress file saved."); };
   $("#resetCancel").onclick = () => dlg.close();
   $("#resetGo").onclick = () => { if (S.game) { if (room === "all") S.game = {}; else delete S.game[room]; } save(); markResetUsed(nonce); dlg.close(); toast("Reset done. The room is ready to replay."); };

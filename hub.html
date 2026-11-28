@@ -492,7 +492,7 @@ async function open3D(){
   /* the doors: a horseshoe upstage in history order, stage left to stage right */
   const label = (text, color) => { const c = document.createElement("canvas"); c.width = 512; c.height = 156; const g = c.getContext("2d"); g.fillStyle = "#0a0908"; g.fillRect(0, 0, 512, 156); g.strokeStyle = color; g.lineWidth = 8; g.strokeRect(4, 4, 504, 148);   /* solid plate, light text: well over 4.5:1 */
     g.fillStyle = "#f4efe6"; g.font = "bold 64px Atkinson Hyperlegible, sans-serif"; g.textAlign = "center"; g.fillText(text[0], 256, 70, 492); g.font = "46px Atkinson Hyperlegible, sans-serif"; g.fillText(text[1], 256, 128, 492);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false})); sp.renderOrder = 10; sp.scale.set(3.3, 1.0, 1); return sp; };
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, fog: false, sizeAttenuation: false})); sp.renderOrder = 10; sp.scale.set(0.218, 0.066, 1); return sp; };   /* fixed screen size (~36 px tall at 1024x768): near labels no longer grow over their neighbours */
   const SHORT = {ancient: "Ancient Worlds", greece: "Classical Greece", rome: "Rome & India", medieval: "Medieval Worlds", renaissance: "Renaissance", golden: "Golden Ages", enlightenment: "Enlightenment", romantic: "Romanticism", realism: "Realism", modern: "Modernism", postwar: "Postwar", contemporary: "Contemporary"};
   const doors = ORDER.map((id, i) => {
     const a = Math.PI * 0.1 + (i / (ORDER.length - 1)) * Math.PI * 0.8, x = -Math.cos(a) * 8, z = -1 - Math.sin(a) * 6;
@@ -540,7 +540,7 @@ async function open3D(){
     if (st === "off") { say("Your instructor has set this room aside."); return; }
     if (st === "locked") { say(`${R.name} opens after the room before it is complete.`); return; }
     promptOpener = document.activeElement; $("#promptTxt").textContent = `Enter ${R.name}: ${R.venue}?`; $("#promptGo").href = R.file; $("#prompt3d").hidden = false; $("#promptGo").focus(); }
-  function closePrompt(){ $("#prompt3d").hidden = true; (promptOpener && document.contains(promptOpener) ? promptOpener : $("#doors3d")).focus(); }
+  function closePrompt(){ $("#prompt3d").hidden = true; (promptOpener && promptOpener !== document.body && document.contains(promptOpener) ? promptOpener : $("#doors3d")).focus(); }   /* a mouse click leaves the body as the opener */
   $("#promptStay").onclick = closePrompt;
   /* the Blackout: dark rolls in at the finale, each won call relights a third of the doors, the win brings everything up (slow fades; instant with reduce motion) */
   let dark = 0, darkTarget = 0;

@@ -908,14 +908,15 @@ function renderBook(){
   ex.forEach(t => updateWc("bk-" + t.id, "wc-" + t.id));
 }
 function renderCue(){
-  const ex = examined(), seen = WO.filter(w => G.lensSeen[w.id]);
+  /* only props that link to an event in this house can light a cue, so only those are offered */
+  const ex = examined().filter(t => (t.w || []).some(x => W[x])), seen = WO.filter(w => G.lensSeen[w.id]);
   const lit = G.cues.map(c => `<li>✓ ${esc(T[c[0]]?.t || c[0])} ⟷ ${esc(W[c[1]]?.t || c[1])}</li>`).join("");
   $("#cueBody").innerHTML = (!G.lensUsed || !seen.length) ? `<p class="banner warn">First use the Lens (L) and examine at least one world event in the house.</p>` : `
     <div><label class="lbl" for="cueT">On the stage</label><select id="cueT">${ex.map(t => `<option value="${t.id}">${esc(t.t)} (${esc(t.d)})</option>`).join("")}</select></div>
     <div><label class="lbl" for="cueW">In the world</label><select id="cueW">${seen.map(w => `<option value="${w.id}">${esc(w.t)} (${esc(w.d)})</option>`).join("")}</select></div>
     <div class="row"><button class="btn primary" type="button" id="callCue">Standby… Go</button></div><div id="cueMsg" aria-live="polite"></div>`;
   $("#cueBody").insertAdjacentHTML("beforeend", `<h3>Cues called (${G.cues.length}/${NEED.cues})</h3><ul>${lit || "<li class='muted'>None yet.</li>"}</ul>`);
-  if (!ex.length && G.lensUsed) $("#cueBody").innerHTML = `<p class="banner warn">Examine a prop on the stage first.</p>`;
+  if (!ex.length && G.lensUsed) $("#cueBody").innerHTML = `<p class="banner warn">Examine a prop that connects to an event in this house.</p>`;
 }
 document.addEventListener("click", e => {
   if (e.target.id === "mToggle") { $("#missions").classList.toggle("collapsed"); renderMissions(); return; }

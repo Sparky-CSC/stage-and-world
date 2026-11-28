@@ -352,6 +352,41 @@ const SCENES = {
     };
   },
 
+  /* Golden Ages: an open-air London playhouse like the Globe (Brockett 1974, p. 152): three tiers of galleries around a yard,
+     a thrust stage with two pillars holding up the "heavens", and the tiring-house wall behind. */
+  golden({THREE, scene, add, M}){
+    const ground = add(new THREE.PlaneGeometry(500, 500), M(0x6f7a52), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+    const yard = add(new THREE.CircleGeometry(12.5, 20), M(0x8f7a5a), 0, 0.02, 0, false); yard.rotation.x = -Math.PI / 2;
+    const oak = M(0x6b4a2e), plaster = M(0xe6dcc6), thatch = M(0xb79a5a);
+    for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2, x = Math.cos(a) * 14, z = Math.sin(a) * 14;
+      const seg = add(new THREE.BoxGeometry(4.5, 12, 3), plaster, x, 6, z); seg.rotation.y = -a + Math.PI / 2;
+      for (const y of [0.2, 4, 8, 12]) { const b = add(new THREE.BoxGeometry(4.6, 0.25, 3.1), oak, x, y, z); b.rotation.y = -a + Math.PI / 2; }
+      const r = add(new THREE.BoxGeometry(4.8, 0.4, 4.2), thatch, Math.cos(a) * 14.3, 12.4, Math.sin(a) * 14.3); r.rotation.y = -a + Math.PI / 2; r.rotation.x = 0.25; }
+    /* thrust stage, pillars, heavens, tiring house */
+    add(new THREE.BoxGeometry(13, 1.5, 8), oak, 0, 0.75, -7);
+    for (const x of [-4.5, 4.5]) add(new THREE.CylinderGeometry(0.35, 0.4, 8, 10), M(0x8a5a3a), x, 5, -5);
+    add(new THREE.BoxGeometry(12, 0.4, 7), M(0x2a3a6a), 0, 9.2, -8);
+    add(new THREE.BoxGeometry(16, 11, 1), M(0xcdb68e), 0, 5.5, -11.5);
+    for (const x of [-4, 0, 4]) add(new THREE.BoxGeometry(2, 3.2, 0.3), M(0x2b2117), x, 3.1, -10.9);
+    const flag = add(new THREE.PlaneGeometry(2.4, 1.4), new THREE.MeshStandardMaterial({color: 0xb83a2a, side: THREE.DoubleSide}), 1.2, 17, -12, false);
+    add(new THREE.CylinderGeometry(0.06, 0.06, 6, 6), oak, 0, 14, -12);
+    /* the Edict of 1642: a giant proclamation with Parliament's seal */
+    const ed = new THREE.Group();
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(4, 5.5, 0.08), M(0xeadfc2)); sheet.position.y = 3.2; ed.add(sheet);
+    for (const y of [0.45, 5.95]) { const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 4.4, 12), M(0xd9cba8)); roll.rotation.z = Math.PI / 2; roll.position.y = y; ed.add(roll); }
+    for (let k = 0; k < 7; k++) { const line = new THREE.Mesh(new THREE.BoxGeometry(3 - (k % 3) * 0.4, 0.08, 0.02), M(0x3b2a1e)); line.position.set(0, 4.9 - k * 0.45, 0.06); ed.add(line); }
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.15, 16), new THREE.MeshBasicMaterial({color: 0xb0201a})); seal.rotation.x = Math.PI / 2; seal.position.set(0, 1.3, 0.1); ed.add(seal);
+    ed.position.set(0, 1.5, -8);
+    return {
+      floors: [ground, yard], ghost: {x: 0, z: -1.5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ if (p.z < -2.6) p.z = -2.6; const r = Math.hypot(p.x, p.z); if (r > 11.5) { p.x *= 11.5 / r; p.z *= 11.5 / r; } },
+      propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
+        const span = row ? 15 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1]; },
+      houseSlot(i, n){ const a = Math.PI * 0.18 + (i / Math.max(1, n - 1)) * Math.PI * 0.64, r = 12.4; return {x: Math.cos(a) * r, y: 6 + (i % 2) * 1.6, z: Math.sin(a) * r, lx: 0, lz: 0}; },
+      boss: {group: ed, eyes: [], y: 1.5, size: 1, animate(now){ ed.rotation.y = Math.sin(now / 900) * 0.15; flag.rotation.y = Math.sin(now / 400) * 0.3; }}
+    };
+  },
+
   /* Rome: a stone theatre after the Theatre of Pompey (Brockett 1974, pp. 59–62): a semicircular cavea and orchestra,
      a raised stage (pulpitum) whose front lies on the orchestra's diameter, a tall columned scaenae frons,
      a temple of Venus at the top of the seating, and canvas awnings (vela). */

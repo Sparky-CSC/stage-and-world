@@ -410,7 +410,7 @@ const SCENES = {
       floors: [ground, yard], ghost: {x: 0, z: -1.5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI, lensFrom: {x: 2, z: -6}, lensPitch: 0.32,
       clamp(p){ if (p.z < -2.6) p.z = -2.6; const r = Math.hypot(p.x, p.z); if (r > 11.5) { p.x *= 11.5 / r; p.z *= 11.5 / r; } },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
-        const span = row ? 15 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+        const span = row ? 11 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },   /* the nearer back row is narrower, so both ends stay in view */
       houseSlot(i, n){ const a = Math.PI * 0.25 + (i / Math.max(1, n - 1)) * Math.PI * 0.5, r = 12.4; return {x: Math.cos(a) * r, y: 6 + (i % 2) * 1.6, z: Math.sin(a) * r, lx: 0, lz: 0}; },
       boss: {group: ed, eyes: [], y: 1.5, size: 1, animate(now){ ed.rotation.y = Math.sin(now / 900) * 0.15; flag.rotation.y = Math.sin(now / 400) * 0.3; }}
     };

@@ -2492,8 +2492,8 @@ function openPause(mode){
   if (!pauseDlg.open) pauseDlg.showModal();
 }
 function resume(goBack){
-  if (pauseDlg.open) pauseDlg.close();
-  if (document.activeElement === document.body) $("#main").focus();   /* the welcome-back dialog opens on its own, with no opener to return to */
+  const a = document.activeElement; if (pauseDlg.open) pauseDlg.close();
+  if (a === document.body || pauseDlg.contains(a)) $("#main").focus();   /* the welcome-back dialog opens on its own, with no opener to return to */
   paused = false; lastTick = Date.now(); Sound.hold(false);
   if (!goBack) return;
   const v = S.lastView || {};

@@ -12,7 +12,7 @@
 /* Ghost Light look: a dark stage lit by a tungsten work light; theatre = spike-tape red, world = spike-tape blue. */
 :root{
   --bg:#100f0e; --surface:#1a1816; --surface-2:#242019; --ink:#efe9df; --muted:#a69c8f; --line:#3a342e;
-  --stage:#e5615a; --stage-soft:#3a1e1c; --stage-ink:#160b0a;
+  --stage:#ea6e67; --stage-soft:#3a1e1c; --stage-ink:#160b0a;
   --world:#64a3dc; --world-soft:#15283a;
   --gold:#f2b84b; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614;
   --focus:#f2b84b; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3);
@@ -28,8 +28,8 @@
     --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
     --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
     --world:#2a68a6; --world-soft:#e1ecf6;
-    --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
-    --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+    --gold:#8a5700; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+    --focus:#8a5700; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
     color-scheme:light;
   }
 }
@@ -37,8 +37,8 @@
   --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
   --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
   --world:#2a68a6; --world-soft:#e1ecf6;
-  --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
-  --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+  --gold:#8a5700; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+  --focus:#8a5700; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
   color-scheme:light;
 }
 :root[data-theme="velvet"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#1a0a0d; --surface:#261117; --surface-2:#32161e; --ink:#f7ebe6; --muted:#c7aaa3; --line:#4d232b; --stage:#ffb37a; --stage-soft:#3e2016; --world:#8fc7ff; --world-soft:#18283c; --gold:#e8c36a; --focus:#e8c36a; --masthead:#12060a; --masthead-ink:#f7ebe6;}
@@ -70,7 +70,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 :root[data-theme="dark"] .pip{background:rgba(0,0,0,.25)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pip{background:rgba(0,0,0,.25)}}
 .pip.done{background:#f2b84b}
-.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+.tabbar{display:flex;gap:4px;margin-top:16px;align-items:flex-end;flex-wrap:wrap}.tabs{display:flex;gap:4px;overflow-x:auto}.hbtns{display:flex;margin-left:auto;padding-bottom:4px}
+.skip{position:absolute;left:8px;top:-60px;z-index:999;background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;border:2px solid var(--focus)}.skip:focus{top:8px}
 .tab{background:transparent;border:0;color:inherit;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:600;opacity:.85;white-space:nowrap}
 .tab[aria-selected="true"]{background:var(--bg);color:var(--ink);opacity:1}
 .theme-btn{margin-left:auto;background:transparent;border:1px solid currentColor;color:inherit;border-radius:99px;padding:4px 12px;cursor:pointer;align-self:center;font-size:.85rem;opacity:.85}
@@ -298,6 +299,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to timeline</a>
 <header class="masthead">
   <div class="wrap">
     <div class="brand">
@@ -310,18 +312,22 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
     <div class="player" id="playerChip" aria-live="polite"></div>
   </div>
   <div class="wrap">
-    <div class="tabs" role="tablist">
+    <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" id="tab-timeline" aria-controls="panel-timeline" aria-selected="true">Timeline</button>
-      <button class="tab" role="tab" id="tab-assignment" aria-controls="panel-assignment" aria-selected="false">Assignment</button>
-      <button class="tab" role="tab" id="tab-submit" aria-controls="panel-submit" aria-selected="false">Submit</button>
+      <button class="tab" role="tab" id="tab-assignment" aria-controls="panel-assignment" aria-selected="false" tabindex="-1">Assignment</button>
+      <button class="tab" role="tab" id="tab-submit" aria-controls="panel-submit" aria-selected="false" tabindex="-1">Submit</button>
+    </div>
+    <div class="hbtns">
       <button class="theme-btn" id="pauseBtn" type="button">Pause</button>
       <button class="theme-btn" id="soundBtn" type="button" aria-pressed="false" style="margin-left:6px">Sound: off</button>
       <button class="theme-btn" id="themeBtn" type="button" style="margin-left:6px">Customize</button>
     </div>
+    </div>
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <!-- TIMELINE -->
   <section class="panel wrap" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
     <p class="lede"><strong>Theatre never happens in a vacuum.</strong> Each play, playhouse and performance tradition below sits beside the wars, plagues, revolutions and ideas of its time. <span style="color:var(--stage);font-weight:700">Red cards</span> are theatre history and <span style="color:var(--world);font-weight:700">blue cards</span> are world events. Hover over a card to light up its connections, and open it to read the full context.</p>
@@ -1379,7 +1385,7 @@ dlg.addEventListener("close", () => { if (lastFocus && document.contains(lastFoc
 
 /* ---------- Tabs ---------- */
 function activateTab(name){
-  $$(".tab").forEach(t => t.setAttribute("aria-selected", String(t.id === `tab-${name}`)));
+  $$(".tab").forEach(t => { const on = t.id === `tab-${name}`; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
   $$(".panel").forEach(p => p.hidden = p.id !== `panel-${name}`);
   if (name === "assignment") renderStage(S.stage || 1);
   if (name === "submit") renderSubmit();
@@ -1388,6 +1394,12 @@ function activateTab(name){
   window.scrollTo({top:0});
 }
 $$(".tab").forEach(t => t.addEventListener("click", () => activateTab(t.id.replace("tab-",""))));
+/* arrow-key roving between tabs (WAI-ARIA tabs pattern) */
+$(".tabs").addEventListener("keydown", e => {
+  const tabs = $$(".tab"), i = tabs.indexOf(document.activeElement); if (i < 0) return;
+  const j = {ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1}[e.key];
+  if (j === undefined) return; e.preventDefault(); tabs[j].focus(); activateTab(tabs[j].id.replace("tab-", ""));
+});
 
 /* ---------- Assignment UI ---------- */
 function renderStageNav(){
@@ -1687,7 +1699,7 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add
 /* ---------- Student customization (per device; never affects grading) ---------- */
 const THEME_LIST = [
   {id:"dark", name:"Ghost Light", note:"Dark stage, tungsten glow", c:["#100f0e","#e5615a","#64a3dc","#f2b84b"]},
-  {id:"light", name:"Work Lights", note:"Bright rehearsal room", c:["#eceef1","#b4322b","#2a68a6","#9a6100"]},
+  {id:"light", name:"Work Lights", note:"Bright rehearsal room", c:["#eceef1","#b4322b","#2a68a6","#8a5700"]},
   {id:"velvet", name:"Red Velvet", note:"Plush curtain and gold", c:["#1a0a0d","#ffb37a","#8fc7ff","#e8c36a"]},
   {id:"cabaret", name:"Weimar Cabaret", note:"Neon after midnight", c:["#0d0b12","#ff6fab","#4fd1c5","#f5d04a"]},
   {id:"blueprint", name:"Tech Blueprint", note:"Drafting-table blue", c:["#0b2340","#ffb86b","#9ee6ff","#ffe08a"]},

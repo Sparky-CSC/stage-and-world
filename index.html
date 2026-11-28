@@ -820,7 +820,7 @@ const THEATRE_ALL = [
    ctx:"Slavery was still legal in New York until 1827. In 1833, the year of Aldridge's London Othello, Britain abolished slavery in most of its empire. Even so, some London critics attacked Aldridge with racist abuse.",
    w:["w-abolitionuk"], q:"Why do you think a Black theatre performing Shakespeare was seen as a threat by some white New Yorkers?"},
   {id:"t-minstrelsy", cn:"Content note: this card discusses racist caricature (blackface minstrelsy). No images are shown.", y:1830, d:"c. 1828–1830s", t:"The Rise of Blackface Minstrelsy", r:"Americas", tags:["Minstrelsy","Racism","Popular theatre"],
-   desc:"White performer T. D. Rice's blackface song-and-dance “Jump Jim Crow” launched the minstrel show, which became America's most popular entertainment for decades. Blackface is dark makeup worn by a white performer to play a Black character; early performers darkened their skin with burnt cork. A minstrel show was a variety show of songs, dances and jokes in which performers in blackface mocked Black people. Minstrelsy spread degrading racist caricatures, and the name “Jim Crow” itself became a racial slur; by the late 1800s it was the common name for segregation laws and customs (Jim Crow Museum, Ferris State University). Its stereotypes shaped American popular culture for over a century.",
+   desc:"White performer T. D. Rice's blackface song-and-dance “Jump Jim Crow” launched the minstrel show, which became America's most popular entertainment for decades. Blackface is dark makeup worn by a white performer to play a Black character; early performers darkened their skin with burnt cork. A minstrel show was a variety show of songs, dances and jokes in which performers in blackface mocked Black people. Minstrelsy spread degrading racist caricatures, and the name “Jim Crow” itself became a racial slur; by the late 1800s it was the common name for segregation laws and customs. Its stereotypes shaped American popular culture for over a century.",
    ctx:"Minstrelsy boomed as slavery expanded in the South and debates over abolition intensified. It let white audiences, North and South, consume a fantasy of Black life that justified slavery and racial hierarchy. We study minstrelsy to understand how stage stereotypes shaped American racism, not to reproduce them.",
    w:["w-uscivilwar","w-fugitive"], q:"How does popular entertainment shape a society's beliefs about race? Where do you see the legacy of minstrel stereotypes today?"},
   {id:"t-hernani", y:1830, d:"1830", t:"The Battle of Hernani", r:"Europe", tags:["Romanticism"],
@@ -1280,9 +1280,9 @@ const WORLD_ALL = [
 /* Stage 3 quiz. a = index of the correct option (0-based). */
 /* Words & Context: plain-language definitions of sensitive or unfamiliar terms. `re` finds the cards that use each term. */
 const GLOSSARY = [
-  {id:"blackface", term:"Blackface", re:"blackface", def:"Dark makeup worn by a white performer to play a Black character; early performers darkened their skin with burnt cork (Jim Crow Museum, Ferris State University).", why:"It was the core of minstrel shows and spread racist stereotypes that lasted for generations."},
+  {id:"blackface", term:"Blackface", re:"blackface", def:"Dark makeup worn by a white performer to play a Black character; early performers darkened their skin with burnt cork.", why:"It was the core of minstrel shows and spread racist stereotypes that lasted for generations."},
   {id:"minstrel", term:"Minstrel show", re:"minstrel", def:"A 19th-century variety entertainment in which performers in blackface mocked Black people in songs, dances and jokes.", why:"It was America's most popular entertainment for decades. Black artists later had to work inside and against its stereotypes."},
-  {id:"jimcrow", term:"Jim Crow", re:"Jim Crow", def:"The name of T. D. Rice's 1828 blackface character. It became a racial slur and later the common name for U.S. segregation laws and customs (Jim Crow Museum, Ferris State University).", why:"It shows how a stage stereotype entered law and everyday language."},
+  {id:"jimcrow", term:"Jim Crow", re:"Jim Crow", def:"The name of T. D. Rice's 1828 blackface character. It became a racial slur and later the common name for U.S. segregation laws and customs.", why:"It shows how a stage stereotype entered law and everyday language."},
   {id:"segregation", term:"Segregation / “separate but equal”", re:"segregat|separate but equal", def:"The legal separation of people by race. The Supreme Court's 1896 Plessy ruling allowed it if facilities were “equal,” which in practice they were not.", why:"It is the background for Show Boat, A Raisin in the Sun and Fences."},
   {id:"lynching", term:"Lynching", re:"lynch", def:"Murder, usually by hanging, by a mob acting outside the law, used as racial terror against Black Americans.", why:"It is the context for In Dahomey and the Black theatre movements."},
   {id:"enslaved", term:"Enslaved person / enslaver", re:"enslav|slavery|slave", def:"A person held as property, and the person who held them. This wording keeps the person in view.", why:"The game uses it in place of “slave” wherever possible."},
@@ -1377,7 +1377,7 @@ function levelFor(st, room){ const d = (st && st.difficulty) || {}; const l = (d
 function resetsUsed(){ try { return JSON.parse(localStorage.getItem(RESETS_KEY) || "[]"); } catch(_) { return []; } }
 function markResetUsed(n){ try { const u = resetsUsed(); u.push(n); localStorage.setItem(RESETS_KEY, JSON.stringify(u.slice(-200))); } catch(_) {} }
 const SETTINGS_PREVIEW_KEY = "stageWorldTimeline.settingsPreview";
-const DEFAULT_SETTINGS = { disabledEras:[], disabledEvents:[], requirements:{}, lockStages:true, leaderboard:false, narration:"synthesized", instructorCode:"", difficulty:{all:"standard", rooms:{}}, label:"" };
+const DEFAULT_SETTINGS = { disabledEras:[], disabledEvents:[], requirements:{}, lockStages:true, leaderboard:false, narration:"synthesized", instructorCode:"", difficulty:{all:"standard", rooms:{}}, label:"", language:"en" };
 function readEmbedded(){ try { const el = document.getElementById("course-settings"); return el && el.textContent.trim() ? JSON.parse(el.textContent) : {}; } catch(e){ console.warn("Course settings could not be read", e); return {}; } }
 function readPreview(){ try { const p = localStorage.getItem(SETTINGS_PREVIEW_KEY); return p ? JSON.parse(p) : null; } catch(e){ return null; } }
 const EMBEDDED_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, readEmbedded());
@@ -2320,6 +2320,9 @@ function renderInstructor(){
     <div class="field" style="max-width:420px;margin-top:10px"><label class="lbl" for="instVoice">Stage Manager narration</label>
       <select id="instVoice"><option value="synthesized" ${DRAFT.narration !== "recorded" ? "selected" : ""}>Synthesized voice</option><option value="recorded" ${DRAFT.narration === "recorded" ? "selected" : ""}>Recorded audio (you or your students)</option></select></div>
     <p class="hint">The leaderboard and narration take effect in the 3D game. They're saved here so one settings file controls both.</p>
+    <div class="field" style="max-width:420px;margin-top:10px"><label class="lbl" for="instLang">Course language</label>
+      <select id="instLang"><option value="en" selected>English</option><option value="es" disabled>Spanish (after native-speaker review)</option><option value="choice" disabled>Student's choice (after review)</option></select></div>
+    <p class="hint">A Spanish version is in draft. It stays off until a native speaker has reviewed it.</p>
     <h3>Difficulty in the 3D rooms</h3>
     <p class="hint">Guided: 3 answer choices, and the prop to look at glows after a wrong answer. Standard: today's game. Challenge: 4 questions per round (pass 3 of 4), prop hints only after a failed round, and the boss opens only after every prop is examined. No level has a time limit.</p>
     <div class="inst-grid"><label>All rooms<select data-diff="all">${["guided","standard","challenge"].map(l => `<option value="${l}" ${(DRAFT.difficulty?.all || "standard") === l ? "selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label>
@@ -2368,6 +2371,7 @@ $("#panel-instructor").addEventListener("change", e => {
   else if (t.id === "instLock") DRAFT.lockStages = t.checked;
   else if (t.id === "instLeader") DRAFT.leaderboard = t.checked;
   else if (t.id === "instVoice") DRAFT.narration = t.value;
+  else if (t.id === "instLang") DRAFT.language = t.value;
   else if (t.id === "instPass") DRAFT.instructorCode = t.value;
   else if (t.id === "instLabel") DRAFT.label = t.value.trim().slice(0, 40);
   else if (t.dataset.finRound) { DRAFT.requirements ||= {}; const f = (DRAFT.requirements.finale ||= {}); const cur = new Set(f.rounds || ["order","cause","echo"]); t.checked ? cur.add(t.dataset.finRound) : cur.delete(t.dataset.finRound);

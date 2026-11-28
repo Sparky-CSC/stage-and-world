@@ -79,7 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .lens-tint{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(100,163,220,0) 45%,rgba(100,163,220,.28));box-shadow:inset 0 0 0 3px rgba(100,163,220,.6)}
 .touch{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:110px;z-index:5;display:none;grid-template-columns:repeat(3,52px);gap:6px}
 .touch button{height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(16,15,14,.7);color:#efe9df;font-size:1.2rem}
-@media (pointer:coarse){.touch{display:grid}.crosshair{display:none}}
+@media (pointer:coarse){.touch{display:grid;bottom:auto;top:42%}.crosshair{display:none}}
 @media (max-height:560px),(max-width:640px){.missions{top:58px;font-size:.76rem;padding:6px 10px;max-width:250px}.sm{font-size:.84rem;padding:7px 11px}.brand{font-size:1.05rem}.hbtn{padding:5px 8px;font-size:.78rem}.hbtn kbd{display:none}}
 .missions.collapsed ol{display:none}
 .missions h2 button{all:unset;cursor:pointer;color:inherit}
@@ -285,7 +285,7 @@ const SCENES = {
     const rose = add(new THREE.CircleGeometry(2.4, 24), M(0x3d5c8a), 0, 13, -27.8, false);
     /* guild pageant wagons: a two-level stage on wheels */
     const wood = M(0x7a5532), cloth = [0x9e2f2a, 0x3d5c8a, 0xc49a45].map(c => M(c));
-    [[-4.6, 9, 0], [4.6, 3, 1], [-4.6, -4, 2]].forEach(([x, z, c]) => {
+    [[-5.4, 9, 0], [5.4, 3, 1], [-5.4, -4, 2]].forEach(([x, z, c]) => {
       add(new THREE.BoxGeometry(3.2, 1.1, 5), cloth[c], x, 1.25, z); add(new THREE.BoxGeometry(3.4, 0.2, 5.2), wood, x, 1.9, z);
       for (const zz of [-2.4, 2.4]) for (const xx of [-1.5, 1.5]) add(new THREE.CylinderGeometry(0.08, 0.08, 3, 6), wood, x + xx, 3.4, z + zz);
       add(new THREE.BoxGeometry(3.4, 0.15, 5.2), wood, x, 4.9, z);
@@ -303,8 +303,8 @@ const SCENES = {
     const flick = new THREE.PointLight(0xff6a2a, 0, 14, 1.8); flick.position.set(0, 3, -18); scene.add(flick);
     return {
       floors: [ground, street], ghost: {x: 0, z: -2}, spawn: {x: 0, z: 13, yaw: 0}, houseYaw: 0,
-      clamp(p){ p.x = Math.max(-6.3, Math.min(6.3, p.x)); p.z = Math.max(-15, Math.min(15.5, p.z)); },
-      propSlot(i, n){ const row = i % 2 ? 1 : -1, step = Math.floor(i / 2); return [row * 5.6, 8.5 - step * 5.2 - (i % 2) * 2.6]; },
+      clamp(p){ p.x = Math.max(-3.4, Math.min(3.4, p.x)); p.z = Math.max(-15, Math.min(15.5, p.z)); },
+      propSlot(i, n){ const row = i % 2 ? 1 : -1, step = Math.floor(i / 2); return [row * 2.4, 8 - step * 5.2 - (i % 2) * 2.6]; },
       houseSlot(i, n){ const side = i % 2 ? 1 : -1, k = Math.floor(i / 2); return {x: side * 6.9, y: 6.5 + (k % 2) * 0.8, z: 10 - k * 7, lx: 0, lz: 10 - k * 7}; },
       boss: {group: hm, eyes, y: 0, size: 1, animate(now){ maw.material.color.setHSL(0.04 + 0.02 * Math.sin(now / 180), 1, 0.55); flick.intensity = 6 + 3 * Math.sin(now / 90); }}
     };
@@ -847,9 +847,12 @@ function textMode(reason){
   openPanel("list");
 }
 
+/* keep the mission list below the HUD, however much the HUD wraps */
+function placeMissions(){ const h = $("#hud"); if (!h.hidden) $("#missions").style.top = (h.getBoundingClientRect().bottom + 6) + "px"; }
+addEventListener("resize", placeMissions);
 /* ---------- start ---------- */
 function begin(mode){
-  $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); renderMissions();
+  $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); if (innerWidth < 640) $("#missions").classList.add("collapsed"); renderMissions(); placeMissions();
   if (PREFS.music || PREFS.ambience) Snd.sync(); else $("#soundBtn").textContent = "Sound: off";
   if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? CFG.sm.welcomeBack : CFG.sm.intro), 600); }
   else { textMode(); sm(CFG.sm.textMode); }

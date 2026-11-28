@@ -234,6 +234,7 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
   <p class="eyebrow">Lights up</p>
   <h2 id="winTitle">Fragment recovered</h2>
   <p id="winCount"></p>
+  <p id="ghostNotes"></p>
   <p>The Edict rolls up and the ghost light glows over the yard. The theatres did close in 1642 and stayed closed for 18 years; what you saved is their memory. Your notes and cues are saved to the Archive, where they count toward Stages 1 and 2.</p>
   <div class="row"><a class="btn primary" id="nextRoom" href="./">Next room →</a><a class="btn" href="hub.html">Back to the Hub</a><button class="btn" type="button" data-close>Stay and explore</button><a class="btn" href="./">Go to the Archive</a></div>
 </div></dialog>
@@ -781,7 +782,7 @@ const G = S.game[CFG.id];
 let saveTimer;
 function save(){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { const cur = loadState(); localStorage.setItem(KEY, JSON.stringify(Object.assign(cur, {visited:S.visited, notes:S.notes, sessions:S.sessions, game:Object.assign({}, cur.game, {[CFG.id]: S.game[CFG.id]}), lastView:{tab:"timeline", era:CFG.id, at:new Date().toISOString()}}))); } catch(_){} }, 150);
+  saveTimer = setTimeout(() => { try { const cur = loadState(); localStorage.setItem(KEY, JSON.stringify(Object.assign(cur, {visited:S.visited, notes:S.notes, sessions:S.sessions, game:Object.assign({}, cur.game, {[CFG.id]: S.game[CFG.id]}), mastery:Object.assign({}, cur.mastery, S.mastery), lastView:{tab:"timeline", era:CFG.id, at:new Date().toISOString()}}))); } catch(_){} }, 150);
 }
 /* active-minute sessions, same format as the Archive */
 const sessionStart = new Date().toISOString(); let activeMs = 0, lastTick = Date.now(), paused = true;
@@ -948,11 +949,48 @@ document.addEventListener("click", e => {
 /* ---------- the boss: three riddles from fact-checked cards (CFG.phases) ---------- */
 const PHASES = CFG.phases;
 let boss = null;
+
+/* ---------- adaptive replay: items, variants, Leitner boxes (all on this device, in the save file) ---------- */
+/* An item is one fact = one riddle. Variants reuse only the riddle and its prop's card: A the riddle, B which prop holds the answer, C the card's world link. */
+S.mastery ||= {};
+const SESSION = String(Date.now()), SESS_STATS = {up: new Set(), down: new Set()};
+const itemId = q => { let h = 0; for (const ch of q.q) h = (h * 31 + ch.charCodeAt(0)) | 0; return CFG.id + ":" + (h >>> 0).toString(36); };
+const rec = q => S.mastery[itemId(q)] || {b: 1, s: [], v: []};
+const mastered = r => r.s.length >= 2 && r.v.length >= 2;   /* right in 2 different sessions, on 2 different variants */
+function variant(q){
+  const r = rec(q), card = T[q.prop], others = TH.filter(t => t.id !== q.prop);
+  const links = card ? (card.w || []).filter(x => W[x]) : [];
+  if (r.b >= 5 && links.length) {          /* tier 3, apply: the card's own world link (the Cue Board's verified pairs) */
+    const right = W[links[0]], dis = shuffle(WO.filter(w => !card.w.includes(w.id))).slice(0, 3);
+    if (dis.length >= 2) return {item: q, vk: "C", prop: q.prop, q: `Which event in the world shaped “${card.t}”, according to its card?`, o: [right.t, ...dis.map(w => w.t)], a: 0, why: card.ctx};
+  }
+  if (r.b >= 3 && card && others.length >= 2) {   /* tier 2, recall: where the answer lives */
+    const lab = id => DATA.props[id]?.label || T[id].t;
+    return {item: q, vk: "B", prop: q.prop, q: `Which prop in this room would you examine to answer this: “${q.q}”`, o: [lab(q.prop), ...shuffle(others).slice(0, 3).map(t => lab(t.id))], a: 0, why: `“${lab(q.prop)}” holds the answer. ${q.why}`};
+  }
+  return Object.assign({item: q, vk: "A"}, q);   /* tier 1, recognise: the riddle itself */
+}
+function record(v, ok){
+  const id = itemId(v.item), r = S.mastery[id] = rec(v.item);
+  if (ok) { r.b = Math.min(5, r.b + 1); if (!r.s.includes(SESSION)) r.s = [...r.s, SESSION].slice(-4); if (!r.v.includes(v.vk)) r.v = [...r.v, v.vk]; SESS_STATS.up.add(id); SESS_STATS.down.delete(id); }
+  else { r.b = 1; r.s = []; r.v = []; SESS_STATS.down.add(id); SESS_STATS.up.delete(id); }
+  r.t = Date.now(); save();
+}
+/* about two thirds of a round come from items not yet mastered, the rest are review; unseen first within each */
+function pickItems(pool, n, seen){
+  const order = a => [...shuffle(a.filter(q => !seen.has(q.q))), ...shuffle(a.filter(q => seen.has(q.q)))];
+  const un = order(pool.filter(q => !mastered(rec(q)))), ma = order(pool.filter(q => mastered(rec(q))));
+  const k = Math.min(un.length, Math.max(n - ma.length, Math.ceil(n * 0.65)));
+  return [...un.slice(0, k), ...ma.slice(0, n - k), ...un.slice(k)].slice(0, n);
+}
 function startBoss(){
   if (!missionState().bossReady) { const m = missionState(); sm(m.m1 && m.m2 && m.m3 && !m.all ? `On Challenge, examine every prop first (${examined().length}/${TH.length}).` : CFG.sm.notYet); return; }
   if ((G.boss.phase || 0) >= PHASES.length) G.boss.phase = 0;   /* after a win the boss can be replayed from the first riddle; the fragment stays won */
   G.level = LEVEL; save();
-  boss = {phase:G.boss.phase || 0, qi:0, right:0, set:null}; nextPhase(true); Snd.boss(true);
+  boss = {phase:G.boss.phase || 0, qi:0, right:0, set:null}; Snd.boss(true);
+  const warm = G.fragment && !startBoss.warmed ? shuffle(PHASES.flatMap(P => P.qs).filter(q => (!q.prop || T[q.prop]) && S.mastery[itemId(q)]?.b === 1)).slice(0, 4) : [];
+  if (warm.length >= 3) { startBoss.warmed = true; Object.assign(boss, {warm: true, set: warm.map(variant), per: warm.length, need: 0, missed: []}); renderBoss(""); return; }
+  nextPhase(true);
 }
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function nextPhase(first){
@@ -963,30 +1001,31 @@ function nextPhase(first){
   /* Challenge asks 4 and needs 3; with fewer than 4 usable riddles that round falls back to Standard */
   boss.hard = LEVEL === "challenge" && pool.length >= 4; boss.per = boss.hard ? 4 : 3; boss.need = boss.hard ? 3 : 2;
   boss.note = LEVEL === "challenge" && !boss.hard ? "This round has too few riddles for Challenge, so it uses Standard." : "";
-  boss.set = [...shuffle(pool.filter(q => !seen.has(q.q))), ...shuffle(pool.filter(q => seen.has(q.q)))].slice(0, boss.per);
-  boss.set.forEach(q => seen.add(q.q));
+  boss.set = pickItems(pool, boss.per, seen).map(variant);
+  boss.set.forEach(v => seen.add(v.item.q));
   renderBoss(first ? CFG.boss.intro : "");
 }
 function renderBoss(intro){
   const P = PHASES[boss.phase], q = boss.set[boss.qi];
   let order = shuffle(q.o.map((t, i) => ({t, i})));
   if (LEVEL === "guided" && order.length > 3) { const wrong = order.filter(x => x.i !== q.a); wrong.splice(Math.floor(Math.random() * wrong.length), 1); order = shuffle([order.find(x => x.i === q.a), ...wrong]); }
-  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · riddle ${boss.phase + 1} of 3 · ${LEVEL_NAMES[LEVEL]}</p><h2 id="bossTitle" tabindex="-1">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
+  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · ${boss.warm ? "warm-up, practice only" : `riddle ${boss.phase + 1} of 3`} · ${LEVEL_NAMES[LEVEL]}</p><h2 id="bossTitle" tabindex="-1">${boss.warm ? "Warm-up" : esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
     <div class="hp" role="img" aria-label="Riddles passed: ${boss.phase} of ${PHASES.length}">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "won" : ""}"></i>`).join("")}</div>
     ${intro ? `<p><i>${esc(intro)}</i></p>` : ""}
     ${boss.note ? `<p class="muted">${esc(boss.note)}</p>` : ""}
-    <p class="muted">Question ${boss.qi + 1} of ${boss.per} · answer ${boss.need} of ${boss.per} correctly to pass this riddle</p>
+    <p class="muted">Question ${boss.qi + 1} of ${boss.per}${boss.warm ? " · a short review of facts to revisit; it doesn't count toward the riddles" : ` · answer ${boss.need} of ${boss.per} correctly to pass this riddle`}</p>${boss.warm ? '<p><button class="btn" type="button" id="skipWarm">Skip the warm-up</button></p>' : ""}
     <p style="font-size:1.15rem;font-weight:700">${esc(q.q)}</p>
     <div class="choice">${order.map(x => `<button type="button" data-ans="${x.i}">${esc(x.t)}</button>`).join("")}</div>
     <div id="bossMsg" aria-live="polite"></div>`;
   $$("#bossBody [data-ans]").forEach(b => b.addEventListener("click", () => answer(Number(b.dataset.ans), b)));
+  $("#skipWarm")?.addEventListener("click", endWarm);
   openDlg("bossDlg"); $("#bossTitle").focus();
 }
 function answer(i, btn){
   const q = boss.set[boss.qi], ok = i === q.a;
   $$("#bossBody [data-ans]").forEach(b => { b.disabled = true; if (Number(b.dataset.ans) === q.a) { b.classList.add("right"); b.prepend("✓ "); b.setAttribute("aria-label", "Correct answer: " + b.textContent.slice(2)); } });
   if (!ok) { btn.classList.add("wrong"); btn.prepend("✗ "); btn.setAttribute("aria-label", "Your answer, incorrect: " + btn.textContent.slice(2)); }
-  if (ok) boss.right++; Snd.sting(ok);
+  if (ok) boss.right++; Snd.sting(ok); record(q, ok);
   const propName = T[q.prop] ? (DATA.props[q.prop]?.label || T[q.prop].t) : "";
   if (!ok && propName) boss.missed.push(propName);
   if (!ok && propName && LEVEL === "guided") HILITE = q.prop;   /* the prop glows blue until it is examined again */
@@ -994,9 +1033,11 @@ function answer(i, btn){
   $("#bossMsg").innerHTML = `<p class="banner ${ok ? "ok" : "warn"}">${ok ? "Correct." : "Not quite."} ${esc(q.why)}${hint}</p><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="bossNext">Continue</button></div>`;
   $("#bossNext").addEventListener("click", advance); $("#bossNext").focus();
 }
+function endWarm(){ boss = {phase: G.boss.phase || 0, qi: 0, right: 0, set: null, seen: boss.seen}; nextPhase(true); }
 function advance(){
   boss.qi++;
   if (boss.qi < boss.per) { renderBoss(""); return; }
+  if (boss.warm) return endWarm();
   if (boss.right >= boss.need) {
     boss.phase++; G.boss.phase = boss.phase; save(); World3D?.hurtSphinx(boss.phase);
     if (boss.phase >= PHASES.length) { win(); return; }
@@ -1016,6 +1057,8 @@ function win(){
   const won = new Set(Object.entries(loadState().game || {}).filter(([, g]) => g && g.fragment).map(([k]) => k)); won.add(CFG.id);
   $("#winCount").textContent = won.size >= 12 ? "You now hold all 12 fragments of the ghost light." : `You now hold ${won.size} of 12 fragments of the ghost light.`;
   const order = ["ancient","greece","rome","medieval","renaissance","golden","enlightenment","romantic","realism","modern","postwar","contemporary"], i = order.indexOf(CFG.id), next = [...order.slice(i + 1), ...order.slice(0, i)].find(r => !won.has(r));
+  const up = SESS_STATS.up.size, down = SESS_STATS.down.size;
+  $("#ghostNotes").textContent = up || down ? `Ghost notes: ${up} ${up === 1 ? "fact" : "facts"} getting stronger, ${down} to revisit next time.` : "";
   const nx = $("#nextRoom"); if (next) { nx.href = next + ".html"; nx.hidden = false; } else nx.hidden = true;
   setTimeout(() => openDlg("winDlg"), PREFS.motion ? 200 : 2600);
 }
@@ -1242,9 +1285,10 @@ async function start3D(){
     return t; }
   const interactables = [], propObjs = {};
   const total = TH.length;
+  const SLOT = G.fragment ? shuffle(TH.map((_, i) => i)) : TH.map((_, i) => i);   /* replay: props trade places among the room's tested spots */
   TH.forEach((t, i) => {
     const p = DATA.props[t.id] || {label: t.t, shape: "token"};
-    const [x, z, y = 0] = SC.propSlot(i, total);
+    const [x, z, y = 0] = SC.propSlot(SLOT[i], total);
     const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
     const ped = makeStand(); ped.position.y = 0.55; ped.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.stand = true; } }); g.add(ped);
     const obj = (SHAPES[p.shape] || SHAPES.token)(p.color); obj.position.y = 1.1; g.add(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; });

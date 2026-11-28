@@ -503,6 +503,46 @@ const SCENES = {
     };
   },
 
+  /* Modernism, War & the Avant-Garde: a bare, Brechtian stage with the lighting grid in plain view, a half-curtain,
+     placards, and a constructivist scaffold of ramps and wheels like Meyerhold's (Brockett 1974, p. 521). */
+  modern({THREE, scene, add, M}){
+    const pit = add(new THREE.PlaneGeometry(28, 32), M(0x2e2e30), 0, 0, 5, false); pit.rotation.x = -Math.PI / 2;
+    const conc = M(0x8a8a86), steel = M(0x4a4e56), redc = M(0xb3261e);
+    for (const s of [-1, 1]) add(new THREE.BoxGeometry(1, 15, 34), conc, s * 14, 7.5, 5);
+    add(new THREE.BoxGeometry(28, 15, 1), conc, 0, 7.5, 21.5);
+    for (let z = 6; z <= 18; z += 2) add(new THREE.BoxGeometry(20, 0.45, 0.6), M(0x3a3a3a), 0, 0.22, z);
+    add(new THREE.BoxGeometry(24, 1.4, 14), M(0x2a2a2a), 0, 0.7, -10);
+    add(new THREE.BoxGeometry(19, 0.9, 1.6), steel, 0, 0.45, -1);   /* riser for the back row of props */
+    /* lighting grid and visible instruments, half-curtain on a wire, placard */
+    for (const x of [-9, -3, 3, 9]) add(new THREE.CylinderGeometry(0.05, 0.05, 12, 6), steel, x, 6, -4).rotation.x = 0;
+    add(new THREE.BoxGeometry(22, 0.15, 0.15), steel, 0, 11.5, -4);
+    for (let k = 0; k < 8; k++) { const l = add(new THREE.CylinderGeometry(0.22, 0.3, 0.7, 10), M(0x1a1a1a), -8 + k * 2.3, 11, -4); l.rotation.x = 0.8; }
+    add(new THREE.BoxGeometry(20, 0.05, 0.05), steel, 0, 4.6, -3.8);
+    add(new THREE.BoxGeometry(9, 3, 0.05), M(0xd8d2c0), -5, 3, -3.8);
+    const placard = add(new THREE.BoxGeometry(5, 1.4, 0.1), M(0xf2efe6), 6, 9, -4.2); add(new THREE.BoxGeometry(4.2, 0.25, 0.12), redc, 6, 9, -4.1);
+    /* constructivist scaffold: frames, ramps and two wheels */
+    for (const [x, h] of [[-6, 6], [-2, 4], [2, 5], [6, 3]]) { for (const dx of [-0.9, 0.9]) add(new THREE.BoxGeometry(0.15, h, 0.15), M(0x9a7a55), x + dx, 1.4 + h / 2, -13); add(new THREE.BoxGeometry(2, 0.15, 2), M(0x9a7a55), x, 1.4 + h, -13); }
+    const ramp = add(new THREE.BoxGeometry(2, 0.15, 7), M(0x9a7a55), -4, 3.8, -13); ramp.rotation.x = 0; ramp.rotation.z = 0.5; ramp.rotation.y = Math.PI / 2;
+    const wheels = []; for (const [x, r] of [[-8, 1.4], [8.5, 1.8]]) { const w = add(new THREE.TorusGeometry(r, 0.12, 6, 20), M(0x1a1a1a), x, 1.4 + r + 1, -14); wheels.push(w); }
+    /* the Machine: interlocking gears around a single, unblinking dial */
+    const mach = new THREE.Group(), gears = [];
+    const gear = (r, teeth, x, y, col) => { const g = new THREE.Group(); const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.3, 24), M(col)); disc.rotation.x = Math.PI / 2; g.add(disc);
+      for (let k = 0; k < teeth; k++) { const a = k / teeth * Math.PI * 2, t = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.4, 0.3), M(col)); t.position.set(Math.cos(a) * (r + 0.15), Math.sin(a) * (r + 0.15), 0); t.rotation.z = a; g.add(t); }
+      g.position.set(x, y, 0); mach.add(g); gears.push(g); return g; };
+    gear(1.6, 14, 0, 3.6, 0x6a6e78); gear(1, 9, 2.45, 2.2, 0x8a6a3a); gear(0.9, 8, -2.35, 2.4, 0x8a6a3a); gear(0.7, 7, 1.9, 5.3, 0x4a4e56);
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 20), M(0xf2efe6)); dial.rotation.x = Math.PI / 2; dial.position.set(0, 3.6, 0.25); mach.add(dial);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({color: 0xff3a2a})); eye.position.set(0, 3.6, 0.35); mach.add(eye);
+    mach.position.set(0, 1.4, -7);
+    return {
+      floors: [pit], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-10.5, Math.min(10.5, p.x)); p.z = Math.max(-2.6, Math.min(18, p.z)); },
+      propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+      houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 10 - row * 3.4, z: 21, lx: x, lz: 0}; },
+      boss: {group: mach, eyes: [eye], y: 1.4, size: 1, animate(now){ gears.forEach((g, k) => g.rotation.z = (k % 2 ? -1 : 1) * now / (700 + k * 150)); wheels.forEach((w, k) => w.rotation.z = now / (1500 + k * 400)); }}
+    };
+  },
+
   /* Rome: a stone theatre after the Theatre of Pompey (Brockett 1974, pp. 59–62): a semicircular cavea and orchestra,
      a raised stage (pulpitum) whose front lies on the orchestra's diameter, a tall columned scaenae frons,
      a temple of Venus at the top of the seating, and canvas awnings (vela). */
@@ -665,6 +705,11 @@ function triviaHTML(id){
   const t = DATA.media[id]?.trivia; if (!t) return "";
   return `<section class="box-trivia"><h3>Did you know?</h3><ul>${t.map(x => `<li>${esc(x.text)} <span class="muted">(${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src)}</a>` : esc(x.src)})</span></li>`).join("")}</ul></section>`;
 }
+/* Dramaturg's research notes: every boss fact tied to this prop, so students never need the books to answer */
+function notesHTML(id){
+  const ns = CFG.phases.flatMap(p => p.qs).filter(q => q.prop === id); if (!ns.length) return "";
+  return `<section class="box-trivia"><h3>Dramaturg's research notes</h3><ul>${ns.map(q => `<li>${esc(q.why)} <span class="muted">(${esc(q.src)})</span></li>`).join("")}</ul></section>`;
+}
 function openCard(id){
   const e = ANY(id); if (!e) return; const isT = !!T[id];
   if (isT && !S.visited[id]) { S.visited[id] = new Date().toISOString(); save(); Snd.layers(); if (examined().length === NEED.examine) sm(CFG.sm.examined); }
@@ -673,6 +718,7 @@ function openCard(id){
     <h2 id="cardTitle" class="${isT ? "" : "w"}">${esc(e.t)}</h2>${figHTML(id)}
     <section><p>${esc(e.desc)}</p></section>
     ${isT ? `<section class="box-ctx"><h3>The world around it</h3><p>${esc(e.ctx)}</p></section><section><h3>Think about it</h3><p>${esc(e.q)}</p></section>` : ""}
+    ${isT ? notesHTML(id) : ""}
     ${triviaHTML(id)}
     ${isT ? `<section><label class="lbl" for="cardNote">Prompt Book note</label><textarea id="cardNote" rows="4" data-note="${id}" placeholder="In your own words: what happened, and how did its world shape it?">${esc(S.notes[id] || "")}</textarea><p class="wc" id="cardWc"></p></section>` : ""}
     ${sourcesHTML(id)}

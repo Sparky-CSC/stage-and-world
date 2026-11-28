@@ -312,7 +312,10 @@ const SCENES = {
     return {
       floors: [ground, street], ghost: {x: 0, z: -2}, spawn: {x: 0, z: 13, yaw: 0}, houseYaw: 0,
       clamp(p){ p.x = Math.max(-3.4, Math.min(3.4, p.x)); p.z = Math.max(-15, Math.min(15.5, p.z)); },
-      propSlot(i, n){ const row = i % 2 ? 1 : -1, step = Math.floor(i / 2); return [row * 2.4, 8 - step * 5.2 - (i % 2) * 2.6]; },
+      propSlot(i, n){   /* fixed slots: street props clear of the wagons, two on wagon decks, each at its own angle from the spawn */
+        const S = [[-2.4, 7], [2.4, 4.5], [-2.4, 0.5], [5.4, 3, 2.0], [2.4, -1], [-5.4, -4, 2.0], [-5, -8], [5, -10], [-1.5, -11]];
+        if (n <= S.length) return S[i];
+        const row = i % 2 ? 1 : -1, step = Math.floor(i / 2); return [row * 2.4, 8 - step * 5.2 - (i % 2) * 2.6]; },
       houseSlot(i, n){ const side = i % 2 ? 1 : -1, k = Math.floor(i / 2); return {x: side * 6.9, y: 6.5 + (k % 2) * 0.8, z: 10 - k * 7, lx: 0, lz: 10 - k * 7}; },
       boss: {group: hm, eyes, y: 0, size: 1, animate(now){ maw.material.color.setHSL(0.04 + 0.02 * Math.sin(now / 180), 1, 0.55); flick.intensity = 6 + 3 * Math.sin(now / 90); }}
     };

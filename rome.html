@@ -780,7 +780,7 @@ const G = S.game[CFG.id];
 let saveTimer;
 function save(){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { const cur = loadState(); localStorage.setItem(KEY, JSON.stringify(Object.assign(cur, {visited:S.visited, notes:S.notes, sessions:S.sessions, game:S.game, lastView:{tab:"timeline", era:CFG.id, at:new Date().toISOString()}}))); } catch(_){} }, 150);
+  saveTimer = setTimeout(() => { try { const cur = loadState(); localStorage.setItem(KEY, JSON.stringify(Object.assign(cur, {visited:S.visited, notes:S.notes, sessions:S.sessions, game:Object.assign({}, cur.game, {[CFG.id]: S.game[CFG.id]}), lastView:{tab:"timeline", era:CFG.id, at:new Date().toISOString()}}))); } catch(_){} }, 150);
 }
 /* active-minute sessions, same format as the Archive */
 const sessionStart = new Date().toISOString(); let activeMs = 0, lastTick = Date.now(), paused = true;
@@ -1319,7 +1319,10 @@ function showControlsOnce(){
     : ["Move: W A S D or the arrow keys", "Look around: drag, or click the view", "Examine: click a glowing prop, or press E", "List of props: T · Pause: P"]).map(x => `<li>${esc(x)}</li>`).join("");
   $("#ctrlStrip").hidden = false; $("#ctrlOk").focus();
 }
-$("#ctrlOk").addEventListener("click", () => { $("#ctrlStrip").hidden = true; try { localStorage.setItem("stageWorldTimeline.controlsSeen", "1"); } catch(_) {} });
+$("#ctrlOk").addEventListener("click", () => { $("#ctrlStrip").hidden = true; try { localStorage.setItem("stageWorldTimeline.controlsSeen", "1"); } catch(_) {} $('[data-open="list"]').focus(); });
+/* another tab (the Archive's reset link, or Replay) cleared this room: start fresh instead of writing the old state back */
+addEventListener("storage", e => { if (e.key !== KEY) return; let nv; try { nv = JSON.parse(e.newValue || "{}"); } catch(_) { return; }
+  if (S.game[CFG.id] && !(nv.game || {})[CFG.id]) { clearTimeout(saveTimer); location.reload(); } });
 $("#touchExamine").addEventListener("click", () => World3D?.interact());
 /* text mode: closing a card returns to the list rather than an empty screen */
 $("#cardDlg").addEventListener("close", () => { if (TEXT_MODE) setTimeout(() => { if (!$$("dialog[open]").length) openPanel("list"); }, 0); });

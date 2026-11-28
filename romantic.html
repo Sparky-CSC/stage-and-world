@@ -526,7 +526,7 @@ const SCENES = {
     return { indoor: true,
       floors: [pit], ghost: {x: 0, z: -1.2}, spawn: {x: 0, z: 11, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-11.5, Math.min(11.5, p.x)); p.z = Math.max(-2.4, Math.min(18, p.z)); },
-      propSlot(i, n){ return [-11 + (i / Math.max(1, n - 1)) * 22, 0.6]; },
+      propSlot(i, n){ return [-9 + (i / Math.max(1, n - 1)) * 18, 0.6]; },   /* within the starting view at 1024x768 */
       houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 9 - row * 3.4, z: 21, lx: x, lz: 0}; },
       boss: {group: fw, eyes: [], y: 1.4, size: 1, animate(now){ glint.position.x = Math.sin(now / 1400) * 6.5; bulbs.forEach((b, k) => b.scale.setScalar(0.9 + 0.1 * Math.sin(now / 200 + k))); }}
     };
@@ -720,7 +720,8 @@ const SCENES = {
     return {
       floors: [ground, orch], ghost: {x:0, z:-4.6}, spawn: {x:0, z:-0.6, yaw:0}, houseYaw: 0,
       clamp(p){ if (p.z > -0.3) p.z = -0.3; const r = Math.hypot(p.x, p.z); if (r > 8.7) { p.x *= 8.7 / r; p.z *= 8.7 / r; } },
-      propSlot(i, n){ const a = Math.PI * 0.06 + (i / Math.max(1, n - 1)) * Math.PI * 0.88; return [Math.cos(a) * 7.8, -Math.sin(a) * 7.8 - 0.3]; },
+      /* two staggered rows in front of the player, inside the starting view: back row (even) on the orchestra's rim, front row (odd) nearer */
+      propSlot(i, n){ const a = Math.PI * 0.3 + (i / Math.max(1, n - 1)) * Math.PI * 0.4, r = i % 2 ? 5.4 : 8.2; return [Math.cos(a) * r, -Math.sin(a) * r - 0.3]; },
       houseSlot(i, n){ const a = 0.35 + (i / Math.max(1, n - 1)) * (Math.PI - 0.7), r = 17; return {x: Math.cos(a) * r, y: 6.2 + (i % 2) * 1.5, z: -Math.sin(a) * r, lx: 0, lz: 0}; },
       boss: {group: crowd, eyes: [], y: 0, size: 1, keepSize: true, keepOnWin: true,
         animate(now){ const jitter = won ? 0 : 1 - calm; people.forEach(p => { const t = now / 260 + p.userData.phase;
@@ -875,6 +876,7 @@ function linkedWorldHTML(e){ const ws = (DATA.worldLinked || []).filter(w => (e.
   return `<section class="box-ctx"><h3>From the wider world</h3>${ws.map(w => `<p><b>${esc(w.t)}</b> <span class="muted">(${esc(w.d)})</span><br>${esc(w.desc)}</p>`).join("")}</section>`; }
 function openCard(id){
   const e = ANY(id); if (!e) return; const isT = !!T[id];
+  LAST_CARD = id;
   if (HILITE === id) HILITE = null;
   if (G.cueMiss && G.cueMiss[id]) { delete G.cueMiss[id]; save(); }
   if (isT && !S.visited[id]) { S.visited[id] = new Date().toISOString(); save(); Snd.layers(); if (examined().length === NEED.examine) sm(CFG.sm.examined); }
@@ -1355,7 +1357,7 @@ async function start3D(){
   if (G.fragment) collectFragment();
   requestAnimationFrame(frame);
 }
-let TEXT_MODE = false;
+let TEXT_MODE = false, LAST_CARD = null;
 function textMode(reason){
   TEXT_MODE = true;
   $("#view").style.background = "radial-gradient(ellipse at 50% 30%, #3a2b1a, #100f0e 70%)";
@@ -1414,7 +1416,7 @@ addEventListener("storage", e => { if (e.key !== KEY) return; let nv, ov; try { 
   if ((ov.game || {})[CFG.id] && !(nv.game || {})[CFG.id]) { clearTimeout(saveTimer); location.reload(); } });
 $("#touchExamine").addEventListener("click", () => World3D?.interact());
 /* text mode: closing a card returns to the list rather than an empty screen */
-$("#cardDlg").addEventListener("close", () => { if (TEXT_MODE) setTimeout(() => { if (!$$("dialog[open]").length) openPanel("list"); }, 0); });
+$("#cardDlg").addEventListener("close", () => { if (TEXT_MODE) { const id = LAST_CARD; setTimeout(() => { if (!$$("dialog[open]").length) { openPanel("list"); $(`#listDlg [data-card="${id}"]`)?.focus(); } }, 0); } });   /* back to the button that opened it */
 </script>
 </body>
 </html>

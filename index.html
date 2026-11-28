@@ -430,6 +430,11 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
     <p class="banner warn" id="restartConfirm" hidden>Are you sure? This can't be undone unless you saved a backup file. <button class="btn" type="button" id="restartYes">Yes, restart it</button> <button class="btn" type="button" id="restartNo">Keep my work</button></p></section>
   <p class="hint">Your work saves automatically in this browser every time you type or click. To switch computers, save a backup file and load it on the Submit tab.</p>
 </div></dialog>
+<dialog id="resetDlg" aria-labelledby="resetTitle"><div class="cust">
+  <h2 id="resetTitle" tabindex="-1">Replay a room</h2>
+  <p id="resetMsg"></p>
+  <div class="btn-row"><button class="btn" type="button" id="resetSaveFirst">Download my progress first</button><button class="btn primary" type="button" id="resetGo">Reset</button><button class="btn" type="button" id="resetCancel">Cancel</button></div>
+</div></dialog>
 <dialog id="custDlg" aria-labelledby="custTitle"><div class="cust">
   <div class="dlg-top"><h2 id="custTitle">Customize your game</h2><button class="x" type="button" data-cust-close aria-label="Close">×</button></div>
   <section><h3>Your dramaturg</h3>
@@ -1265,13 +1270,29 @@ const MEDIA = {"t-ritualuses":{"img":{"src":"https://upload.wikimedia.org/wikipe
    COURSE SETTINGS: what the instructor has switched on or off.
    Read from the embedded #course-settings block (a customized download), or from an instructor's browser preview.
    ===================================================================== */
+/* ---------- section / student settings links (#s=<code>) ---------- */
+const SECTION_KEY = "stageWorldTimeline.section", RESETS_KEY = "stageWorldTimeline.resetsUsed";
+const b64e = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+let SECTION_JUST_SET = false;
+(function takeSectionHash(){
+  const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)/); if (!m) return;
+  try { const obj = JSON.parse(b64d(m[1])); if (obj && typeof obj === "object") { localStorage.setItem(SECTION_KEY, JSON.stringify(obj)); SECTION_JUST_SET = true; } } catch(_) {}
+  history.replaceState(null, "", location.pathname + location.search);
+})();
+function readSection(){ try { return JSON.parse(localStorage.getItem(SECTION_KEY) || "null"); } catch(_) { return null; } }
+const LEVEL_NAMES = {guided:"Guided", standard:"Standard", challenge:"Challenge"};
+function levelFor(st, room){ const d = (st && st.difficulty) || {}; const l = (d.rooms && d.rooms[room]) || d.all || "standard"; return LEVEL_NAMES[l] ? l : "standard"; }
+function resetsUsed(){ try { return JSON.parse(localStorage.getItem(RESETS_KEY) || "[]"); } catch(_) { return []; } }
+function markResetUsed(n){ try { const u = resetsUsed(); u.push(n); localStorage.setItem(RESETS_KEY, JSON.stringify(u.slice(-200))); } catch(_) {} }
 const SETTINGS_PREVIEW_KEY = "stageWorldTimeline.settingsPreview";
-const DEFAULT_SETTINGS = { disabledEras:[], disabledEvents:[], requirements:{}, lockStages:true, leaderboard:false, narration:"synthesized", instructorCode:"" };
+const DEFAULT_SETTINGS = { disabledEras:[], disabledEvents:[], requirements:{}, lockStages:true, leaderboard:false, narration:"synthesized", instructorCode:"", difficulty:{all:"standard", rooms:{}}, label:"" };
 function readEmbedded(){ try { const el = document.getElementById("course-settings"); return el && el.textContent.trim() ? JSON.parse(el.textContent) : {}; } catch(e){ console.warn("Course settings could not be read", e); return {}; } }
 function readPreview(){ try { const p = localStorage.getItem(SETTINGS_PREVIEW_KEY); return p ? JSON.parse(p) : null; } catch(e){ return null; } }
 const EMBEDDED_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, readEmbedded());
 const PREVIEW_SETTINGS = readPreview();
-const SETTINGS = Object.assign({}, EMBEDDED_SETTINGS, PREVIEW_SETTINGS || {});
+const SECTION_SETTINGS = readSection();   /* priority: embedded < section/student link < instructor preview */
+const SETTINGS = Object.assign({}, EMBEDDED_SETTINGS, SECTION_SETTINGS || {}, PREVIEW_SETTINGS || {});
 for (const k of ["stage1","stage2","stage3","stage4"]) if (SETTINGS.requirements && SETTINGS.requirements[k]) Object.assign(CONFIG[k], SETTINGS.requirements[k]);
 if (typeof SETTINGS.lockStages === "boolean") CONFIG.lockStages = SETTINGS.lockStages;
 
@@ -1835,6 +1856,7 @@ function buildReport(){
 ${sec("Stage 1: Explore", s1.done, list(s1.items) + `<h3>Theatre events visited (${visited.length})</h3><p>${visited.map(t => esc(t.t)).join(" · ") || "<span class='muted'>(none)</span>"}</p><h3>Field notes (${notes.length})</h3>` + (notes.map(t => `<div class="note"><b>${esc(t.d)}: ${esc(t.t)}</b>${para(S.notes[t.id])}</div>`).join("") || `<p class="muted">(none)</p>`))}
 ${sec("Stage 2: Connect", s2.done, list(s2.items) + S.connections.map((c,i) => `<div class="conn"><h3>Connection ${i+1}</h3><p><b>${c.t ? esc(T[c.t].t) + ` <small>(${esc(T[c.t].d)})</small>` : "(no theatre event)"}</b> <i>${esc(c.rel || "…")}</i> <b>${c.w ? esc(W[c.w].t) + ` <small>(${esc(W[c.w].d)})</small>` : "(no world event)"}</b></p>${para(c.text)}<small>${words(c.text)} words${c.t && c.w ? (T[c.t].w.includes(c.w) ? " · pairing linked on timeline" : " · original pairing (not linked on timeline)") : ""}</small></div>`).join(""))}
 ${sec("Stage 3: Check", s3.done, list(s3.items) + `<p>Best knowledge-check score: <b>${S.quiz.best ?? "-"}%</b> across ${S.quiz.attempts} attempt(s). Sequence: <b>${S.seq.solved ? "solved" : "not solved"}</b> in ${S.seq.attempts} attempt(s).</p>`)}
+${(() => { const g = S.game || {}, ids = Object.keys(ROOMS).filter(id => g[id]); if (!ids.length) return ""; return `<section><h2>Ghost Light rooms</h2><ul>${ids.map(id => { const r = g[id], nm = (ERAS_ALL.find(e => e.id === id) || {name:id}).name; return `<li>${esc(nm)}: ${r.fragment ? `Fragment won on ${esc(LEVEL_NAMES[r.wonLevel] || "Standard")}${r.wonAt ? ", " + esc(r.wonAt.slice(0, 10)) : ""}` : `in progress (playing on ${esc(LEVEL_NAMES[r.level] || "Standard")})`}</li>`; }).join("")}</ul></section>`; })()}
 ${sec("Stage 4: Synthesize", s4.done, list(s4.items) + `<h3>Era: ${era ? esc(era.name) + " (" + esc(era.range) + ")" : "(none chosen)"}</h3>` + PROMPTS.map(p => `<h3>${esc(p.title)}</h3>${para(S.synth[p.k])}`).join("") + `<p><small>Total: ${words(S.synth.a+" "+S.synth.b+" "+S.synth.c)} words</small></p>`)}
 </body></html>`;
   return {html, txt};
@@ -2209,6 +2231,10 @@ function renderInstructor(){
     <div class="field" style="max-width:420px;margin-top:10px"><label class="lbl" for="instVoice">Stage Manager narration</label>
       <select id="instVoice"><option value="synthesized" ${DRAFT.narration !== "recorded" ? "selected" : ""}>Synthesized voice</option><option value="recorded" ${DRAFT.narration === "recorded" ? "selected" : ""}>Recorded audio (you or your students)</option></select></div>
     <p class="hint">The leaderboard and narration take effect in the 3D game. They're saved here so one settings file controls both.</p>
+    <h3>Difficulty in the 3D rooms</h3>
+    <p class="hint">Guided: 3 answer choices, and the prop to look at glows after a wrong answer. Standard: today's game. Challenge: 4 questions per round (pass 3 of 4), prop hints only after a failed round, and the boss opens only after every prop is examined. No level has a time limit.</p>
+    <div class="inst-grid"><label>All rooms<select data-diff="all">${["guided","standard","challenge"].map(l => `<option value="${l}" ${(DRAFT.difficulty?.all || "standard") === l ? "selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label>
+    ${Object.keys(ROOMS).map(id => `<label>${esc((ERAS_ALL.find(e => e.id === id) || {name:id}).name)}<select data-diff="${id}"><option value="">Same as all rooms</option>${["guided","standard","challenge"].map(l => `<option value="${l}" ${DRAFT.difficulty?.rooms?.[id] === l ? "selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label>`).join("")}</div>
     <h3>Passcode (optional)</h3>
     <div class="field" style="max-width:320px"><label class="lbl" for="instPass">Passcode for this settings panel</label><input id="instPass" type="text" autocomplete="off" value="${esc(DRAFT.instructorCode || "")}"></div>
     <h3>Save and share</h3>
@@ -2217,7 +2243,17 @@ function renderInstructor(){
       <button class="btn" type="button" data-act="preview">Preview as a student</button>
       ${PREVIEW_SETTINGS ? `<button class="btn" type="button" data-act="stop-preview">Stop preview</button>` : ""}
       <button class="btn" type="button" data-act="copy-code">Copy settings code</button>
+      <button class="btn" type="button" data-act="copy-section">Copy section link</button>
+      <button class="btn" type="button" data-act="copy-student">Copy student link</button>
     </div>
+    <p class="hint">Make one section link per class section and put it in that section's Canvas module. Students who open it get these settings in their browser (the code travels after the #, so it is never sent to the server).</p>
+    <div class="field" style="max-width:420px"><label class="lbl" for="instLabel">Label for a student link (optional, e.g. a student's initials)</label><input id="instLabel" type="text" autocomplete="off" value="${esc(DRAFT.label || "")}"></div>
+    <p class="hint">Use a student link for one student's accommodation or challenge level. Don't type a full name; initials are enough.</p>
+    <h3>Reset a room for students</h3>
+    <div class="inst-tools"><label class="lbl" for="instResetRoom">Room</label>
+      <select id="instResetRoom"><option value="all">All rooms</option>${Object.keys(ROOMS).map(id => `<option value="${id}">${esc((ERAS_ALL.find(e => e.id === id) || {name:id}).name)}</option>`).join("")}</select>
+      <button class="btn" type="button" data-act="make-reset">Make a reset link</button></div>
+    <p class="hint">A reset clears the boss, missions, Cue Board and fragment for that room so students can replay it. Notes and written work are never touched. Each link resets once per browser.</p>
     <div class="field prompt"><label class="lbl" for="instPaste">Paste a settings code to load it</label><textarea id="instPaste" rows="3"></textarea></div>
     <div class="btn-row"><button class="btn" type="button" data-act="load-code">Load settings code</button><button class="btn" type="button" data-act="defaults">Reset to defaults</button></div>`;
 }
@@ -2237,6 +2273,9 @@ $("#panel-instructor").addEventListener("change", e => {
   else if (t.id === "instLeader") DRAFT.leaderboard = t.checked;
   else if (t.id === "instVoice") DRAFT.narration = t.value;
   else if (t.id === "instPass") DRAFT.instructorCode = t.value;
+  else if (t.id === "instLabel") DRAFT.label = t.value.trim().slice(0, 40);
+  else if (t.dataset.diff) { DRAFT.difficulty = Object.assign({all:"standard", rooms:{}}, DRAFT.difficulty); DRAFT.difficulty.rooms = Object.assign({}, DRAFT.difficulty.rooms);
+    if (t.dataset.diff === "all") DRAFT.difficulty.all = t.value; else if (t.value) DRAFT.difficulty.rooms[t.dataset.diff] = t.value; else delete DRAFT.difficulty.rooms[t.dataset.diff]; }
 });
 $("#panel-instructor").addEventListener("click", async e => {
   const b = e.target.closest("[data-bulk],[data-act]"); if (!b) return;
@@ -2273,8 +2312,16 @@ $("#panel-instructor").addEventListener("click", async e => {
     const code = JSON.stringify(draftForSave());
     try { await navigator.clipboard.writeText(code); toast("Settings code copied."); } catch(_) { $("#instPaste").value = code; $("#instPaste").select(); toast("Copy blocked. The code is in the box below; copy it from there."); }
   }
+  if (act === "copy-section" || act === "copy-student" || act === "make-reset") {
+    const base = location.origin + location.pathname;
+    let link;
+    if (act === "make-reset") link = base + "#reset=" + $("#instResetRoom").value + "." + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    else { const d = draftForSave(); delete d.instructorCode; if (act === "copy-section") delete d.label; link = base + "#s=" + b64e(JSON.stringify(d)); }
+    const what = act === "make-reset" ? "Reset link" : act === "copy-section" ? "Section link" : "Student link";
+    try { await navigator.clipboard.writeText(link); toast(what + " copied."); } catch(_) { $("#instPaste").value = link; $("#instPaste").select(); toast("Copy blocked. The link is in the box below; copy it from there."); }
+  }
   if (act === "load-code") {
-    try { const obj = JSON.parse($("#instPaste").value); DRAFT = JSON.parse(JSON.stringify(Object.assign({}, DEFAULT_SETTINGS, obj))); renderInstructor(); toast("Settings loaded. Preview or download to apply them."); }
+    try { const raw = $("#instPaste").value.trim(), m = raw.match(/#s=([A-Za-z0-9_-]+)/); const obj = JSON.parse(m ? b64d(m[1]) : raw); DRAFT = JSON.parse(JSON.stringify(Object.assign({}, DEFAULT_SETTINGS, obj))); renderInstructor(); toast("Settings loaded. Preview or download to apply them."); }
     catch(_) { toast("That isn't a valid settings code."); }
   }
   if (act === "defaults") { DRAFT = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); renderInstructor(); toast("Defaults restored. Preview or download to apply them."); }
@@ -2287,6 +2334,23 @@ if (PREVIEW_SETTINGS) {
   $("#stopPreviewTop").addEventListener("click", () => { try { localStorage.removeItem(SETTINGS_PREVIEW_KEY); } catch(_){} location.reload(); });
 }
 if (location.hash === "#instructor") activateTab("instructor");
+if (SECTION_JUST_SET) setTimeout(() => toast("Your instructor's settings are on."), 400);
+/* Reset links (#reset=<room|all>.<nonce>): clear only S.game for that room, never notes or writing; each nonce runs once. */
+(function takeResetHash(){
+  const m = location.hash.match(/^#reset=([a-z]+)\.([A-Za-z0-9]+)/); if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  const room = m[1], nonce = m[1] + "." + m[2];
+  if (room !== "all" && !ROOMS[room]) return;
+  if (resetsUsed().includes(nonce)) { setTimeout(() => toast("This reset link has already been used in this browser."), 400); return; }
+  const name = room === "all" ? "all the 3D rooms" : (ERAS_ALL.find(e => e.id === room) || {name: room}).name;
+  $("#resetTitle").textContent = "Replay " + (room === "all" ? "all rooms" : name);
+  $("#resetMsg").innerHTML = `Your instructor sent a reset for <b>${esc(name)}</b>. This clears the boss, missions, Cue Board and the fragment for ${room === "all" ? "every room" : "this room"} so you can replay it. <b>Your notes and written work are kept.</b>`;
+  const dlg = $("#resetDlg"); window.RESET_SHOWN = true;   /* the welcome-back dialog waits */
+  $("#resetSaveFirst").onclick = () => { download(`StageWorld_progress_${safeName()}.json`, JSON.stringify(S, null, 1), "application/json"); toast("Progress file saved."); };
+  $("#resetCancel").onclick = () => dlg.close();
+  $("#resetGo").onclick = () => { if (S.game) { if (room === "all") S.game = {}; else delete S.game[room]; } save(); markResetUsed(nonce); dlg.close(); toast("Reset done. The room is ready to replay."); };
+  setTimeout(() => { dlg.showModal(); $("#resetTitle").focus(); }, 300);
+})();
 
 /* ---------- Pause, resume and short work sessions ---------- */
 const sessionStart = new Date().toISOString();
@@ -2352,7 +2416,7 @@ $("#restartYes").addEventListener("click", () => {
   $("#restartConfirm").hidden = true; openPause("pause"); toast(`Stage ${n} restarted.`);
 });
 /* welcome back: only when there is earlier work to return to */
-if (Object.keys(S.visited).length || S.stage > 1 || S.sessions.length) setTimeout(() => openPause("welcome"), 300);
+if (!window.RESET_SHOWN && (Object.keys(S.visited).length || S.stage > 1 || S.sessions.length)) setTimeout(() => openPause("welcome"), 300);
 
 </script>
 </body>

@@ -1364,6 +1364,8 @@ function normalize(obj){
 function load(){ try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch(e){} return blankState(); }
 let S = load();
 let saveTimer;
+/* a room in another tab won or reset a fragment: take its game state, so this tab's next save can't write the old one back */
+addEventListener("storage", e => { if (e.key !== KEY || !e.newValue) return; try { S.game = JSON.parse(e.newValue).game || {}; if (typeof renderFrags === "function") renderFrags(); } catch(_){} });
 function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }, 200);

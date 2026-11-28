@@ -192,6 +192,11 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
   <div id="cueBody" class="opts"></div>
 </div></dialog>
 <dialog id="bossDlg" aria-labelledby="bossTitle"><div class="dlg" id="bossBody"></div></dialog>
+<dialog id="replayDlg" aria-labelledby="replayTitle"><div class="dlg">
+  <h2 id="replayTitle" tabindex="-1">Replay this room?</h2>
+  <p>This clears the boss, missions, Cue Board and the fragment for this room so you can replay it. <b>Your notes and written work are kept.</b></p>
+  <div class="row"><button class="btn" type="button" id="replaySave">Download my progress first</button><button class="btn primary" type="button" id="replayGo">Reset</button><button class="btn" type="button" data-close>Cancel</button></div>
+</div></dialog>
 <dialog id="pauseDlg" aria-labelledby="pauseTitle"><div class="dlg">
   <div class="dlg-top"><div><p class="eyebrow">Intermission</p><h2 id="pauseTitle">Paused</h2></div><button class="x" type="button" data-close aria-label="Resume">×</button></div>
   <p id="pauseSummary"></p>
@@ -210,6 +215,10 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
     <label class="opt"><input type="checkbox" id="optCaptions"> Captions for sound and narration</label>
     <label class="opt"><input type="checkbox" id="optVoice"> Stage Manager voice (when sound is on)</label>
   </div>
+  <h3>Course settings</h3>
+  <p id="courseLine"></p>
+  <div class="opt"><label for="optCode">Paste a code or link from your instructor</label><input type="text" id="optCode" autocomplete="off"><button class="btn" type="button" id="optCodeGo">Use it</button></div>
+  <p><button class="btn" type="button" id="replayBtn">Replay this room</button></p>
   <h3 id="smLogTitle">Stage Manager log</h3>
   <ol class="smlog" id="smLog" aria-labelledby="smLogTitle" reversed></ol>
   <div class="row"><button class="btn primary" type="button" data-close>Resume</button><a class="btn" href="./">Save and go to the Archive</a></div>
@@ -725,9 +734,26 @@ const KEY = "stageWorldTimeline.v1";
 
 /* ---------- course settings (same rules as the Archive) ---------- */
 function readJSON(fn){ try { return fn(); } catch(_) { return null; } }
+/* ---------- section / student settings links (#s=<code>) ---------- */
+const SECTION_KEY = "stageWorldTimeline.section", RESETS_KEY = "stageWorldTimeline.resetsUsed";
+const b64e = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+let SECTION_JUST_SET = false;
+(function takeSectionHash(){
+  const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)/); if (!m) return;
+  try { const obj = JSON.parse(b64d(m[1])); if (obj && typeof obj === "object") { localStorage.setItem(SECTION_KEY, JSON.stringify(obj)); SECTION_JUST_SET = true; } } catch(_) {}
+  history.replaceState(null, "", location.pathname + location.search);
+})();
+function readSection(){ try { return JSON.parse(localStorage.getItem(SECTION_KEY) || "null"); } catch(_) { return null; } }
+const LEVEL_NAMES = {guided:"Guided", standard:"Standard", challenge:"Challenge"};
+function levelFor(st, room){ const d = (st && st.difficulty) || {}; const l = (d.rooms && d.rooms[room]) || d.all || "standard"; return LEVEL_NAMES[l] ? l : "standard"; }
+function resetsUsed(){ try { return JSON.parse(localStorage.getItem(RESETS_KEY) || "[]"); } catch(_) { return []; } }
+function markResetUsed(n){ try { const u = resetsUsed(); u.push(n); localStorage.setItem(RESETS_KEY, JSON.stringify(u.slice(-200))); } catch(_) {} }
 const EMB = readJSON(() => JSON.parse(document.getElementById("course-settings")?.textContent || "{}")) || {};
 const PREV = readJSON(() => JSON.parse(localStorage.getItem("stageWorldTimeline.settingsPreview") || "null"));
-const SETTINGS = Object.assign({disabledEras:[], disabledEvents:[], requirements:{}, narration:"synthesized"}, EMB, PREV || {});
+const SETTINGS = Object.assign({disabledEras:[], disabledEvents:[], requirements:{}, narration:"synthesized"}, EMB, readSection() || {}, PREV || {});
+const LEVEL = levelFor(SETTINGS, CFG.id);   /* Guided / Standard / Challenge for this room; read at load, so a new link applies from the next round */
+let HILITE = null;                           /* Guided: the prop to look at after a wrong answer */
 const NOTE_MIN = (SETTINGS.requirements?.stage1?.noteMinWords) ?? 15;
 const eraOff = (SETTINGS.disabledEras || []).includes(CFG.id);
 const offEv = new Set(SETTINGS.disabledEvents || []);
@@ -767,7 +793,8 @@ const notesDone = () => TH.filter(t => words(S.notes[t.id]) >= NOTE_MIN);
 const NEED = {examine: Math.min(4, TH.length), notes: Math.min(2, TH.length), cues: Math.min(2, TH.filter(t => t.w.some(x => W[x])).length)};
 function missionState(){
   const m1 = examined().length >= NEED.examine, m2 = notesDone().length >= NEED.notes, m3 = G.lensUsed && G.cues.length >= NEED.cues, m4 = G.fragment;
-  return {m1, m2, m3, m4, bossReady: m1 && m2 && m3};
+  const all = LEVEL !== "challenge" || examined().length >= TH.length;   /* Challenge: every prop examined first */
+  return {m1, m2, m3, m4, all, bossReady: m1 && m2 && m3 && all};
 }
 function renderMissions(){
   const m = missionState(), cur = !m.m1 ? 1 : !m.m2 ? 2 : !m.m3 ? 3 : !m.m4 ? 4 : 5;
@@ -829,6 +856,7 @@ function wordsHTML(e){ const txt = [e.t, e.desc, e.ctx].join(" "); const gs = (D
   return `<section><h3>Words &amp; context</h3><dl class="gloss">${gs.map(g => `<dt>${esc(g.term)}</dt><dd>${esc(g.def)}</dd>`).join("")}</dl></section>`; }
 function openCard(id){
   const e = ANY(id); if (!e) return; const isT = !!T[id];
+  if (HILITE === id) HILITE = null;
   if (isT && !S.visited[id]) { S.visited[id] = new Date().toISOString(); save(); Snd.layers(); if (examined().length === NEED.examine) sm(CFG.sm.examined); }
   if (!isT) { G.lensSeen[id] = true; save(); }
   $("#cardBody").innerHTML = `<div class="dlg-top"><p class="eyebrow">${esc(e.d)} · ${esc(e.r)} · ${isT ? "On the stage" : "In the world"}</p><button class="x" type="button" data-close aria-label="Close">×</button></div>
@@ -894,27 +922,33 @@ document.addEventListener("click", e => {
 const PHASES = CFG.phases;
 let boss = null;
 function startBoss(){
-  if (!missionState().bossReady) { sm(CFG.sm.notYet); return; }
+  if (!missionState().bossReady) { const m = missionState(); sm(m.m1 && m.m2 && m.m3 && !m.all ? `On Challenge, examine every prop first (${examined().length}/${TH.length}).` : CFG.sm.notYet); return; }
   if ((G.boss.phase || 0) >= PHASES.length) G.boss.phase = 0;   /* after a win the boss can be replayed from the first riddle; the fragment stays won */
+  G.level = LEVEL; save();
   boss = {phase:G.boss.phase || 0, qi:0, right:0, set:null}; nextPhase(true); Snd.boss(true);
 }
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function nextPhase(first){
-  const P = PHASES[boss.phase]; boss.qi = 0; boss.right = 0;
+  const P = PHASES[boss.phase]; boss.qi = 0; boss.right = 0; boss.missed = [];
   const usable = P.qs.filter(q => !q.prop || T[q.prop]);          // skip riddles about props the instructor switched off
   const pool = usable.length >= 3 ? usable : P.qs, seen = boss.seen || (boss.seen = new Set());
   /* on a retry, questions this student hasn't met yet come first, so a missed round brings fresh riddles */
-  boss.set = [...shuffle(pool.filter(q => !seen.has(q.q))), ...shuffle(pool.filter(q => seen.has(q.q)))].slice(0, 3);
+  /* Challenge asks 4 and needs 3; with fewer than 4 usable riddles that round falls back to Standard */
+  boss.hard = LEVEL === "challenge" && pool.length >= 4; boss.per = boss.hard ? 4 : 3; boss.need = boss.hard ? 3 : 2;
+  boss.note = LEVEL === "challenge" && !boss.hard ? "This round has too few riddles for Challenge, so it uses Standard." : "";
+  boss.set = [...shuffle(pool.filter(q => !seen.has(q.q))), ...shuffle(pool.filter(q => seen.has(q.q)))].slice(0, boss.per);
   boss.set.forEach(q => seen.add(q.q));
   renderBoss(first ? CFG.boss.intro : "");
 }
 function renderBoss(intro){
   const P = PHASES[boss.phase], q = boss.set[boss.qi];
-  const order = shuffle(q.o.map((t, i) => ({t, i})));
-  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · riddle ${boss.phase + 1} of 3</p><h2 id="bossTitle" tabindex="-1">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
+  let order = shuffle(q.o.map((t, i) => ({t, i})));
+  if (LEVEL === "guided" && order.length > 3) { const wrong = order.filter(x => x.i !== q.a); wrong.splice(Math.floor(Math.random() * wrong.length), 1); order = shuffle([order.find(x => x.i === q.a), ...wrong]); }
+  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · riddle ${boss.phase + 1} of 3 · ${LEVEL_NAMES[LEVEL]}</p><h2 id="bossTitle" tabindex="-1">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
     <div class="hp" role="img" aria-label="Riddles passed: ${boss.phase} of ${PHASES.length}">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "gone" : ""}"></i>`).join("")}</div>
     ${intro ? `<p><i>${esc(intro)}</i></p>` : ""}
-    <p class="muted">Question ${boss.qi + 1} of 3 · answer 2 of 3 correctly to pass this riddle</p>
+    ${boss.note ? `<p class="muted">${esc(boss.note)}</p>` : ""}
+    <p class="muted">Question ${boss.qi + 1} of ${boss.per} · answer ${boss.need} of ${boss.per} correctly to pass this riddle</p>
     <p style="font-size:1.15rem;font-weight:700">${esc(q.q)}</p>
     <div class="choice">${order.map(x => `<button type="button" data-ans="${x.i}">${esc(x.t)}</button>`).join("")}</div>
     <div id="bossMsg" aria-live="polite"></div>`;
@@ -926,25 +960,29 @@ function answer(i, btn){
   $$("#bossBody [data-ans]").forEach(b => { b.disabled = true; if (Number(b.dataset.ans) === q.a) { b.classList.add("right"); b.prepend("✓ "); b.setAttribute("aria-label", "Correct answer: " + b.textContent.slice(2)); } });
   if (!ok) { btn.classList.add("wrong"); btn.prepend("✗ "); btn.setAttribute("aria-label", "Your answer, incorrect: " + btn.textContent.slice(2)); }
   if (ok) boss.right++; Snd.sting(ok);
-  const hint = !ok && T[q.prop] ? ` Look again at “${esc(DATA.props[q.prop]?.label || T[q.prop].t)}” on the stage.` : "";
+  const propName = T[q.prop] ? (DATA.props[q.prop]?.label || T[q.prop].t) : "";
+  if (!ok && propName) boss.missed.push(propName);
+  if (!ok && propName && LEVEL === "guided") HILITE = q.prop;   /* the prop glows blue until it is examined again */
+  const hint = !ok && propName && LEVEL !== "challenge" ? ` Look again at “${esc(propName)}” on the stage${LEVEL === "guided" ? " (it is glowing blue)" : ""}.` : "";
   $("#bossMsg").innerHTML = `<p class="banner ${ok ? "ok" : "warn"}">${ok ? "Correct." : "Not quite."} ${esc(q.why)}${hint}</p><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="bossNext">Continue</button></div>`;
   $("#bossNext").addEventListener("click", advance); $("#bossNext").focus();
 }
 function advance(){
   boss.qi++;
-  if (boss.qi < 3) { renderBoss(""); return; }
-  if (boss.right >= 2) {
+  if (boss.qi < boss.per) { renderBoss(""); return; }
+  if (boss.right >= boss.need) {
     boss.phase++; G.boss.phase = boss.phase; save(); World3D?.hurtSphinx(boss.phase);
     if (boss.phase >= PHASES.length) { win(); return; }
     sm(boss.phase === 1 ? CFG.sm.phase1 : CFG.sm.phase2);
     nextPhase(false);
   } else {
     sm(CFG.sm.retry);
-    $("#bossBody").insertAdjacentHTML("beforeend", `<p class="banner warn">You answered ${boss.right} of 3. Try this riddle again; the questions will shuffle.</p><div class="row"><button class="btn primary" type="button" id="bossRetry">Try again</button><button class="btn" type="button" data-close>Review the props first</button></div>`);
+    $("#bossBody").insertAdjacentHTML("beforeend", `<p class="banner warn">You answered ${boss.right} of ${boss.per}. Try this riddle again; the questions will shuffle.${LEVEL === "challenge" && boss.missed.length ? ` Look again at ${[...new Set(boss.missed)].map(n => `“${esc(n)}”`).join(", ")} on the stage.` : ""}</p><div class="row"><button class="btn primary" type="button" id="bossRetry">Try again</button><button class="btn" type="button" data-close>Review the props first</button></div>`);
     $("#bossRetry").addEventListener("click", () => nextPhase(false)); $("#bossRetry").focus();
   }
 }
 function win(){
+  if (!G.fragment) { G.wonLevel = LEVEL; G.wonAt = new Date().toISOString(); }
   G.fragment = true; G.boss.phase = 3; save(); renderMissions(); Snd.boss(false); Snd.victory();
   $("#bossDlg").close(); World3D?.winSequence();
   sm(CFG.sm.win);
@@ -983,6 +1021,8 @@ function renderPause(){
   $("#optFov").value = PREFS.fov; $("#fovVal").textContent = PREFS.fov + "°"; $("#optSpeed").value = PREFS.speed; $("#speedVal").textContent = PREFS.speed + " m/s";
   $("#optSens").value = PREFS.sens; $("#optClickMove").checked = PREFS.clickMove; $("#optKeys").checked = PREFS.keys; $("#optShadows").checked = PREFS.shadows; $("#optCaptions").checked = PREFS.captions; $("#optVoice").checked = PREFS.voice;
   $("#optMotion").checked = !!PREFS.motion; $("#optSmHold").checked = !!PREFS.smHold; renderSmLog();
+  const src = PREV ? "an instructor preview in this browser" : readSection() ? "from your instructor" : Object.keys(EMB).length ? "from your course copy" : "the default settings";
+  $("#courseLine").textContent = `Course settings: ${src} (${LEVEL_NAMES[LEVEL]} in this room).`;
 }
 $("#pauseDlg").addEventListener("input", e => {
   const t = e.target;
@@ -1173,7 +1213,7 @@ async function start3D(){
     camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, "YXZ");
     /* glow on props not yet examined */
     const pulse = PREFS.motion ? 1 : 0.65 + 0.35 * Math.sin(now / 420);
-    interactables.forEach(g => { const seen = !!S.visited[g.userData.id]; g.userData.glow.material.color.setHex(seen ? 0x6c6458 : 0xf2b84b); g.userData.glow.scale.setScalar(seen ? 1 : pulse * 0.15 + 0.92); if (!PREFS.motion) g.userData.obj.rotation.y += dt * (seen ? 0.15 : 0.5); });
+    interactables.forEach(g => { const seen = !!S.visited[g.userData.id], hi = HILITE === g.userData.id; g.userData.glow.material.color.setHex(hi ? 0x6fc3ff : seen ? 0x6c6458 : 0xf2b84b); g.userData.glow.scale.setScalar(hi ? pulse * 0.35 + 1.1 : seen ? 1 : pulse * 0.15 + 0.92); if (!PREFS.motion) g.userData.obj.rotation.y += dt * (seen ? 0.15 : 0.5); });
     /* sphinx */
     const sc = sphinx.scale.x + (sphinxTarget - sphinx.scale.x) * Math.min(1, dt * (PREFS.motion ? 60 : 2)); sphinx.scale.setScalar(Math.max(0.001, sc)); sphinx.visible = sc > 0.01;
     if (sphinx.visible && !PREFS.motion) { sphinx.position.y = BOSS_Y + Math.sin(now / 900) * 0.05; SC.boss.animate?.(now, dt); }
@@ -1231,6 +1271,22 @@ $("#enter3d").addEventListener("click", () => begin("3d"));
 $("#enterText").addEventListener("click", () => begin("text"));
 $("#startDlg").addEventListener("cancel", e => e.preventDefault());
 $("#startDlg").showModal();
+
+/* ---------- course code, section toast and Replay this room ---------- */
+$("#optCodeGo").addEventListener("click", () => {
+  const raw = $("#optCode").value.trim(), m = raw.match(/#?s=([A-Za-z0-9_-]+)/);
+  try { const obj = JSON.parse(m ? b64d(m[1]) : raw); localStorage.setItem(SECTION_KEY, JSON.stringify(obj)); location.reload(); }
+  catch(_) { sm("That code didn't work. Ask your instructor for the link again."); }
+});
+$("#replayBtn").addEventListener("click", () => { $("#pauseDlg").close(); openDlg("replayDlg"); $("#replayTitle").focus(); });
+$("#replaySave").addEventListener("click", () => { const st = loadState(), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 1)], {type: "application/json"})); a.download = `StageWorld_progress_${(st.name || "student").replace(/[^a-z0-9]+/gi, "_")}.json`; a.click(); });
+$("#replayGo").addEventListener("click", () => {
+  clearTimeout(saveTimer);
+  try { const cur = loadState(); if (cur.game) delete cur.game[CFG.id]; localStorage.setItem(KEY, JSON.stringify(cur)); } catch(_) {}
+  location.reload();
+});
+if (SECTION_JUST_SET) setTimeout(() => sm("Your instructor's settings are on."), 600);
 </script>
 </body>
 </html>

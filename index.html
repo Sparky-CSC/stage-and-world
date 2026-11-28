@@ -98,6 +98,7 @@ main{padding:24px 0 60px}
 .era{margin:34px 0 10px;scroll-margin-top:130px}
 .era-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:2px solid var(--gold);padding-bottom:6px}
 .era-head h2{font-size:2rem}
+.play3d{margin-left:auto;text-decoration:none;font-size:.9rem}
 .era-range{margin:0;color:var(--gold);font-family:var(--font-mono);font-size:.85rem;font-weight:600;letter-spacing:.08em}
 .era-context{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:12px 0;box-shadow:var(--shadow)}
 .era-context summary{cursor:pointer;padding:10px 16px;font-weight:700}
@@ -1244,7 +1245,7 @@ function renderTimeline(){
     items.forEach(it => { const g = groups[groups.length-1]; if (g && g.y === it.e.y) g.list.push(it); else groups.push({y:it.e.y, list:[it]}); });
     const rows = groups.map(g => `<li class="row"><div class="cell t">${g.list.filter(i=>i.k==="t").map(i=>cardHTML(i.e,"t")).join("")}</div><div class="spine"><span class="yr">${yearLabel(g.y)}</span></div><div class="cell w">${g.list.filter(i=>i.k==="w").map(i=>cardHTML(i.e,"w")).join("")}</div></li>`).join("");
     html += `<section class="era" id="era-${era.id}" data-era="${era.id}">
-      <div class="era-head"><h2>${esc(era.name)}</h2><p class="era-range">${esc(era.range)}</p></div>
+      <div class="era-head"><h2>${esc(era.name)}</h2><p class="era-range">${esc(era.range)}</p>${era.id === "greece" ? `<a class="btn primary play3d" href="greece.html">Enter in 3D: the Theatre of Dionysus</a>` : ""}</div>
       <details class="era-context"><summary>Era context: what was happening?</summary>
         <div class="ctx-grid"><div class="w"><h3>In the world</h3><p>${esc(era.world)}</p></div><div class="t"><h3>On the stage</h3><p>${esc(era.theatre)}</p></div></div>
       </details>

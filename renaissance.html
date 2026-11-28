@@ -364,6 +364,7 @@ const SCENES = {
       const r = add(new THREE.BoxGeometry(4.8, 0.4, 4.2), thatch, Math.cos(a) * 14.3, 12.4, Math.sin(a) * 14.3); r.rotation.y = -a + Math.PI / 2; r.rotation.x = 0.25; }
     /* thrust stage, pillars, heavens, tiring house */
     add(new THREE.BoxGeometry(13, 1.5, 8), oak, 0, 0.75, -7);
+    add(new THREE.BoxGeometry(17, 0.9, 1.6), oak, 0, 0.45, -1); /* riser for the back row of props */
     for (const x of [-4.5, 4.5]) add(new THREE.CylinderGeometry(0.35, 0.4, 8, 10), M(0x8a5a3a), x, 5, -5);
     add(new THREE.BoxGeometry(12, 0.4, 7), M(0x2a3a6a), 0, 9.2, -8);
     add(new THREE.BoxGeometry(16, 11, 1), M(0xcdb68e), 0, 5.5, -11.5);
@@ -381,7 +382,7 @@ const SCENES = {
       floors: [ground, yard], ghost: {x: 0, z: -1.5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ if (p.z < -2.6) p.z = -2.6; const r = Math.hypot(p.x, p.z); if (r > 11.5) { p.x *= 11.5 / r; p.z *= 11.5 / r; } },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
-        const span = row ? 15 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1]; },
+        const span = row ? 15 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
       houseSlot(i, n){ const a = Math.PI * 0.18 + (i / Math.max(1, n - 1)) * Math.PI * 0.64, r = 12.4; return {x: Math.cos(a) * r, y: 6 + (i % 2) * 1.6, z: Math.sin(a) * r, lx: 0, lz: 0}; },
       boss: {group: ed, eyes: [], y: 1.5, size: 1, animate(now){ ed.rotation.y = Math.sin(now / 900) * 0.15; flag.rotation.y = Math.sin(now / 400) * 0.3; }}
     };
@@ -813,12 +814,12 @@ async function start3D(){
   const total = TH.length;
   TH.forEach((t, i) => {
     const p = DATA.props[t.id] || {label: t.t, shape: "token"};
-    const [x, z] = SC.propSlot(i, total);
-    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    const [x, z, y = 0] = SC.propSlot(i, total);
+    const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
     const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 12), M(0xeee7d8)); ped.position.y = 0.55; ped.castShadow = ped.receiveShadow = true; g.add(ped);
     const obj = (SHAPES[p.shape] || SHAPES.token)(p.color); obj.position.y = 1.1; g.add(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const glow = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 6, 30), new THREE.MeshBasicMaterial({color:0xf2b84b})); glow.rotation.x = Math.PI / 2; glow.position.y = 1.13; g.add(glow);
-    const lab = label(p.label); lab.position.y = 2.55; g.add(lab);
+    const lab = label(p.label); lab.position.y = 2.55 + y; if (total > 9) lab.scale.set(2.2, 0.41, 1); g.add(lab);
     g.userData = {id: t.id, kind: "t", glow, obj}; interactables.push(g); propObjs[t.id] = g;
   });
   /* world panels in the house (visible with the Lens) */
@@ -853,7 +854,7 @@ async function start3D(){
     ndc.set(x === undefined ? 0 : (x / innerWidth) * 2 - 1, y === undefined ? 0 : -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
     const list = [...interactables, ...housePanels.filter(p => p.visible), ...(sphinx.visible ? [sphinx] : []), ...(fragment.visible ? [fragment] : [])];
     const hits = ray.intersectObjects(list, true);
-    for (const h of hits) { let o = h.object; while (o && !o.userData.kind && o.parent) o = o.parent; if (o?.userData.kind && (o.userData.kind === "w" || h.distance < 24)) return {o, d: h.distance}; }   // anything visible across the orchestra can be examined
+    for (const h of hits) { if (h.object.isSprite) continue; let o = h.object; while (o && !o.userData.kind && o.parent) o = o.parent; if (o?.userData.kind && (o.userData.kind === "w" || h.distance < 24)) return {o, d: h.distance}; }   // anything visible across the orchestra can be examined
     return null;
   }
   function activate(o){ const k = o.userData.kind; if (k === "t" || k === "w") openCard(o.userData.id); if (k === "boss") startBoss(); if (k === "frag") collectFragment(); }
@@ -909,7 +910,7 @@ async function start3D(){
     winSequence(){ sphinxTarget = SC.boss.keepOnWin ? BOSS_SIZE : 0; SC.boss.win?.(); fragment.visible = true; fragment.position.set(GX, 7, GZ); fragment.userData = {kind: "frag"}; setTimeout(() => { fragment.position.set(GX, 2.9, GZ); fragment.visible = false; collectFragment(); }, PREFS.motion ? 100 : 2400); },
     applyPrefs,
     /* test hook: where each prop appears on screen, and what a click there would pick */
-    _debug(){ return interactables.map(g => { const v = g.position.clone(); v.y = 0.9; v.project(camera); return {id: g.userData.id, x: Math.round((v.x + 1) / 2 * innerWidth), y: Math.round((1 - v.y) / 2 * innerHeight), dist: +camera.position.distanceTo(g.position).toFixed(1)}; }); },
+    _debug(){ return interactables.map(g => { const v = g.position.clone(); v.y += 0.9; v.project(camera); return {id: g.userData.id, x: Math.round((v.x + 1) / 2 * innerWidth), y: Math.round((1 - v.y) / 2 * innerHeight), dist: +camera.position.distanceTo(g.position).toFixed(1)}; }); },
     _pickAt(x, y){ const h = pick(x, y); return h ? {id: h.o.userData.id, kind: h.o.userData.kind, d: +h.d.toFixed(1)} : null; },
     _look(y, p, x, z){ yaw = y; pitch = p; if (x !== undefined) { pos.x = x; pos.z = z; } }
   };

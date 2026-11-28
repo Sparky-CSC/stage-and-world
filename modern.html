@@ -411,7 +411,7 @@ const SCENES = {
       clamp(p){ if (p.z < -2.6) p.z = -2.6; const r = Math.hypot(p.x, p.z); if (r > 11.5) { p.x *= 11.5 / r; p.z *= 11.5 / r; } },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
         const span = row ? 15 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
-      houseSlot(i, n){ const a = Math.PI * 0.18 + (i / Math.max(1, n - 1)) * Math.PI * 0.64, r = 12.4; return {x: Math.cos(a) * r, y: 6 + (i % 2) * 1.6, z: Math.sin(a) * r, lx: 0, lz: 0}; },
+      houseSlot(i, n){ const a = Math.PI * 0.25 + (i / Math.max(1, n - 1)) * Math.PI * 0.5, r = 12.4; return {x: Math.cos(a) * r, y: 6 + (i % 2) * 1.6, z: Math.sin(a) * r, lx: 0, lz: 0}; },
       boss: {group: ed, eyes: [], y: 1.5, size: 1, animate(now){ ed.rotation.y = Math.sin(now / 900) * 0.15; flag.rotation.y = Math.sin(now / 400) * 0.3; }}
     };
   },
@@ -659,7 +659,7 @@ const SCENES = {
     marq.position.set(0, 0, -7);
     let lit = 0;
     return { indoor: true,
-      floors: [stage, house], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
+      floors: [stage, house], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI, lensFrom: {x: 0, z: 8.5}, lensPitch: 0.32,
       clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
         const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } return [x, row ? 3 : -1, row ? 0 : 0.9]; },
@@ -925,7 +925,7 @@ document.addEventListener("click", e => {
     if ((G.cueMiss[t] || 0) >= 2) { msg.innerHTML = `<p class="banner warn">Open “${esc(T[t].t)}” on the stage and reread “The world around it” before you call another cue for it.</p>`; return; }
     if (T[t].w.includes(w)) {
       if (!G.cues.some(c => c[0] === t && c[1] === w)) G.cues.push([t, w]);
-      save(); Snd.sting(true); renderCue(); renderMissions();
+      save(); Snd.sting(true); renderCue(); renderMissions(); $("#callCue")?.focus();   /* renderCue rebuilt the button */
       $("#cueMsg").innerHTML = `<div class="banner ok"><p><b>Cue lit:</b> ${esc(T[t].t)} (${esc(T[t].d)}) and ${esc(W[w].t)} (${esc(W[w].d)}).</p><p><b>In the world:</b> ${esc(W[w].desc)}</p><p><b>The link:</b> ${esc(T[t].ctx)}</p></div>`;
       if (missionState().bossReady) { sm(CFG.sm.bossReady); World3D?.revealSphinx(); }
     } else { Snd.sting(false); G.cueMiss[t] = (G.cueMiss[t] || 0) + 1; save();

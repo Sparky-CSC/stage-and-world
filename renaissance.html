@@ -593,6 +593,40 @@ const SCENES = {
     };
   },
 
+
+  /* Contemporary: a proscenium Broadway house gone dark in March 2020. A single ghost light stands on the bare stage,
+     facing rows of empty red seats; the boss is a dark marquee whose bulbs light as the house fills. */
+  contemporary({THREE, scene, add, M}){
+    const stage = add(new THREE.PlaneGeometry(26, 16), M(0x2b2420), 0, 0, -2, false); stage.rotation.x = -Math.PI / 2;
+    const house = add(new THREE.PlaneGeometry(26, 14), M(0x3a1c1c), 0, 0, 13, false); house.rotation.x = -Math.PI / 2;
+    const black = M(0x121214), gold = M(0xb08a3e), red = M(0x7a1e22);
+    add(new THREE.BoxGeometry(26, 14, 1), black, 0, 7, -10);
+    for (const s of [-1, 1]) { add(new THREE.BoxGeometry(1, 14, 32), black, s * 13, 7, 4); add(new THREE.BoxGeometry(3, 11, 0.6), red, s * 9.6, 5.5, 5.6); }
+    /* proscenium arch */
+    for (const s of [-1, 1]) add(new THREE.BoxGeometry(1.2, 11, 1), gold, s * 11.6, 5.5, 6);
+    add(new THREE.BoxGeometry(24.4, 1.4, 1), gold, 0, 11.3, 6);
+    /* empty seats in the house */
+    for (let r = 0; r < 6; r++) for (let c = -8; c <= 8; c++) { if (c === 0) continue;
+      add(new THREE.BoxGeometry(0.8, 0.5, 0.7), red, c * 1.1, 0.25 + r * 0.25, 9 + r * 1.5); add(new THREE.BoxGeometry(0.8, 0.9, 0.15), red, c * 1.1, 0.7 + r * 0.25, 9.35 + r * 1.5); }
+    add(new THREE.BoxGeometry(19, 0.9, 1.6), M(0x3c3f46), 0, 0.45, -1);   /* riser for the back row of props */
+    /* the Empty House: a dark marquee whose bulbs come on as the audience returns */
+    const marq = new THREE.Group(), bulbs = [];
+    const board = new THREE.Mesh(new THREE.BoxGeometry(7, 2.4, 0.3), M(0x1a1a1a)); board.position.y = 3; marq.add(board);
+    for (let k = 0; k < 22; k++) { const t = k / 22, x = t < 0.5 ? -3.4 + t * 2 * 6.8 : 3.4 - (t - 0.5) * 2 * 6.8, y = t < 0.5 ? 4.25 : 1.75;
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({color: 0x3a3320})); bl.position.set(x, y, 0.2); marq.add(bl); bulbs.push(bl); }
+    for (const s of [-1, 1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2, 6), M(0x555555)); post.position.set(s * 3, 1, 0); marq.add(post); }
+    marq.position.set(0, 0, -7);
+    let lit = 0;
+    return {
+      floors: [stage, house], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
+      propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+      houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 9.5 - row * 3.4, z: 20.4, lx: x, lz: 0}; },
+      boss: {group: marq, eyes: [], y: 0, size: 1, animate(now){ bulbs.forEach((bl, k) => bl.material.color.setHex((k / bulbs.length) < lit || Math.sin(now / 300 + k) > 0.97 ? 0xffd87a : 0x3a3320)); },
+        hurt(n){ lit = Math.min(1, n / 3); }, win(){ lit = 1; }}
+    };
+  },
   /* Rome: a stone theatre after the Theatre of Pompey (Brockett 1974, pp. 59–62): a semicircular cavea and orchestra,
      a raised stage (pulpitum) whose front lies on the orchestra's diameter, a tall columned scaenae frons,
      a temple of Venus at the top of the seating, and canvas awnings (vela). */

@@ -81,7 +81,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .lens-tint{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(100,163,220,0) 45%,rgba(100,163,220,.28));box-shadow:inset 0 0 0 3px rgba(100,163,220,.6)}
 .touch{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:110px;z-index:5;display:none;grid-template-columns:repeat(3,52px);gap:6px}
 .touch button{height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(16,15,14,.7);color:#efe9df;font-size:1.2rem}
-@media (pointer:coarse){.touch{display:grid;bottom:auto;top:42%}.crosshair{display:none}}
+@media (pointer:coarse){.touch{display:grid;left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));top:auto}.crosshair{display:none}}
+.touch .exam{grid-column:1 / span 3;font-size:1rem;font-weight:700}
+.ctrl-strip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;width:min(520px,calc(100vw - 24px));background:rgba(10,9,8,.92);color:#efe9df;border:1px solid #f2b84b;border-radius:12px;padding:14px 16px}
+.ctrl-strip ul{margin:6px 0 10px;padding-left:18px}
 @media (max-height:560px),(max-width:640px){.missions{top:58px;font-size:.76rem;padding:6px 10px;max-width:250px}.sm{font-size:.84rem;padding:7px 11px}.brand{font-size:1.05rem}.hbtn{padding:5px 8px;font-size:.78rem}.hbtn kbd{display:none}}
 .missions.collapsed ol{display:none}
 .missions h2 button{all:unset;cursor:pointer;color:inherit}
@@ -89,6 +92,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 /* dialogs */
 dialog{border:0;border-radius:14px;padding:0;width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.55)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
+#cueDlg{margin-top:4vh;margin-bottom:auto}
 .dlg{padding:20px 22px 22px;display:grid;gap:12px}
 .dlg-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .eyebrow{margin:0;font-family:var(--font-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
@@ -135,8 +139,8 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
 .choice button.right{border-color:var(--ok);background:var(--ok-soft)}
 .choice button.wrong{border-color:var(--warn);background:var(--warn-soft)}
 .hp{display:flex;gap:6px}
-.hp i{flex:1;height:10px;border-radius:99px;background:var(--gold)}
-.hp i.gone{background:var(--surface-2)}
+.hp i{flex:1;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line)}
+.hp i.won{background:var(--gold);border-color:var(--gold)}
 .start-hero{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(2.4rem,9vw,4rem);line-height:.9;color:var(--gold)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.92rem}
 .keys kbd{font-family:var(--font-mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--bg);white-space:nowrap}
@@ -164,7 +168,9 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
 <div class="touch" id="touch" aria-label="Movement buttons">
   <span></span><button type="button" data-move="f" aria-label="Walk forward">▲</button><span></span>
   <button type="button" data-move="tl" aria-label="Turn left">⟲</button><button type="button" data-move="b" aria-label="Walk back">▼</button><button type="button" data-move="tr" aria-label="Turn right">⟳</button>
+  <button type="button" class="exam" id="touchExamine">Examine</button>
 </div>
+<div class="ctrl-strip" id="ctrlStrip" role="dialog" aria-labelledby="ctrlTitle" hidden><b id="ctrlTitle">How to move</b><ul id="ctrlList"></ul><button class="btn primary" type="button" id="ctrlOk">Got it</button></div>
 
 <dialog id="startDlg" aria-labelledby="startTitle"><div class="dlg">
   <p class="eyebrow">Ghost Light · Act III · Previews</p>
@@ -226,10 +232,10 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
 </div></dialog>
 <dialog id="winDlg" aria-labelledby="winTitle"><div class="dlg">
   <p class="eyebrow">Lights up</p>
-  <h2 id="winTitle">Fragment 8 of 12 recovered</h2>
+  <h2 id="winTitle">Fragment recovered</h2>
+  <p id="winCount"></p>
   <p>The Fourth Wall shatters into light, and the ghost light glows over the parlour. Realists built that wall to make the stage look like life; the next generation would break it on purpose. Your notes and cues are saved to the Archive, where they count toward Stages 1 and 2.</p>
-  <p class="muted">More rooms of Ghost Light open as they&#x27;re built.</p>
-  <div class="row"><button class="btn primary" type="button" data-close>Stay and explore</button><a class="btn" href="./">Go to the Archive</a></div>
+  <div class="row"><a class="btn primary" id="nextRoom" href="./">Next room →</a><button class="btn" type="button" data-close>Stay and explore</button><a class="btn" href="./">Go to the Archive</a></div>
 </div></dialog>
 
 <script id="course-settings" type="application/json">{}</script>
@@ -401,7 +407,7 @@ const SCENES = {
     const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.15, 16), new THREE.MeshBasicMaterial({color: 0xb0201a})); seal.rotation.x = Math.PI / 2; seal.position.set(0, 1.3, 0.1); ed.add(seal);
     ed.position.set(0, 1.5, -8);
     return {
-      floors: [ground, yard], ghost: {x: 0, z: -1.5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI,
+      floors: [ground, yard], ghost: {x: 0, z: -1.5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI, lensFrom: {x: 0, z: 0},
       clamp(p){ if (p.z < -2.6) p.z = -2.6; const r = Math.hypot(p.x, p.z); if (r > 11.5) { p.x *= 11.5 / r; p.z *= 11.5 / r; } },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
         const span = row ? 15 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
@@ -453,7 +459,8 @@ const SCENES = {
 
   /* Revolution, Romanticism & Melodrama: a gaslit 19th-century playhouse with gas footlights, a red act drop
      and a painted forest scene, where melodrama ruled the stage (Brockett 1974, pp. 348, 378). */
-  romantic({THREE, scene, add, M}){
+  romantic({THREE, scene, add, M, hemi, sun}){
+    hemi.color.setHex(0xffd9a0); hemi.groundColor.setHex(0x6a4a2a); sun.color.setHex(0xffc27a);   /* gaslight amber */
     const pit = add(new THREE.PlaneGeometry(26, 32), M(0x4a3426), 0, 0, 5, false); pit.rotation.x = -Math.PI / 2;
     const cream = M(0xd9c9a3), red = M(0x8a1c22), gold = M(0xc9a24a);
     for (const s of [-1, 1]) { add(new THREE.BoxGeometry(1, 15, 34), cream, s * 13, 7.5, 5);
@@ -482,7 +489,7 @@ const SCENES = {
     const eyes = [];
     for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({color: 0xff3a2a})); e.position.set(s * 0.18, 3.45, 0.44); v.add(e); eyes.push(e); }
     v.position.set(0, 1.4, -7);
-    return {
+    return { indoor: true,
       floors: [pit], ghost: {x: 0, z: -1.2}, spawn: {x: 0, z: 11, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-10.5, Math.min(10.5, p.x)); p.z = Math.max(-2.4, Math.min(18, p.z)); },
       propSlot(i, n){ return [-10 + (i / Math.max(1, n - 1)) * 20, 0.6]; },
@@ -516,7 +523,7 @@ const SCENES = {
     for (const [w, h, x, y] of [[15.2, 0.15, 0, 0], [15.2, 0.15, 0, 6.6], [0.15, 6.6, -7.6, 3.3], [0.15, 6.6, 7.6, 3.3]]) { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.15), new THREE.MeshBasicMaterial({color: 0xd8ecff})); e.position.set(x, y, 0); fw.add(e); }
     const glint = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7, 0.12), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.5})); glint.rotation.z = 0.5; glint.position.y = 3.3; fw.add(glint);
     fw.position.set(0, 1.4, -5);
-    return {
+    return { indoor: true,
       floors: [pit], ghost: {x: 0, z: -1.2}, spawn: {x: 0, z: 11, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-11.5, Math.min(11.5, p.x)); p.z = Math.max(-2.4, Math.min(18, p.z)); },
       propSlot(i, n){ return [-11 + (i / Math.max(1, n - 1)) * 22, 0.6]; },
@@ -555,7 +562,7 @@ const SCENES = {
     const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 20), M(0xf2efe6)); dial.rotation.x = Math.PI / 2; dial.position.set(0, 3.6, 0.25); mach.add(dial);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({color: 0xff3a2a})); eye.position.set(0, 3.6, 0.35); mach.add(eye);
     mach.position.set(0, 1.4, -7);
-    return {
+    return { indoor: true,
       floors: [pit], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-10.5, Math.min(10.5, p.x)); p.z = Math.max(-2.6, Math.min(18, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
@@ -592,7 +599,7 @@ const SCENES = {
     const leaves = []; for (let k = 0; k < 4; k++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), M(0x5f8a4a)); lf.position.set(-0.9 + k * 0.6, 3.6 + (k % 2) * 0.5, 0.1); wait.add(lf); leaves.push(lf); }
     const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45), M(0x6a6460)); stone.position.set(1.6, 0.35, 0.4); wait.add(stone);
     wait.position.set(-1, 0.6, -8);
-    return {
+    return { indoor: true,
       floors: [floor], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
@@ -606,7 +613,8 @@ const SCENES = {
 
   /* Ancient Worlds: a night-time ritual ground. A ring of standing stones surrounds a cold fire (the boss), which
      flares up as the rounds are won; props stand in an arc in front of the fire. */
-  ancient({THREE, scene, add, M}){
+  ancient({THREE, scene, add, M, hemi, sun}){
+    hemi.intensity = 0.45; sun.intensity = 0.35; sun.color.setHex(0x9fb0d8);   /* moonlight */
     scene.background = new THREE.Color(0x0b0d18);   /* open-air night sky */
     const ground = add(new THREE.PlaneGeometry(40, 40), M(0x2a2118), 0, 0, 2, false); ground.rotation.x = -Math.PI / 2;
     const stone = M(0x55524c);
@@ -615,6 +623,7 @@ const SCENES = {
     for (let k = 0; k < 4; k++) { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2, 6), M(0x4a2e1a)); log.rotation.z = Math.PI / 2; log.rotation.y = k * Math.PI / 4; log.position.y = 0.2; fire.add(log); }
     const flameMat = new THREE.MeshBasicMaterial({color: 0x3a2a1a}), flame = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.4, 10), flameMat);
     flame.position.y = 1.4; fire.add(flame); fire.position.set(0, 0, -7);
+    const firelight = new THREE.PointLight(0xff8a3a, 2, 26, 1.4); firelight.position.set(0, 2.2, -7); scene.add(firelight);   /* torches and embers before the fire is lit */
     let lit = 0;
     return {
       floors: [ground], ghost: {x: 11.5, z: -5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI,
@@ -623,7 +632,7 @@ const SCENES = {
       houseSlot(i, n){ const x = (i - (n - 1) / 2) * 6; return {x, y: 3, z: 16, lx: x, lz: 2}; },
       boss: {group: fire, eyes: [], y: 0, size: 1, animate(now){ const f = lit ? 0.85 + 0.15 * Math.sin(now / 90) : 0.25;
           flame.scale.set(0.4 + lit * 0.8 * f, 0.3 + lit * f, 0.4 + lit * 0.8 * f); flameMat.color.setHex(lit ? 0xff9a3a : 0x3a2a1a); },
-        hurt(n){ lit = Math.min(1, n / 3); }, win(){ lit = 1; }}
+        hurt(n){ lit = Math.min(1, n / 3); firelight.intensity = 2 + lit * 6; }, win(){ lit = 1; firelight.intensity = 8; }}
     };
   },
   /* Contemporary: a proscenium Broadway house gone dark in March 2020. A single ghost light stands on the bare stage,
@@ -649,7 +658,7 @@ const SCENES = {
     for (const s of [-1, 1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2, 6), M(0x555555)); post.position.set(s * 3, 1, 0); marq.add(post); }
     marq.position.set(0, 0, -7);
     let lit = 0;
-    return {
+    return { indoor: true,
       floors: [stage, house], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
@@ -811,7 +820,9 @@ function renderMissions(){
 /* ---------- Stage Manager (captions + optional voice) ---------- */
 let smTimer;
 const smLog = [];   // every line this visit, so players can reread instructions (GAG "own pace"; XAG 116; APX "Total Recall")
+const COARSE = matchMedia("(pointer:coarse)").matches;
 function sm(text, extra){
+  if (COARSE) text = String(text).replace(/\bClick\b/g, "Tap").replace(/\bclick\b/g, "tap");
   const el = $("#sm"); el.hidden = false;   // Stage Manager lines are instructions, so they always show
   el.innerHTML = `<span class="who">Stage Manager · on headset</span>${esc(text)}${extra ? `<span class="snd">${esc(extra)}</span>` : ""}<button class="sm-x" type="button" aria-label="Dismiss message">×</button>`;
   if (smLog[smLog.length - 1] !== text) { smLog.push(text); if (smLog.length > 30) smLog.shift(); }
@@ -872,7 +883,7 @@ function openCard(id){
     ${triviaHTML(id)}
     ${isT ? `<section><label class="lbl" for="cardNote">Prompt Book note</label><textarea id="cardNote" rows="4" data-note="${id}" placeholder="In your own words: what happened, and how did its world shape it?">${esc(S.notes[id] || "")}</textarea><p class="wc" id="cardWc"></p></section>` : ""}
     ${sourcesHTML(id)}
-    <div class="row"><button class="btn primary" type="button" data-close>Back to the theatre</button></div>`;
+    <div class="row"><button class="btn primary" type="button" data-close>${TEXT_MODE ? "Back to the list" : "Back to the theatre"}</button></div>`;
   updateWc("cardNote", "cardWc"); openDlg("cardDlg");
 }
 function updateWc(inputId, wcId){ const el = $("#" + inputId); if (!el) return; const n = words(el.value), w = $("#" + wcId); w.textContent = `${n} words${n >= NOTE_MIN ? " · counts as a Prompt Book note" : ` · ${NOTE_MIN}+ to count`}`; w.classList.toggle("ok", n >= NOTE_MIN); }
@@ -949,7 +960,7 @@ function renderBoss(intro){
   let order = shuffle(q.o.map((t, i) => ({t, i})));
   if (LEVEL === "guided" && order.length > 3) { const wrong = order.filter(x => x.i !== q.a); wrong.splice(Math.floor(Math.random() * wrong.length), 1); order = shuffle([order.find(x => x.i === q.a), ...wrong]); }
   $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · riddle ${boss.phase + 1} of 3 · ${LEVEL_NAMES[LEVEL]}</p><h2 id="bossTitle" tabindex="-1">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
-    <div class="hp" role="img" aria-label="Riddles passed: ${boss.phase} of ${PHASES.length}">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "gone" : ""}"></i>`).join("")}</div>
+    <div class="hp" role="img" aria-label="Riddles passed: ${boss.phase} of ${PHASES.length}">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "won" : ""}"></i>`).join("")}</div>
     ${intro ? `<p><i>${esc(intro)}</i></p>` : ""}
     ${boss.note ? `<p class="muted">${esc(boss.note)}</p>` : ""}
     <p class="muted">Question ${boss.qi + 1} of ${boss.per} · answer ${boss.need} of ${boss.per} correctly to pass this riddle</p>
@@ -980,7 +991,7 @@ function advance(){
     sm(boss.phase === 1 ? CFG.sm.phase1 : CFG.sm.phase2);
     nextPhase(false);
   } else {
-    sm(CFG.sm.retry);
+    sm(CFG.sm.retry); $("#bossNext")?.closest(".row")?.remove();
     $("#bossBody").insertAdjacentHTML("beforeend", `<p class="banner warn">You answered ${boss.right} of ${boss.per}. Try this riddle again; the questions will shuffle.${LEVEL === "challenge" && boss.missed.length ? ` Look again at ${[...new Set(boss.missed)].map(n => `“${esc(n)}”`).join(", ")} on the stage.` : ""}</p><div class="row"><button class="btn primary" type="button" id="bossRetry">Try again</button><button class="btn" type="button" data-close>Review the props first</button></div>`);
     $("#bossRetry").addEventListener("click", () => nextPhase(false)); $("#bossRetry").focus();
   }
@@ -990,6 +1001,10 @@ function win(){
   G.fragment = true; G.boss.phase = 3; save(); renderMissions(); Snd.boss(false); Snd.victory();
   $("#bossDlg").close(); World3D?.winSequence();
   sm(CFG.sm.win);
+  const won = new Set(Object.entries(loadState().game || {}).filter(([, g]) => g && g.fragment).map(([k]) => k)); won.add(CFG.id);
+  $("#winCount").textContent = won.size >= 12 ? "You now hold all 12 fragments of the ghost light." : `You now hold ${won.size} of 12 fragments of the ghost light.`;
+  const order = ["ancient","greece","rome","medieval","renaissance","golden","enlightenment","romantic","realism","modern","postwar","contemporary"], i = order.indexOf(CFG.id), next = [...order.slice(i + 1), ...order.slice(0, i)].find(r => !won.has(r));
+  const nx = $("#nextRoom"); if (next) { nx.href = next + ".html"; nx.hidden = false; } else nx.hidden = true;
   setTimeout(() => openDlg("winDlg"), PREFS.motion ? 200 : 2600);
 }
 
@@ -1011,7 +1026,8 @@ function setLens(on){
 }
 $("#lensBtn").addEventListener("click", () => setLens(!document.body.classList.contains("lens-on")));
 addEventListener("keydown", e => {
-  if ($$("dialog[open]").length || /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)) return;
+  if ($$("dialog[open]").length || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (/^(BUTTON|A)$/.test(e.target.tagName) && (e.key === "Enter" || e.key === " ")) return;
   const k = e.key.toLowerCase();
   if (!PREFS.keys && k !== "escape" && !((k === "e" || k === "enter") && e.target.tagName === "CANVAS")) return;
   if (k === "l") setLens(!document.body.classList.contains("lens-on"));
@@ -1114,6 +1130,7 @@ async function start3D(){
   const add = (geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
   /* the era's own set (scenes.js): floors, spawn point, walkable area, prop and house layout, and the boss */
   const SC = SCENES[CFG.id]({THREE, scene, add, M, hemi, sun});
+  if (SC.indoor) { scene.background = new THREE.Color(0x0e0d0c); scene.fog.color.setHex(0x0e0d0c); }
   const GX = SC.ghost.x, GZ = SC.ghost.z;
   /* the ghost light at the centre of the orchestra */
   add(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), M(0x6d655c), GX, 1.1, GZ);
@@ -1129,7 +1146,7 @@ async function start3D(){
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:true})); sp.scale.set(2.6, 0.49, 1);
     sp.raycast = () => {};   // labels are decoration; sprites report false hits at distance 0, which blocked every click
     sp.userData.tex = t; return sp; };
-  const sign = (text, color, w, h) => { const sp = label(text, color); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: sp.userData.tex, transparent: true, side: THREE.DoubleSide})); return m; };
+  const sign = (text, color, w, h) => { const sp = label(text, color); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: sp.userData.tex, transparent: true, side: THREE.DoubleSide})); m.material.depthTest = false; m.renderOrder = 10; return m; };
   const SHAPES = {
     cart: () => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.55), M(0x8a5a32)); b.position.y = 0.3; g.add(b); [-0.32, 0.32].forEach(x => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 6, 14), M(0x4a3524)); w.position.set(x, 0.17, 0.3); g.add(w); const w2 = w.clone(); w2.position.z = -0.3; g.add(w2); }); return g; },
     mask: (c) => { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12, 0, Math.PI), M(c)); f.position.y = 0.45; g.add(f); [-0.12, 0.12].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0x111111)); e.position.set(x, 0.55, 0.32); g.add(e); }); const m = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12, Math.PI), M(0x111111)); m.position.set(0, c === 0xe8c44a || c === 0xd9a04a ? 0.36 : 0.3, 0.33); m.rotation.z = c === 0xe8c44a || c === 0xd9a04a ? Math.PI : 0; g.add(m); return g; },
@@ -1169,7 +1186,7 @@ async function start3D(){
   let sphinxTarget = 0;
 
   /* player */
-  let yaw = SC.spawn.yaw || 0, pitch = 0; const pos = new THREE.Vector3(SC.spawn.x, 1.7, SC.spawn.z); let walkTarget = null;
+  let yaw = SC.spawn.yaw || 0, pitch = 0; const pos = new THREE.Vector3(SC.spawn.x + (COARSE ? 1.6 : 0), 1.7, SC.spawn.z); let walkTarget = null;
   const keys = {}; addEventListener("keydown", e => { keys[e.code] = true; }); addEventListener("keyup", e => { keys[e.code] = false; });
   const touchMove = {}; $$("#touch [data-move]").forEach(b => { const k = b.dataset.move; b.addEventListener("pointerdown", e => { e.preventDefault(); touchMove[k] = true; }); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => { touchMove[k] = false; })); });
   let locked = false, dragging = false, dragMoved = 0, lastX = 0, lastY = 0, mouseX = null, mouseY = null;
@@ -1234,9 +1251,9 @@ async function start3D(){
   function applyPrefs(){ camera.fov = PREFS.fov; camera.updateProjectionMatrix(); renderer.shadowMap.enabled = !!PREFS.shadows; sun.castShadow = !!PREFS.shadows; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
   applyPrefs();
   World3D = {
-    interact(){ if (hot) activate(hot); else if (!locked) sm("Point the circle at a glowing prop, or open Things in this room (T)."); },
+    interact(){ if (hot) activate(hot); else if (!locked) sm("Click a glowing prop, or press T for a list."); },
     releaseLook(){ if (document.pointerLockElement) document.exitPointerLock(); },
-    setLens(on){ housePanels.forEach(p => { p.visible = on; }); scene.fog.color.setHex(on ? 0x9fb9d6 : 0xd9d6cc); hemi.color.setHex(on ? 0xc9dcf5 : 0xdfe8f5); if (on) { yaw = SC.houseYaw || 0; pitch = 0.18; } },
+    setLens(on){ housePanels.forEach(p => { p.visible = on; }); scene.fog.color.setHex(on ? 0x9fb9d6 : 0xd9d6cc); hemi.color.setHex(on ? 0xc9dcf5 : 0xdfe8f5); if (on) { if (SC.lensFrom) { pos.x = SC.lensFrom.x; pos.z = SC.lensFrom.z; } yaw = SC.houseYaw || 0; pitch = SC.lensPitch ?? 0.12; } if (!on && SC.indoor) scene.fog.color.setHex(0x0e0d0c); },
     revealSphinx(){ sphinxTarget = BOSS_SIZE; sphinx.visible = true; },
     hurtSphinx(n){ eyes.forEach(e => e.material.color.setHex(n >= 2 ? 0x6c6458 : 0xe5615a)); sphinxTarget = SC.boss.keepSize ? BOSS_SIZE : BOSS_SIZE * (1 - n * 0.18); SC.boss.hurt?.(n); },
     winSequence(){ sphinxTarget = SC.boss.keepOnWin ? BOSS_SIZE : 0; SC.boss.win?.(); fragment.visible = true; fragment.position.set(GX, 7, GZ); fragment.userData = {kind: "frag"}; setTimeout(() => { fragment.position.set(GX, 2.9, GZ); fragment.visible = false; collectFragment(); }, PREFS.motion ? 100 : 2400); },
@@ -1250,7 +1267,9 @@ async function start3D(){
   if (G.fragment) collectFragment();
   requestAnimationFrame(frame);
 }
+let TEXT_MODE = false;
 function textMode(reason){
+  TEXT_MODE = true;
   $("#view").style.background = "radial-gradient(ellipse at 50% 30%, #3a2b1a, #100f0e 70%)";
   $("#crosshair").hidden = true; $("#touch").style.display = "none";
   if (reason) sm(reason);
@@ -1264,7 +1283,7 @@ addEventListener("resize", placeMissions);
 function begin(mode){
   $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); if (innerWidth < 640) $("#missions").classList.add("collapsed"); renderMissions(); placeMissions();
   if (PREFS.music || PREFS.ambience) Snd.sync(); else $("#soundBtn").textContent = "Sound: off";
-  if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? CFG.sm.welcomeBack : CFG.sm.intro), 600); }
+  if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? CFG.sm.welcomeBack : CFG.sm.intro), 600); showControlsOnce(); }
   else { textMode(); sm(CFG.sm.textMode); }
 }
 if (eraOff || !TH.length) {
@@ -1291,6 +1310,19 @@ $("#replayGo").addEventListener("click", () => {
   location.reload();
 });
 if (SECTION_JUST_SET) setTimeout(() => sm("Your instructor's settings are on."), 600);
+
+/* ---------- first visit to 3D: a short controls strip; phones get an Examine button ---------- */
+function showControlsOnce(){
+  try { if (localStorage.getItem("stageWorldTimeline.controlsSeen")) return; } catch(_) { return; }
+  $("#ctrlList").innerHTML = (COARSE
+    ? ["Move and turn: the arrow pad", "Look around: drag the view", "Examine: tap a glowing prop, or the Examine button", "Menus: the buttons along the top"]
+    : ["Move: W A S D or the arrow keys", "Look around: drag, or click the view", "Examine: click a glowing prop, or press E", "List of props: T · Pause: P"]).map(x => `<li>${esc(x)}</li>`).join("");
+  $("#ctrlStrip").hidden = false; $("#ctrlOk").focus();
+}
+$("#ctrlOk").addEventListener("click", () => { $("#ctrlStrip").hidden = true; try { localStorage.setItem("stageWorldTimeline.controlsSeen", "1"); } catch(_) {} });
+$("#touchExamine").addEventListener("click", () => World3D?.interact());
+/* text mode: closing a card returns to the list rather than an empty screen */
+$("#cardDlg").addEventListener("close", () => { if (TEXT_MODE) setTimeout(() => { if (!$$("dialog[open]").length) openPanel("list"); }, 0); });
 </script>
 </body>
 </html>

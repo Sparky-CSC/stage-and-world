@@ -586,7 +586,7 @@ const SCENES = {
     /* audience risers on three sides */
     for (const s of [-1, 1]) for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(1.4, 0.5 + k * 0.5, 22), M(0x2a2a30), s * (11 + k * 1.1), 0.25 + k * 0.25, 6);
     for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(20, 0.5 + k * 0.5, 1.4), M(0x2a2a30), 0, 0.25 + k * 0.25, 15.5 + k * 1.1);
-    add(new THREE.BoxGeometry(19, 0.9, 1.6), steel, 0, 0.45, -1);   /* riser for the back row of props */
+    add(new THREE.BoxGeometry(19, 1.5, 1.6), steel, 0, 0.75, -1);   /* riser for the back row of props: tall enough to lift it clear of the front row */
     /* the playing area: a low platform, a country road, a tree and a moon */
     add(new THREE.BoxGeometry(16, 0.6, 8), M(0x2e2a26), 0, 0.3, -9);
     add(new THREE.BoxGeometry(3, 0.05, 8), M(0x5a4e40), -2, 0.63, -9);
@@ -603,7 +603,7 @@ const SCENES = {
       floors: [floor], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
-        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } if (row && n > 16) x *= 0.7;   /* many props: pull the nearer row in so each sits between two far props on screen */ return [x, row ? 3 : -1, row ? 0 : 1.5]; },
       houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 9.5 - row * 3.4, z: 20.4, lx: x, lz: 0}; },
       boss: {group: wait, eyes: [], y: 0.6, size: 1, animate(now){ wait.rotation.y = Math.sin(now / 2600) * 0.08; leaves.forEach((l, k) => l.position.y += Math.sin(now / 700 + k) * 0.0008); moon.position.y = 9 + Math.sin(now / 5000) * 0.2; }}
     };
@@ -1233,7 +1233,9 @@ async function start3D(){
   /* each era's stand: stone in the ancient world, marble columns in Greece and Rome, crates and tables later, a black stand on a modern stage */
   const STAND = {ancient: "stone", greece: "column", rome: "column", medieval: "crate", renaissance: "table", golden: "crate", enlightenment: "table", romantic: "table", realism: "table", modern: "crate", postwar: "box", contemporary: "box"}[CFG.id] || "column";
   const standGeo = {column: new THREE.CylinderGeometry(0.4, 0.48, 1.1, 12), stone: new THREE.BoxGeometry(0.95, 1.1, 0.8), crate: new THREE.BoxGeometry(0.9, 1.1, 0.9), box: new THREE.BoxGeometry(0.9, 1.1, 0.9)}, standMat = {column: M(0xeee7d8), stone: M(0x6f6a60), crate: M(0x8a6a42), box: M(0x1e1e22), table: M(0x6b4a2a)};
-  function makeStand(){ if (STAND !== "table") return new THREE.Mesh(standGeo[STAND], standMat[STAND]);
+  function makeStand(){ if (STAND === "box") { const b = new THREE.Group(), body = new THREE.Mesh(standGeo.box, standMat.box); b.add(body);   /* black box with a pale top edge, so it reads against a dark floor */
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.05, 0.96), M(0xb9b4aa)); rim.position.y = 0.55; b.add(rim); return b; }
+    if (STAND !== "table") return new THREE.Mesh(standGeo[STAND], standMat[STAND]);
     const t = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.8), standMat.table); top.position.y = 0.51; t.add(top);
     for (const [x, z] of [[-0.42, -0.32], [0.42, -0.32], [-0.42, 0.32], [0.42, 0.32]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.02, 0.07), standMat.table); l.position.set(x, -0.04, z); t.add(l); }
     const hit = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 0.8), new THREE.MeshBasicMaterial({visible: false})); t.add(hit);   /* keeps the whole table pickable */
@@ -1373,7 +1375,7 @@ addEventListener("resize", placeMissions);
 function begin(mode){
   $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); if (innerWidth < 640) $("#missions").classList.add("collapsed"); renderMissions(); placeMissions();
   if (PREFS.music || PREFS.ambience) Snd.sync(); else $("#soundBtn").textContent = "Sound: off";
-  if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? CFG.sm.welcomeBack : CFG.sm.intro), 600); showControlsOnce(); }
+  if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? CFG.sm.welcomeBack : CFG.sm.intro + (TH.length > 16 ? ` This room holds ${TH.length} props; “Things in this room”${PREFS.keys ? " (T)" : ""} lists them all.` : "")), 600); showControlsOnce(); }
   else { textMode(); sm(CFG.sm.textMode); }
 }
 if (eraOff || !TH.length) {

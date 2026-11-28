@@ -280,6 +280,9 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
 .compact .era{margin:22px 0 6px}
 .player{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.8rem;letter-spacing:.06em;color:#f2b84b;padding-bottom:6px}
 .player svg,.avatar-pick svg{width:30px;height:30px}
+.frags{display:flex;gap:3px;align-items:center}.frags i{width:9px;height:14px;border-radius:3px;border:1px solid var(--line);background:transparent}.frags i.on{background:var(--gold);border-color:var(--gold)}
+.ghost-intro{border-left:4px solid var(--gold);padding:8px 14px;margin:0 0 14px}
+.gloss-search{max-width:360px;margin:0 0 12px}
 .cust{padding:20px 22px 22px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media (max-width:400px){.cust{padding:16px 14px 18px}}
 .cust h3{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
@@ -317,6 +320,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
       <span id="progressLabel">Stage 1 of 4</span>
       <span class="pip" data-pip="1"></span><span class="pip" data-pip="2"></span><span class="pip" data-pip="3"></span><span class="pip" data-pip="4"></span>
     </div>
+    <div class="frags" id="fragStrip" role="img" aria-label="Ghost light fragments recovered: 0 of 12"></div>
     <div class="player" id="playerChip" aria-live="polite"></div>
   </div>
   <div class="wrap">
@@ -339,7 +343,8 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
 <main id="main" tabindex="-1">
   <!-- TIMELINE -->
   <section class="panel wrap" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
-    <p class="lede"><strong>Theatre never happens in a vacuum.</strong> Each play, playhouse and performance tradition below sits beside the wars, plagues, revolutions and ideas of its time. <span style="color:var(--stage);font-weight:700">Red cards</span> are theatre history and <span style="color:var(--world);font-weight:700">blue cards</span> are world events. Hover over a card to light up its connections, and open it to read the full context.</p>
+    <p class="lede"><strong>Theatre never happens in a vacuum.</strong> Each play, playhouse and performance tradition below sits beside the wars, plagues, revolutions and ideas of its time. <span style="color:var(--stage);font-weight:700">Red cards</span> are theatre history and <span style="color:var(--world);font-weight:700">blue cards</span> are world events. Hover over or tap a card to light up its connections, and open it to read the full context.</p>
+    <p class="ghost-intro"><strong>Ghost Light, the 3D game.</strong> A theatre's ghost light has gone out, and its light has scattered across history into twelve fragments. As the company's assistant dramaturg, you enter one room per era, examine its props, connect them to the world outside, and answer that room's boss to win back its fragment. Start anywhere with an era's “Enter in 3D” button; Ancient Worlds is the Prologue.</p>
     <div class="toolbar">
       <div class="tools">
         <label class="sr-only" for="q">Search the timeline</label>
@@ -399,6 +404,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
     <div class="card-box">
       <h2>Words &amp; Context</h2>
       <p>Plain-language definitions of terms on the cards that are historical, unfamiliar or hurtful, and why they matter. Cards that use a term link here.</p>
+      <div class="gloss-search"><label class="lbl" for="glossQ">Find a term</label><input type="search" id="glossQ" autocomplete="off"></div>
       <dl class="gloss" id="glossList"></dl>
     </div>
   </section>
@@ -1420,7 +1426,10 @@ const STAGES = [
 const status = n => STAGES[n-1].fn();
 const unlocked = n => !CONFIG.lockStages || n === 1 || status(n-1).done;
 
+function renderFrags(){ const g = S.game || {}, ids = ["ancient","greece","rome","medieval","renaissance","golden","enlightenment","romantic","realism","modern","postwar","contemporary"], n = ids.filter(id => g[id] && g[id].fragment).length, el = $("#fragStrip"); if (!el) return;
+  el.innerHTML = ids.map(id => `<i class="${g[id] && g[id].fragment ? "on" : ""}"></i>`).join(""); el.setAttribute("aria-label", `Ghost light fragments recovered: ${n} of 12`); el.title = `Ghost Light: ${n} of 12 fragments`; }
 function refreshStatus(){
+  renderFrags();
   let changed = false;
   STAGES.forEach(st => { if (st.fn().done && !S.completed[st.n]) { S.completed[st.n] = new Date().toISOString(); changed = true; toast(`Stage ${st.n}: ${st.name} complete!`); playApplause(); } });
   if (changed) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -1439,7 +1448,11 @@ const ROOMS = {ancient: ["ancient.html", "a firelit ritual ground"], greece: ["g
 const glossFor = e => { const txt = [e.t, e.desc, e.ctx].join(" "); return GLOSSARY.filter(g => new RegExp(g.re, g.cs ? "" : "i").test(txt)); };
 function wordsHTML(e){ const gs = glossFor(e); if (!gs.length) return "";
   return `<section><h3>Words &amp; context</h3><div class="chips">${gs.map(g => `<button type="button" class="chip" data-gloss="${g.id}">${esc(g.term)}</button>`).join("")}</div></section>`; }
-function renderGlossary(){ $("#glossList").innerHTML = GLOSSARY.map(g => `<dt id="g-${g.id}" tabindex="-1">${esc(g.term)}</dt><dd>${esc(g.def)}</dd><dd class="why">Why it matters here: ${esc(g.why)}</dd>`).join(""); }
+const glossKey = g => g.term.replace(/^[“"‘']+/, "").toLowerCase();
+function renderGlossary(){ const q = ($("#glossQ")?.value || "").trim().toLowerCase();
+  const list = GLOSSARY.slice().sort((a, b) => glossKey(a).localeCompare(glossKey(b))).filter(g => !q || (g.term + " " + g.def).toLowerCase().includes(q));
+  if (!list.length) { $("#glossList").innerHTML = `<p class="hint">No term matches “${esc(q)}”.</p>`; return; }
+  $("#glossList").innerHTML = list.map(g => `<dt id="g-${g.id}" tabindex="-1">${esc(g.term)}</dt><dd>${esc(g.def)}</dd><dd class="why">Why it matters here: ${esc(g.why)}</dd>`).join(""); }
 function cardHTML(e, kind){
   const meta = kind === "t" ? `${e.r} · ${(e.tags||[]).slice(0,2).join(", ")}` : e.r;
   return `<button type="button" class="card card-${kind}" data-id="${e.id}" data-kind="${kind}">
@@ -1457,7 +1470,7 @@ function renderTimeline(){
     items.forEach(it => { const g = groups[groups.length-1]; if (g && g.y === it.e.y) g.list.push(it); else groups.push({y:it.e.y, list:[it]}); });
     const rows = groups.map(g => `<li class="row"><div class="cell t">${g.list.filter(i=>i.k==="t").map(i=>cardHTML(i.e,"t")).join("")}</div><div class="spine"><span class="yr">${yearLabel(g.y)}</span></div><div class="cell w">${g.list.filter(i=>i.k==="w").map(i=>cardHTML(i.e,"w")).join("")}</div></li>`).join("");
     html += `<section class="era" id="era-${era.id}" data-era="${era.id}">
-      <div class="era-head"><h2>${esc(era.name)}</h2><p class="era-range">${esc(era.range)}</p>${ROOMS[era.id] ? `<a class="btn primary play3d" href="${ROOMS[era.id][0]}">Enter in 3D: ${esc(ROOMS[era.id][1])}</a>` : ""}</div>
+      <div class="era-head"><h2>${esc(era.name)}</h2><p class="era-range">${esc(era.range)}</p>${ROOMS[era.id] ? `<a class="btn primary play3d" href="${ROOMS[era.id][0]}">Enter in 3D: ${esc(ROOMS[era.id][1])}${S.game && S.game[era.id] && S.game[era.id].fragment ? " · ✓ fragment" : ""}</a>` : ""}</div>
       <details class="era-context"><summary>Era context: what was happening?</summary>
         <div class="ctx-grid"><div class="w"><h3>In the world</h3><p>${esc(era.world)}</p></div><div class="t"><h3>On the stage</h3><p>${esc(era.theatre)}</p></div></div>
       </details>
@@ -2333,6 +2346,7 @@ if (PREVIEW_SETTINGS) {
   document.body.prepend(bar);
   $("#stopPreviewTop").addEventListener("click", () => { try { localStorage.removeItem(SETTINGS_PREVIEW_KEY); } catch(_){} location.reload(); });
 }
+$("#glossQ")?.addEventListener("input", renderGlossary);
 if (location.hash === "#instructor") activateTab("instructor");
 if (SECTION_JUST_SET) setTimeout(() => toast("Your instructor's settings are on."), 400);
 /* Reset links (#reset=<room|all>.<nonce>): clear only S.game for that room, never notes or writing; each nonce runs once. */
@@ -2379,7 +2393,7 @@ function placeText(){
 function openPause(mode){
   paused = true; tick(); Sound.hold(true);
   const done = STAGES.filter(s => s.fn().done).length, here = placeText();
-  $("#pauseEyebrow").textContent = mode === "welcome" ? "Welcome back" : "Intermission";
+  $("#pauseEyebrow").textContent = mode === "welcome" ? "Stage & World" : "Intermission";
   $("#pauseTitle").textContent = mode === "welcome" ? (S.name ? `Welcome back, ${S.name.split(" ")[0]}` : "Welcome back") : "Paused";
   $("#resumeBtn").textContent = mode === "welcome" && here ? "Pick up where I left off" : "Resume";
   $("#resumeBtn").dataset.mode = mode;

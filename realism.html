@@ -942,7 +942,7 @@ document.addEventListener("click", e => {
   const c = e.target.closest("[data-card]"); if (c) { closeAll(); openCard(c.dataset.card); }
   if (e.target.closest("[data-boss]")) { closeAll(); startBoss(); }
   const o = e.target.closest("[data-open]"); if (o) openPanel(o.dataset.open);
-  if (e.target.closest("[data-close]")) { const d = e.target.closest("dialog"); if (d) d.close(); }
+  if (e.target.closest("[data-close]")) { const d = e.target.closest("dialog"); if (d) { d.close(); if (d.id === "cardDlg") backToList(); } }
 });
 
 /* ---------- the boss: three riddles from fact-checked cards (CFG.phases) ---------- */
@@ -1416,7 +1416,10 @@ addEventListener("storage", e => { if (e.key !== KEY) return; let nv, ov; try { 
   if ((ov.game || {})[CFG.id] && !(nv.game || {})[CFG.id]) { clearTimeout(saveTimer); location.reload(); } });
 $("#touchExamine").addEventListener("click", () => World3D?.interact());
 /* text mode: closing a card returns to the list rather than an empty screen */
-$("#cardDlg").addEventListener("close", () => { if (TEXT_MODE) { const id = LAST_CARD; setTimeout(() => { if (!$$("dialog[open]").length) { openPanel("list"); $(`#listDlg [data-card="${id}"]`)?.focus(); } }, 0); } });   /* back to the button that opened it */
+/* Called right where a card is closed (its buttons, or Esc), not from the dialog's async "close" event, so it runs every time
+   and after the browser's own focus handling: the list reopens with focus on the button that opened the card. */
+function backToList(){ if (!TEXT_MODE || $$("dialog[open]").length) return; openPanel("list"); $(`#listDlg [data-card="${LAST_CARD}"]`)?.focus(); }
+$("#cardDlg").addEventListener("cancel", e => { e.preventDefault(); $("#cardDlg").close(); backToList(); });   /* Esc */
 </script>
 </body>
 </html>

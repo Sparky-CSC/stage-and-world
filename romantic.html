@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ghost Light: Revolution, Romanticism &amp; Melodrama</title>
+<meta name="description" content="Ghost Light, Act III: stand before the gas footlights of a 19th-century playhouse, meet the stages of Paris, London, New York and Beijing, and foil the Villain of melodrama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Ghost Light look: a dark stage lit by a tungsten work light; theatre = spike-tape red, world = spike-tape blue. */
+:root{
+  --bg:#100f0e; --surface:#1a1816; --surface-2:#242019; --ink:#efe9df; --muted:#a69c8f; --line:#3a342e;
+  --stage:#e5615a; --stage-soft:#3a1e1c; --stage-ink:#160b0a;
+  --world:#64a3dc; --world-soft:#15283a;
+  --gold:#f2b84b; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614;
+  --focus:#f2b84b; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3);
+  --masthead:#0a0908; --masthead-ink:#efe9df;
+  --radius:10px;
+  --font-display:"Big Shoulders Stencil Display","Arial Narrow",Impact,sans-serif;
+  --font-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
+    --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
+    --world:#2a68a6; --world-soft:#e1ecf6;
+    --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+    --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
+  --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
+  --world:#2a68a6; --world-soft:#e1ecf6;
+  --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+  --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+  color-scheme:light;
+}
+:root[data-theme="velvet"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#1a0a0d; --surface:#261117; --surface-2:#32161e; --ink:#f7ebe6; --muted:#c7aaa3; --line:#4d232b; --stage:#ffb37a; --stage-soft:#3e2016; --world:#8fc7ff; --world-soft:#18283c; --gold:#e8c36a; --focus:#e8c36a; --masthead:#12060a; --masthead-ink:#f7ebe6;}
+:root[data-theme="cabaret"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#0d0b12; --surface:#17131f; --surface-2:#211a2c; --ink:#f2ecf7; --muted:#ab9dbb; --line:#372b47; --stage:#ff6fab; --stage-soft:#3a1729; --world:#4fd1c5; --world-soft:#10302e; --gold:#f5d04a; --focus:#f5d04a; --masthead:#08060c; --masthead-ink:#f2ecf7;}
+:root[data-theme="blueprint"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#0b2340; --surface:#0f2c50; --surface-2:#14365f; --ink:#e8f1ff; --muted:#a3badb; --line:#2c5080; --stage:#ffb86b; --stage-soft:#3a2c1e; --world:#9ee6ff; --world-soft:#123f5c; --gold:#ffe08a; --focus:#ffe08a; --masthead:#071a31; --masthead-ink:#e8f1ff;}
+:root[data-theme="marble"]{--bg:#eef0ee; --surface:#ffffff; --surface-2:#f3f5f3; --ink:#1d2321; --muted:#55605b; --line:#d1d8d4; --stage:#a4452a; --stage-soft:#f6e5df; --stage-ink:#ffffff; --world:#2f5d8a; --world-soft:#e2ebf4; --gold:#7d5f0c; --focus:#7d5f0c; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc; --shadow:0 1px 2px rgba(20,30,25,.06),0 4px 14px rgba(20,30,25,.07); --masthead:#1d2321; --masthead-ink:#f3f5f3; --color-scheme:light;}
+:root[data-theme="contrast"]{--bg:#000000; --surface:#000000; --surface-2:#121212; --ink:#ffffff; --muted:#e6e6e6; --line:#ffffff; --stage:#ff9b9b; --stage-soft:#2a0000; --stage-ink:#000000; --world:#9fd3ff; --world-soft:#001a2e; --gold:#ffe14d; --focus:#ffe14d; --ok:#7dff9e; --ok-soft:#002a10; --warn:#ffc266; --warn-soft:#2a1800; --shadow:none; --masthead:#000000; --masthead-ink:#ffffff; --color-scheme:dark;}
+:root[data-theme="light"]{--masthead:#16181b;--masthead-ink:#f2f3f5}
+@media (prefers-color-scheme: light){:root:not([data-theme]){--masthead:#16181b;--masthead-ink:#f2f3f5}}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1.0625rem;line-height:1.5}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.plain-display{--font-display:var(--font-body)}
+.reduce-motion *{animation:none!important;transition:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;background:#1a1612}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* HUD */
+.hud-top{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none;z-index:5}
+.hud-top > *{pointer-events:auto}
+.brand{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:1.35rem;letter-spacing:.02em;color:#f2b84b;margin-right:auto;text-shadow:0 1px 3px #000}
+.brand small{display:block;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;color:#d8cfc2;font-weight:400}
+.hbtn{border:1px solid rgba(255,255,255,.28);background:rgba(16,15,14,.72);color:#efe9df;border-radius:10px;padding:7px 11px;font:inherit;font-size:.86rem;cursor:pointer;backdrop-filter:blur(4px)}
+.hbtn kbd{font-family:var(--font-mono);font-size:.72rem;color:#f2b84b;margin-left:4px}
+.hbtn:hover{border-color:#f2b84b}
+.missions{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:74px;z-index:4;background:rgba(16,15,14,.74);border:1px solid rgba(255,255,255,.18);border-left:4px solid #f2b84b;border-radius:10px;padding:10px 14px;max-width:min(330px,calc(100vw - 24px));color:#efe9df;font-size:.88rem;backdrop-filter:blur(4px)}
+.missions h2{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#f2b84b;margin:0 0 6px;font-weight:600}
+.missions ol{margin:0;padding-left:18px;display:grid;gap:3px}
+.missions li.done{color:#8fd1a6;text-decoration:line-through;text-decoration-color:rgba(143,209,166,.5)}
+.missions li.now{font-weight:700}
+.crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.75);border-radius:50%;z-index:3;pointer-events:none}
+.crosshair.hot{border-color:#f2b84b;box-shadow:0 0 10px #f2b84b}
+.hint{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:rgba(16,15,14,.82);color:#efe9df;border:1px solid #f2b84b;border-radius:99px;padding:5px 14px;font-size:.88rem;z-index:3;pointer-events:none;white-space:nowrap}
+.sm{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 24px));background:rgba(10,9,8,.86);border:1px solid rgba(255,255,255,.2);border-left:4px solid #e5615a;border-radius:10px;padding:10px 14px;color:#efe9df;z-index:6;font-size:.95rem}
+.sm .who{display:block;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;color:#e5615a;text-transform:uppercase}
+.sm .snd{display:block;font-family:var(--font-mono);font-size:.7rem;color:#c9bfb2;margin-top:4px}
+.lens-on .lens-tint{opacity:1}
+.lens-tint{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(100,163,220,0) 45%,rgba(100,163,220,.28));box-shadow:inset 0 0 0 3px rgba(100,163,220,.6)}
+.touch{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:110px;z-index:5;display:none;grid-template-columns:repeat(3,52px);gap:6px}
+.touch button{height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(16,15,14,.7);color:#efe9df;font-size:1.2rem}
+@media (pointer:coarse){.touch{display:grid;bottom:auto;top:42%}.crosshair{display:none}}
+@media (max-height:560px),(max-width:640px){.missions{top:58px;font-size:.76rem;padding:6px 10px;max-width:250px}.sm{font-size:.84rem;padding:7px 11px}.brand{font-size:1.05rem}.hbtn{padding:5px 8px;font-size:.78rem}.hbtn kbd{display:none}}
+.missions.collapsed ol{display:none}
+.missions h2 button{all:unset;cursor:pointer;color:inherit}
+.missions h2 button:focus-visible{outline:2px solid #f2b84b}
+/* dialogs */
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.55)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:20px 22px 22px;display:grid;gap:12px}
+.dlg-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.eyebrow{margin:0;font-family:var(--font-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+.dlg h2{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:2rem;color:var(--stage)}
+.dlg h2.w{color:var(--world)}
+.dlg h3{font-size:.95rem;margin-bottom:3px}
+.dlg p{margin:0}
+.x{border:0;background:var(--surface-2);color:var(--ink);border-radius:99px;width:36px;height:36px;font-size:1.3rem;cursor:pointer;flex:0 0 auto}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:600}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--stage);border-color:var(--stage);color:var(--stage-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.box-ctx{background:var(--world-soft);border-radius:10px;padding:12px 14px}
+.box-ctx h3{color:var(--world)}
+.box-trivia{border:1px dashed var(--gold);border-radius:10px;padding:10px 14px}
+.box-trivia h3{color:var(--gold);font-family:var(--font-mono);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase}
+.srcs ul,.box-trivia ul{margin:4px 0 0;padding-left:18px;font-size:.86rem;color:var(--muted);display:grid;gap:4px}
+.srcs a,.box-trivia a,.fig a{color:var(--world)}
+.fig{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fig img{display:block;width:100%;max-height:300px;object-fit:contain;background:#000}
+.fig figcaption{padding:7px 11px;font-size:.84rem;color:var(--muted)}
+.fig .credit{display:block;font-family:var(--font-mono);font-size:.7rem}
+textarea,select,input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px;font:inherit}
+label.lbl{display:block;font-weight:700;margin-bottom:4px}
+.wc{font-size:.84rem;color:var(--muted);margin-top:4px!important}
+.wc.ok{color:var(--ok)}
+.banner{border-radius:10px;padding:10px 14px;font-weight:600}
+.banner.ok{background:var(--ok-soft);color:var(--ok)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list button{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit}
+.list button:hover{border-color:var(--gold)}
+.list .meta{display:block;font-size:.8rem;color:var(--muted)}
+.tag{font-family:var(--font-mono);font-size:.7rem;color:var(--ok)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.opt input[type=range]{width:200px;accent-color:var(--gold)}
+.choice{display:grid;gap:8px}
+.choice button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:11px 14px;cursor:pointer;font:inherit}
+.choice button:hover:not(:disabled){border-color:var(--gold)}
+.choice button.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice button.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.hp{display:flex;gap:6px}
+.hp i{flex:1;height:10px;border-radius:99px;background:var(--gold)}
+.hp i.gone{background:var(--surface-2)}
+.start-hero{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(2.4rem,9vw,4rem);line-height:.9;color:var(--gold)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.92rem}
+.keys kbd{font-family:var(--font-mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--bg);white-space:nowrap}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of A Gaslit Playhouse. Use the Things in this room list for a text version."></canvas>
+<div class="lens-tint" aria-hidden="true"></div>
+<div class="crosshair" id="crosshair" hidden></div>
+<div class="hint" id="hint" hidden></div>
+<header class="hud-top" id="hud" hidden>
+  <div class="brand">Revolution, Romanticism &amp; Melodrama<small id="who">Ghost Light · Act III</small></div>
+  <button class="hbtn" type="button" data-open="list">Things in this room<kbd>T</kbd></button>
+  <button class="hbtn" type="button" data-open="book">Prompt Book<kbd>J</kbd></button>
+  <button class="hbtn" type="button" id="lensBtn" aria-pressed="false">Lens<kbd>L</kbd></button>
+  <button class="hbtn" type="button" data-open="cue">Cue Board<kbd>C</kbd></button>
+  <button class="hbtn" type="button" id="soundBtn" aria-pressed="false">Sound: off</button>
+  <button class="hbtn" type="button" data-open="pause">Pause<kbd>P</kbd></button>
+</header>
+<aside class="missions" id="missions" hidden aria-live="polite"></aside>
+<div class="sm" id="sm" role="status" aria-live="polite" hidden></div>
+<div class="touch" id="touch" aria-label="Movement buttons">
+  <span></span><button type="button" data-move="f" aria-label="Walk forward">▲</button><span></span>
+  <button type="button" data-move="tl" aria-label="Turn left">⟲</button><button type="button" data-move="b" aria-label="Walk back">▼</button><button type="button" data-move="tr" aria-label="Turn right">⟳</button>
+</div>
+
+<dialog id="startDlg" aria-labelledby="startTitle"><div class="dlg">
+  <p class="eyebrow">Ghost Light · Act III · Previews</p>
+  <div class="start-hero" id="startTitle">A Gaslit Playhouse</div>
+  <p>The ghost light has gone out in a gaslit playhouse, and a villain straight out of melodrama has taken the stage, twirling his moustache. Examine the props in the pit, from Paris, Philadelphia, New York and Beijing, turn to the gallery to see an age of revolutions, call your cues, and foil the Villain to recover the seventh fragment of light.</p>
+  <div id="startMsg"></div>
+  <div class="row"><button class="btn primary" type="button" id="enter3d">Enter the theatre (3D)</button><button class="btn" type="button" id="enterText">Play in text mode</button><a class="btn" href="./">Back to the Archive</a></div>
+  <p class="muted" style="font-size:.88rem">Text mode has every part of the game, including the Villain, with no 3D or motion. Your progress is shared with the Archive timeline.</p>
+</div></dialog>
+<dialog id="cardDlg" aria-labelledby="cardTitle"><div class="dlg" id="cardBody"></div></dialog>
+<dialog id="listDlg" aria-labelledby="listTitle"><div class="dlg">
+  <div class="dlg-top"><h2 id="listTitle">Things in this room</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <h3>On the stage</h3><ul class="list" id="listStage"></ul>
+  <h3 id="listHouseTitle">In the house (Dramaturg's Lens)</h3><ul class="list" id="listHouse"></ul>
+  <div class="row" id="listBoss"></div>
+</div></dialog>
+<dialog id="bookDlg" aria-labelledby="bookTitle"><div class="dlg">
+  <div class="dlg-top"><h2 id="bookTitle">Prompt Book</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <p class="muted">Write in your own words what happened and how its world shaped it. These notes are the same field notes as in the Archive, and they count toward Stage 1.</p>
+  <div id="bookBody" class="opts"></div>
+</div></dialog>
+<dialog id="cueDlg" aria-labelledby="cueTitle"><div class="dlg">
+  <div class="dlg-top"><div><p class="eyebrow">Calling desk</p><h2 id="cueTitle">Cue Board</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <p>Link something on the stage to something in the world that shaped it. A correct cue lights up the board.</p>
+  <div id="cueBody" class="opts"></div>
+</div></dialog>
+<dialog id="bossDlg" aria-labelledby="bossTitle"><div class="dlg" id="bossBody"></div></dialog>
+<dialog id="pauseDlg" aria-labelledby="pauseTitle"><div class="dlg">
+  <div class="dlg-top"><div><p class="eyebrow">Intermission</p><h2 id="pauseTitle">Paused</h2></div><button class="x" type="button" data-close aria-label="Resume">×</button></div>
+  <p id="pauseSummary"></p>
+  <h3>Controls</h3>
+  <div class="keys"><kbd>W A S D</kbd><span>Walk (arrow keys also work)</span><kbd>Mouse</kbd><span>Look around (click the view first). Or drag to look.</span><kbd>← →</kbd><span>Turn</span><kbd>E / Enter</kbd><span>Examine what's in the circle</span><kbd>L</kbd><span>Dramaturg's Lens: see the world in the house</span><kbd>J</kbd><span>Prompt Book</span><kbd>C</kbd><span>Cue Board</span><kbd>T</kbd><span>Things in this room (text list)</span><kbd>P / Esc</kbd><span>Pause</span></div>
+  <h3>Comfort and display</h3>
+  <div class="opts">
+    <div class="opt"><label for="optFov">Field of view</label><input type="range" id="optFov" min="55" max="95" step="5"><span id="fovVal"></span></div>
+    <div class="opt"><label for="optSpeed">Walking speed</label><input type="range" id="optSpeed" min="1.5" max="6" step="0.5"><span id="speedVal"></span></div>
+    <div class="opt"><label for="optSens">Look sensitivity</label><input type="range" id="optSens" min="0.5" max="2" step="0.1"></div>
+    <label class="opt"><input type="checkbox" id="optClickMove"> Click the floor to walk there</label>
+    <label class="opt"><input type="checkbox" id="optShadows"> Shadows (turn off on slower computers)</label>
+    <label class="opt"><input type="checkbox" id="optCaptions"> Captions for sound and narration</label>
+    <label class="opt"><input type="checkbox" id="optVoice"> Stage Manager voice (when sound is on)</label>
+  </div>
+  <div class="row"><button class="btn primary" type="button" data-close>Resume</button><a class="btn" href="./">Save and go to the Archive</a></div>
+  <p class="muted" style="font-size:.86rem">Your progress saves automatically. Themes, text size and sound volume are set with Customize in the Archive and carry over here.</p>
+</div></dialog>
+<dialog id="winDlg" aria-labelledby="winTitle"><div class="dlg">
+  <p class="eyebrow">Lights up</p>
+  <h2 id="winTitle">Fragment 7 of 12 recovered</h2>
+  <p>The Villain is foiled, as melodrama promised, and the ghost light glows over the footlights. This era&#x27;s stages also carried its injustices, from minstrelsy&#x27;s caricatures to the struggle of the African Grove; your notes are where you weigh both. They are saved to the Archive, where they count toward Stages 1 and 2.</p>
+  <p class="muted">More rooms of Ghost Light open as they&#x27;re built.</p>
+  <div class="row"><button class="btn primary" type="button" data-close>Stay and explore</button><a class="btn" href="./">Go to the Archive</a></div>
+</div></dialog>
+
+<script id="course-settings" type="application/json">{}</script>
+<script>
+const DATA = {"era": {"id": "romantic", "name": "Revolution, Romanticism & Melodrama", "range": "1790–1869", "start": 1790, "end": 1869, "world": "Napoleon's wars and the Industrial Revolution transform Europe, and cities fill with factory workers. Movements for abolition, workers' rights and women's rights grow. Revolutions sweep Europe in 1848. The United States expands west, pushes Native nations off their land and fights a civil war over slavery.", "theatre": "Theatre becomes mass entertainment for the new urban working and middle classes. Melodrama rules the stage, with music, clear heroes and villains, and spectacular effects. Romantic playwrights rebel against classical rules, and gas lighting transforms stagecraft. In the U.S. the racist minstrel show becomes hugely popular, even as Black artists like Ira Aldridge fight for a place on the stage."}, "theatre": [{"id": "t-beijing", "y": 1790, "d": "1790", "t": "The Anhui Troupes & Beijing Opera", "r": "Asia", "tags": ["Jingju", "Chinese opera"], "desc": "Four great Anhui opera troupes came to Beijing for the Qianlong Emperor's 80th birthday. Their blending with other regional styles over the following decades produced jingju, or Beijing (Peking) opera, with its painted faces, acrobatics and stylized movement.", "ctx": "The Qing dynasty was at the height of its power and prosperity, but in 1793 it rejected Britain's request for open trade, a clash that foreshadowed the Opium Wars.", "w": ["w-qing"], "q": "Beijing opera's painted faces tell the audience who a character is at a glance. What visual codes do Western films and theatre use?"}, {"id": "t-melodrama", "y": 1800, "d": "1800", "t": "Pixérécourt & Melodrama", "r": "Europe", "tags": ["Melodrama", "Popular theatre"], "desc": "Guilbert de Pixérécourt's Coelina helped define melodrama: music underscoring the action, a persecuted innocent, a mustache-twirling villain, spectacular effects, and virtue rewarded. It became the dominant popular form of the 19th century.", "ctx": "A 1791 Revolutionary law freed anyone to open a theatre, and Paris's boulevard theatres served a new mass audience. Melodrama's clear moral world comforted people after years of revolution and war under Napoleon.", "w": ["w-frenchrev", "w-napoleon"], "q": "Melodrama is everywhere today, in superhero films, soap operas and reality TV. Why is clear good versus evil so satisfying?"}, {"id": "t-gaslight", "y": 1817, "d": "1817", "t": "Gas Lighting Comes to the Stage", "r": "Europe", "tags": ["Technology", "Lighting"], "desc": "Brockett credits Philadelphia's Chestnut Street Theatre (1816) as the first to light its stage with gas, and London's Lyceum and Drury Lane followed in 1817. Gas could be brightened or dimmed from a central control. For the first time the auditorium could be darkened and stage light controlled. It also caused many deadly theatre fires.", "ctx": "The Industrial Revolution brought gasworks, factories and crowded cities. Lighting technology developed for streets and factories transformed art.", "w": ["w-industrial"], "q": "Before gas lighting, audiences could see each other as well as the actors. What changed when the audience sat in the dark?"}, {"id": "t-africangrove", "y": 1821, "d": "1821", "t": "The African Grove Theatre & Ira Aldridge", "r": "Americas", "tags": ["Black theatre", "Shakespeare"], "desc": "William Alexander Brown (called James Brown in some older histories) founded the African Grove Theatre in New York, the first known Black theatre company in the United States, and staged Shakespeare and an original play. White hostility and police raids took their toll, and its last known performance was in 1824. Its young actor Ira Aldridge went to Britain and in 1833 played Othello at Covent Garden, becoming an international star.", "ctx": "Slavery was still legal in New York until 1827. In 1833, the year of Aldridge's London Othello, Britain abolished slavery in most of its empire. Even so, some London critics attacked Aldridge with racist abuse.", "w": ["w-abolitionuk"], "q": "Why do you think a Black theatre performing Shakespeare was seen as a threat by some white New Yorkers?"}, {"id": "t-minstrelsy", "y": 1830, "d": "c. 1828–1830s", "t": "The Rise of Blackface Minstrelsy", "r": "Americas", "tags": ["Minstrelsy", "Racism", "Popular theatre"], "desc": "White performer T. D. Rice's blackface song-and-dance “Jump Jim Crow” launched the minstrel show, which became America's most popular entertainment for decades. Minstrelsy spread degrading racist caricatures of Black people, and “Jim Crow” later became the name for segregation laws. Its stereotypes shaped American popular culture for over a century.", "ctx": "Minstrelsy boomed as slavery expanded in the South and debates over abolition intensified. It let white audiences, North and South, consume a fantasy of Black life that justified slavery and racial hierarchy.", "w": ["w-uscivilwar", "w-fugitive"], "q": "How does popular entertainment shape a society's beliefs about race? Where do you see the legacy of minstrel stereotypes today?"}, {"id": "t-hernani", "y": 1830, "d": "1830", "t": "The Battle of Hernani", "r": "Europe", "tags": ["Romanticism"], "desc": "Victor Hugo's Hernani broke neoclassical rules of verse and decorum. At the premiere, young Romantics with long hair and red vests packed the house to cheer and fought with classicists in the audience for weeks. Romanticism had defeated the old rules.", "ctx": "Months later, the July Revolution of 1830 overthrew King Charles X. The aesthetic revolt and the political revolt fed each other.", "w": ["w-july1830"], "q": "Why would people fight over poetic rules? What artistic arguments today are really about politics or generations?"}, {"id": "t-astor", "y": 1849, "d": "1849", "t": "The Astor Place Riot", "r": "Americas", "tags": ["Audiences", "Class", "Shakespeare"], "desc": "A rivalry between the American actor Edwin Forrest and the English actor William Macready, who were playing Macbeth at the same time, exploded into a riot of thousands outside the elite Astor Place Opera House in New York. Troops fired into the crowd and at least 22 people died.", "ctx": "The riot pitted working-class, nativist Americans against wealthy, Anglophile elites, in the same year Europe's 1848 revolutions were still echoing. Afterwards, theatres increasingly split into “highbrow” and “lowbrow.”", "w": ["w-1848"], "q": "People died over which actor was better at Shakespeare. What were they really fighting about?"}, {"id": "t-uncletom", "y": 1852, "d": "1852", "t": "Uncle Tom's Cabin Onstage", "r": "Americas", "tags": ["Melodrama", "Abolition"], "desc": "George Aiken's stage adaptation of Harriet Beecher Stowe's anti-slavery novel became the most-performed American play of the 19th century. Over time, touring “Tom shows” mixed its abolitionist message with minstrel-style caricatures.", "ctx": "The Fugitive Slave Act of 1850 forced Northern states to return people who had escaped slavery, which outraged many Northerners. The story helped turn public feeling against slavery in the decade before the Civil War.", "w": ["w-fugitive", "w-uscivilwar"], "q": "A sincerely anti-slavery story still spread stereotypes. Can a work be both progressive and harmful?"}], "world": [{"id": "w-qing", "y": 1793, "d": "1793", "t": "The Qing Dynasty & the Macartney Embassy", "r": "Asia", "desc": "At the height of Qing power, the Qianlong Emperor rejects Britain's request for expanded trade, an early clash leading toward the Opium Wars (1839)."}, {"id": "w-napoleon", "y": 1804, "d": "1804–1815", "t": "Napoleon's Empire", "r": "Europe", "desc": "Napoleon crowns himself emperor and conquers much of Europe, spreading revolutionary legal reforms along with war, until his defeat at Waterloo."}, {"id": "w-july1830", "y": 1830, "d": "1830", "t": "The July Revolution in France", "r": "Europe", "desc": "Parisians overthrow King Charles X in three days of street fighting, part of a wave of liberal and nationalist uprisings across Europe."}, {"id": "w-abolitionuk", "y": 1833, "d": "1833", "t": "Britain Abolishes Slavery", "r": "Europe", "desc": "The Slavery Abolition Act ends slavery in most of the British Empire, after decades of activism by abolitionists and resistance by enslaved people."}, {"id": "w-seneca", "y": 1848, "d": "1848", "t": "The Seneca Falls Convention", "r": "Americas", "desc": "Elizabeth Cady Stanton, Lucretia Mott and others launch the organized U.S. women's rights movement with a Declaration of Sentiments demanding equality, including the vote."}, {"id": "w-1848", "y": 1848, "d": "1848", "t": "Revolutions of 1848", "r": "Europe", "desc": "Revolutions erupt across Europe demanding constitutions, workers' rights and national independence, and Marx and Engels publish The Communist Manifesto."}, {"id": "w-fugitive", "y": 1850, "d": "1850", "t": "The Fugitive Slave Act", "r": "Americas", "desc": "A federal law forces citizens in free states to help capture people who have escaped slavery, inflaming Northern opposition to slavery."}, {"id": "w-darwin", "y": 1859, "d": "1859", "t": "Darwin's On the Origin of Species", "r": "Europe", "desc": "Charles Darwin's theory of evolution by natural selection transforms science and challenges religious accounts of human origins."}, {"id": "w-serfs", "y": 1861, "d": "1861", "t": "Russia Emancipates the Serfs", "r": "Europe", "desc": "Tsar Alexander II frees about 23 million serfs, beginning the slow decline of Russia's landowning aristocracy."}, {"id": "w-uscivilwar", "y": 1861, "d": "1861–1865", "t": "The American Civil War", "r": "Americas", "desc": "The Union defeats the Confederacy, about 620,000 or more die, and slavery is abolished by the 13th Amendment (1865). Reconstruction follows, then a violent backlash."}], "props": {"t-beijing": {"label": "Painted Opera Face", "shape": "mask", "color": 14173242}, "t-melodrama": {"label": "Coelina Playbill", "shape": "leaf"}, "t-gaslight": {"label": "Gas Footlight Burner", "shape": "ring"}, "t-africangrove": {"label": "African Grove Playbill", "shape": "scroll"}, "t-minstrelsy": {"label": "Minstrel Banjo (a racist form)", "shape": "token", "color": 7035450}, "t-hernani": {"label": "Romantic's Red Waistcoat", "shape": "token", "color": 11545130}, "t-astor": {"label": "Astor Place Paving Stone", "shape": "temple"}, "t-uncletom": {"label": "Uncle Tom's Cabin Script", "shape": "scroll"}}, "sources": {"t-beijing": {"books": [], "web": [["Beijing Municipal Government: Peking Opera", "https://english.beijing.gov.cn/beijinginfo/culture/202005/t20200511_1894129.html"], ["The China Project: The origins of Peking Opera", "https://thechinaproject.com/2022/09/28/the-origins-of-peking-opera/"]]}, "t-melodrama": {"books": [{"b": "B", "p": "348"}, {"b": "H", "p": "170"}, {"b": "H", "p": "171"}], "web": []}, "t-gaslight": {"books": [{"b": "B", "p": "378"}], "web": [["V&A: The first gas-lit stage", "https://www.vam.ac.uk/blog/museum-life/guest-post-the-first-gas-lit-stage"]]}, "t-africangrove": {"books": [{"b": "B", "p": "376"}, {"b": "B", "p": "377"}], "web": [["NYU Skirball: African Grove Theater", "https://nyuskirball.org/performance-matters/african-grove-theater/"], ["Folger: Ira Aldridge takes the stage", "https://shakespeareandbeyond.folger.edu/2017/02/17/ira-aldridge/"]]}, "t-minstrelsy": {"books": [{"b": "B", "p": "376"}, {"b": "H", "p": "200"}], "web": []}, "t-hernani": {"books": [{"b": "B", "p": "349"}, {"b": "H", "p": "182"}, {"b": "T", "p": "256"}], "web": []}, "t-astor": {"books": [{"b": "B", "p": "344"}, {"b": "H", "p": "196"}], "web": []}, "t-uncletom": {"books": [{"b": "B", "p": "416"}], "web": []}, "w-qing": {"books": [], "web": [["Encyclopaedia Britannica, s.v. “Qianlong emperor”", ""]]}, "w-napoleon": {"books": [{"b": "T", "p": "252"}, {"b": "G", "p": "376"}], "web": []}, "w-july1830": {"books": [{"b": "T", "p": "262"}], "web": []}, "w-abolitionuk": {"books": [{"b": "T", "p": "140"}], "web": []}, "w-seneca": {"books": [{"b": "G", "p": "414"}], "web": []}, "w-1848": {"books": [{"b": "T", "p": "147"}], "web": []}, "w-fugitive": {"books": [], "web": [["Encyclopaedia Britannica, s.v. “Fugitive Slave Acts”", ""]]}, "w-darwin": {"books": [{"b": "T", "p": "151"}], "web": []}, "w-serfs": {"books": [{"b": "T", "p": "222"}, {"b": "G", "p": "424"}], "web": []}, "w-uscivilwar": {"books": [{"b": "T", "p": "152"}], "web": []}}, "media": {"t-beijing": {"trivia": [{"text": "Troupes from Hubei joined the Anhui companies in Beijing in 1828. Peking opera is generally considered fully formed by about 1845.", "src": "The China Project", "url": "https://thechinaproject.com/2022/09/28/the-origins-of-peking-opera/"}]}, "t-melodrama": {"trivia": [{"text": "Pixérécourt said he wrote for those who could not read.", "src": "Hartnoll, p. 170", "url": ""}, {"text": "In 1802 Thomas Holcroft staged Coelina in London as A Tale of Mystery, the first English play labelled a “Melodrama”, without crediting Pixérécourt.", "src": "Hartnoll, p. 171", "url": ""}]}, "t-africangrove": {"img": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ira_Aldridge_%281807-1867%29%2C_in_the_character_of_Othello%2C_Attributed_to_James_Northcote_%281746-1831%29.jpg/960px-Ira_Aldridge_%281807-1867%29%2C_in_the_character_of_Othello%2C_Attributed_to_James_Northcote_%281746-1831%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ira_Aldridge_(1807-1867),_in_the_character_of_Othello,_Attributed_to_James_Northcote_(1746-1831).jpg", "license": "Public domain", "licenseUrl": "", "caption": "Ira Aldridge in the character of Othello, after James Northcote, c. 1826.", "credit": "After James Northcote"}, "trivia": [{"text": "Aldridge played Othello at Covent Garden on 10 April 1833, shortly after Edmund Kean collapsed while playing the same role there.", "src": "Folger Shakespeare Library", "url": "https://shakespeareandbeyond.folger.edu/2017/02/17/ira-aldridge/"}]}, "t-hernani": {"img": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Victor_Hugo-Hernani%281%29.jpg/960px-Victor_Hugo-Hernani%281%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Victor_Hugo-Hernani(1).jpg", "license": "Public domain", "licenseUrl": "", "caption": "The “Battle of Hernani”: J. J. Grandville's caricature of the 1830 premiere.", "credit": "J. J. Grandville"}}, "t-astor": {"img": {"src": "https://upload.wikimedia.org/wikipedia/commons/5/57/Astor_Place_Opera-House_riots_crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "page": "https://commons.wikimedia.org/wiki/File:Astor_Place_Opera-House_riots_crop.jpg", "license": "Public domain", "licenseUrl": "", "caption": "The Astor Place Opera House riots, New York, 1849.", "credit": "Unknown artist"}, "trivia": [{"text": "During the riot the English actor William Macready had to be smuggled out of the theatre.", "src": "Hartnoll, p. 196", "url": ""}]}, "t-uncletom": {"trivia": [{"text": "Aiken's version first played in Troy, New York, in 1852 as two separate plays, later combined into one six-act work.", "src": "Brockett 1974, p. 416", "url": ""}]}}};
+const CFG = {"id": "romantic", "name": "Revolution, Romanticism & Melodrama", "act": "Act III", "boss": {"name": "The Villain", "verb": "Foil the Villain", "hint": "Press E to foil the Villain", "mission": "Foil the Villain at the footlights", "missionLocked": "Face the Villain (unlocks after 1–3)", "intro": "Curses! The Villain steps into the gaslight. Answer three rounds, on melodrama and gaslight, on the Romantics and their rivals, and on America's stages, and virtue will triumph, as it always does in melodrama."}, "sm": {"intro": "This is your Stage Manager. Places, please. You're in the pit of a gaslit playhouse, and the ghost light is out. Examine the glowing props in the pit. Click the view to look around, or drag. Standby to explore… Go.", "welcomeBack": "Welcome back. The Villain is foiled and the ghost light is lit. Explore as long as you like.", "textMode": "Text mode. Open each prop from this list, write your notes, use the Lens, call your cues, then foil the Villain.", "examined": "Good. Now open your Prompt Book with J and write notes on two of them, in your own words.", "notes": "Notes are in. Now press L for the Dramaturg's Lens and turn to the back of the house to see the world beyond. Then call two cues with C.", "lens": "You're facing the back of the house: Napoleon, revolutions, abolition, Darwin and a civil war. Examine them, then call your cues.", "bossReady": "Standby, Villain. He's at the footlights. Foil him… Go.", "notYet": "Not yet. Finish the first three missions, then face the Villain.", "phase1": "He's losing his grip on the moustache. Keep going…", "phase2": "Two rounds down. One more…", "retry": "The Villain sneers. No harm done. Review the props, then try that round again.", "win": "The seventh fragment of the ghost light is ours. Beautiful work, Dramaturg."}, "music": {"mode": "aeolian", "root": 50, "bpm": 84, "chord": [0, 2, 4], "padMoves": true, "pad": {"type": "sawtooth", "cut": 900, "g": 0.02, "a": 0.5}, "drum": [0, 4], "lead": {"type": "triangle", "g": 0.04, "a": 0.01}, "leadLen": 0.5, "bossMode": "phrygian", "bossRoot": 45, "bossBpm": 150, "label": "Agitated melodrama strings over a pit orchestra (an evocation)", "bossLabel": "Boss cue: a tremolo hurry as the Villain enters", "place": "a gaslit house hissing softly", "amb": [[300, 0.7, 0.03]]}, "phases": [{"title": "Melodrama and Gaslight", "qs": [{"q": "Pixérécourt said he wrote his melodramas for whom?", "o": ["those who could not read", "the king", "the critics", "other playwrights"], "a": 0, "why": "Hartnoll: he wrote, as he himself said, for those who could not read.", "src": "Hartnoll, p. 170", "prop": "t-melodrama"}, {"q": "In 1802, who put on A Tale of Mystery, a translation of Coelina and the first English play labelled a 'Melodrama'?", "o": ["Thomas Holcroft", "Victor Hugo", "William Macready", "T. D. Rice"], "a": 0, "why": "Thomas Holcroft staged it at Covent Garden, without crediting Pixérécourt.", "src": "Hartnoll, p. 171", "prop": "t-melodrama"}, {"q": "Which theatre became the first in the world to light its stage with gas, in 1816?", "o": ["the Chestnut Street Theatre, Philadelphia", "Drury Lane, London", "the Comédie-Française, Paris", "the Park Theatre, New York"], "a": 0, "why": "Brockett: in 1816 the Chestnut Street Theatre became the first in the world to light its stage with gas.", "src": "Brockett 1974, p. 378", "prop": "t-gaslight"}, {"q": "Covent Garden and Drury Lane first lit their stages with gas in…", "o": ["1817", "1790", "1830", "1849"], "a": 0, "why": "Gas was first used on the stages of Covent Garden and Drury Lane in 1817.", "src": "Brockett 1974, p. 378", "prop": "t-gaslight"}]}, {"title": "Romantics and Rivals", "qs": [{"q": "At which theatre did Hugo's Hernani touch off a pitched battle between Romantics and traditionalists in 1830?", "o": ["the Comédie-Française", "Drury Lane", "the Odéon", "the Astor Place Opera House"], "a": 0, "why": "Hernani was produced at the Comédie-Française in 1830.", "src": "Brockett 1974, p. 349", "prop": "t-hernani"}, {"q": "The Astor Place riot grew out of the rivalry between the English actor Macready and which American actor?", "o": ["Edwin Forrest", "Ira Aldridge", "T. D. Rice", "Edwin Booth"], "a": 0, "why": "It stemmed from Macready's rivalry with Edwin Forrest.", "src": "Brockett 1974, p. 344", "prop": "t-astor"}, {"q": "How many people does Hartnoll say were killed in the Astor Place riots?", "o": ["twenty-two", "two", "two hundred", "none"], "a": 0, "why": "Twenty-two people were killed, and Macready had to be smuggled out of town.", "src": "Hartnoll, p. 196", "prop": "t-astor"}, {"q": "As a point of integrity, Macready would perform no work more than how many times a week?", "o": ["four", "one", "seven", "ten"], "a": 0, "why": "Macready performed no work more than four times a week, whatever the demand.", "src": "Brockett 1974, p. 344", "prop": "t-astor"}]}, {"title": "America's Stages", "qs": [{"q": "Brockett dates the popularity of the blackface stereotype from about 1828, when T. D. Rice introduced which song and dance?", "o": ["“Jim Crow”", "“Dixie”", "“Yankee Doodle”", "“Oh! Susanna”"], "a": 0, "why": "Rice's 'Jim Crow' song and dance made him a star and helped create the minstrel show.", "src": "Brockett 1974, p. 376", "prop": "t-minstrelsy"}, {"q": "Which troupe did Dan Emmett put together, building on Rice's 'Ethiopian Operas'?", "o": ["the Virginia Minstrels", "the African Company", "the American Company", "the Bowery Boys"], "a": 0, "why": "Emmett assembled a full-length entertainment, the Virginia Minstrels.", "src": "Brockett 1974, p. 376", "prop": "t-minstrelsy"}, {"q": "The African Company seems to have given which actor his first acting experience before he went to London?", "o": ["Ira Aldridge", "Edwin Forrest", "T. D. Rice", "Frank Chanfrau"], "a": 0, "why": "Ira Aldridge got his first experience with the African Company, then went to London.", "src": "Brockett 1974, p. 377", "prop": "t-africangrove"}, {"q": "In 1852–1853, Uncle Tom's Cabin was played for how many consecutive performances?", "o": ["300", "15", "44", "62"], "a": 0, "why": "It ran 300 consecutive performances; before 1850 a successful new play usually got no more than 15.", "src": "Brockett 1974, p. 414", "prop": "t-uncletom"}]}]};
+/* Ghost Light: one 3D set per era. Each returns the same shape, which the era engine uses:
+   floors (walkable meshes), ghost {x,z}, spawn {x,z,yaw}, houseYaw, clamp(pos), propSlot(i,n) -> [x,z],
+   houseSlot(i,n) -> {x,y,z,lx,lz}, boss {group, eyes, y, size, keepSize, keepOnWin, animate, hurt, win}. */
+const SCENES = {
+  /* Classical Greece: the Theatre of Dionysus below the Acropolis */
+  greece({THREE, scene, add, M}){
+    const ground = add(new THREE.PlaneGeometry(500, 500), M(0xb49a6c), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+    const orch = add(new THREE.CircleGeometry(9.6, 48), M(0xd8c39a), 0, 0.02, 0, false); orch.rotation.x = -Math.PI / 2;
+    const ringStone = add(new THREE.RingGeometry(9.6, 10, 48), M(0xe8e1d2), 0, 0.03, 0, false); ringStone.rotation.x = -Math.PI / 2;
+    const stone = M(0xe3dccb), stone2 = M(0xd4ccb8);
+    const sector = (rIn, rOut, h, a0, a1, mat) => { const s = new THREE.Shape(); s.absarc(0, 0, rOut, a0, a1, false); s.absarc(0, 0, rIn, a1, a0, true);
+      const m = add(new THREE.ExtrudeGeometry(s, {depth:h, bevelEnabled:false, curveSegments:28}), mat, 0, 0, 0); m.rotation.x = -Math.PI / 2; return m; };
+    const A0 = Math.PI / 2 - 1.95, A1 = Math.PI / 2 + 1.95;
+    for (let i = 0; i < 16; i++) sector(10.2 + i * 1.05, 10.2 + (i + 1) * 1.05 + 0.02, 0.42 * (i + 1), A0, A1, i % 2 ? stone : stone2);
+    const sk = M(0xcdb68e), dark = M(0x2a2018);
+    add(new THREE.BoxGeometry(22, 6, 4), sk, 0, 3, 15);
+    add(new THREE.BoxGeometry(4, 6.8, 6), sk, -12.5, 3.4, 14); add(new THREE.BoxGeometry(4, 6.8, 6), sk, 12.5, 3.4, 14);
+    add(new THREE.BoxGeometry(2.6, 4.2, 0.3), dark, 0, 2.1, 12.9); add(new THREE.BoxGeometry(1.8, 3.4, 0.3), dark, -6, 1.7, 12.9); add(new THREE.BoxGeometry(1.8, 3.4, 0.3), dark, 6, 1.7, 12.9);
+    for (let x = -9; x <= 9; x += 3) add(new THREE.CylinderGeometry(0.22, 0.26, 3.2, 10), M(0xeee7d8), x, 1.6, 12.3);
+    add(new THREE.BoxGeometry(20, 0.35, 1.2), M(0xeee7d8), 0, 3.35, 12.3);
+    const rock = add(new THREE.DodecahedronGeometry(30, 0), M(0xa88c62), 0, 2, -95, false); rock.scale.set(2.3, 0.75, 1);
+    add(new THREE.BoxGeometry(22, 1.2, 10), M(0xeee7d8), 0, 24.5, -92, false);
+    for (let i = 0; i < 9; i++) add(new THREE.CylinderGeometry(0.45, 0.5, 5, 8), M(0xf1ebdd), -10 + i * 2.5, 27.6, -88, false);
+    add(new THREE.BoxGeometry(23, 1.4, 10.5), M(0xeee7d8), 0, 30.7, -92, false);
+    const roof = add(new THREE.CylinderGeometry(0.1, 6.4, 3, 4, 1), M(0xe5dccb), 0, 32.9, -92, false); roof.rotation.y = Math.PI / 4; roof.scale.set(1.75, 0.55, 0.85);
+    const leaf = M(0x7d8a55), bark = M(0x6b5a44);
+    [[-26,-4],[-30,8],[26,-2],[31,9],[-22,22],[22,24],[-38,-14],[38,-12],[-14,30],[15,32]].forEach(([x, z]) => { add(new THREE.CylinderGeometry(0.25, 0.4, 2.4, 6), bark, x, 1.2, z); const c = add(new THREE.IcosahedronGeometry(2.1, 0), leaf, x, 3.4, z); c.scale.set(1.2, 0.75, 1.2); });
+    /* the Sphinx, who waits on the skene roof */
+    const sphinx = new THREE.Group(), sand = M(0xc8a165);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 3.2), sand); body.position.set(0, 0.55, 0.3); sphinx.add(body);
+    const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), M(0xd8b47a)); head.position.set(0, 1.55, -1.25); sphinx.add(head);
+    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.2, 4), M(0x3d5c8a)); hood.position.set(0, 1.45, -1.05); hood.rotation.x = 0.25; sphinx.add(hood);
+    [-1, 1].forEach(s => { const wing = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.4, 2.4), M(0xb5894f)); wing.position.set(0.8 * s, 1.35, 0.4); wing.rotation.z = -0.55 * s; sphinx.add(wing); });
+    [-0.45, 0.45].forEach(x => { const paw = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 1), sand); paw.position.set(x, 0.15, -1.4); sphinx.add(paw); });
+    const eyes = [-0.2, 0.2].map(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({color:0xf2b84b})); e.position.set(x, 1.62, -1.82); sphinx.add(e); return e; });
+    sphinx.position.set(0, 6.05, 15);
+    return {
+      floors: [ground, orch], ghost: {x:0, z:0}, spawn: {x:0, z:8.5, yaw:0}, houseYaw: 0,
+      clamp(p){ const r = Math.hypot(p.x, p.z); if (p.z < 2.5 && r > 9.7) { p.x *= 9.7 / r; p.z *= 9.7 / r; } p.x = Math.max(-11, Math.min(11, p.x)); p.z = Math.min(11.8, Math.max(-9.7, p.z)); },
+      propSlot(i, n){ const a = Math.PI * 0.06 + (i / Math.max(1, n - 1)) * Math.PI * 0.88; return [Math.cos(a) * 7.6, -Math.sin(a) * 7.6 + 1.2]; },
+      houseSlot(i, n){ const a = Math.PI / 2 - 1.2 + (i / Math.max(1, n - 1)) * 2.4, r = 19; return {x: Math.cos(a) * r, y: 6.5 + (i % 2) * 1.4, z: -Math.sin(a) * r, lx: 0, lz: 6}; },
+      boss: {group: sphinx, eyes, y: 6.05, size: 2.2}
+    };
+  },
+
+  /* Medieval: a York street on Corpus Christi day. Guild pageant wagons (Brockett 1974, pp. 79–83), half-timbered houses,
+     the minster at the end of the street, and the Hellmouth, the great devouring-mouth stage prop. */
+  medieval({THREE, scene, add, M}){
+    const ground = add(new THREE.PlaneGeometry(500, 500), M(0x6f7a52), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+    const street = add(new THREE.PlaneGeometry(14, 44), M(0x8c8072), 0, 0.02, -4, false); street.rotation.x = -Math.PI / 2;
+    for (let z = -25; z < 18; z += 1.6) { const s = add(new THREE.PlaneGeometry(14, 0.06), M(0x6d6357), 0, 0.03, z, false); s.rotation.x = -Math.PI / 2; }
+    /* houses along both sides */
+    const plaster = [0xe8dcc0, 0xd9c9a5, 0xefe4cc].map(c => M(c)), beam = M(0x3b2a1e), roofM = M(0x7a3b2a);
+    for (const side of [-1, 1]) for (let k = 0; k < 6; k++) {
+      const z = 14 - k * 6.4, x = side * 10, h = 7 + (k % 3);
+      add(new THREE.BoxGeometry(6, h, 6), plaster[k % 3], x, h / 2, z);
+      for (const yy of [2.6, h - 0.2]) add(new THREE.BoxGeometry(0.2, 0.25, 6.05), beam, x - side * 3.02, yy, z);
+      for (const zz of [-2.5, 0, 2.5]) add(new THREE.BoxGeometry(0.2, h, 0.25), beam, x - side * 3.02, h / 2, z + zz);
+      const r = add(new THREE.CylinderGeometry(0.1, 4.6, 3, 4, 1), roofM, x, h + 1.5, z); r.rotation.y = Math.PI / 4; r.scale.set(1, 1, 1.35);
+    }
+    /* the minster facade at the end of the street */
+    const minster = M(0xcbbd9c), dark = M(0x2b2117);
+    add(new THREE.BoxGeometry(22, 18, 4), minster, 0, 9, -30);
+    for (const x of [-8, 8]) { add(new THREE.BoxGeometry(5, 30, 5), minster, x, 15, -30); const sp = add(new THREE.ConeGeometry(3.4, 8, 4), M(0xb9ab8a), x, 34, -30); sp.rotation.y = Math.PI / 4; }
+    add(new THREE.BoxGeometry(5, 9, 0.5), dark, 0, 4.5, -27.8);
+    const rose = add(new THREE.CircleGeometry(2.4, 24), M(0x3d5c8a), 0, 13, -27.8, false);
+    /* guild pageant wagons: a two-level stage on wheels */
+    const wood = M(0x7a5532), cloth = [0x9e2f2a, 0x3d5c8a, 0xc49a45].map(c => M(c));
+    [[-5.4, 9, 0], [5.4, 3, 1], [-5.4, -4, 2]].forEach(([x, z, c]) => {
+      add(new THREE.BoxGeometry(3.2, 1.1, 5), cloth[c], x, 1.25, z); add(new THREE.BoxGeometry(3.4, 0.2, 5.2), wood, x, 1.9, z);
+      for (const zz of [-2.4, 2.4]) for (const xx of [-1.5, 1.5]) add(new THREE.CylinderGeometry(0.08, 0.08, 3, 6), wood, x + xx, 3.4, z + zz);
+      add(new THREE.BoxGeometry(3.4, 0.15, 5.2), wood, x, 4.9, z);
+      for (const zz of [-1.8, 1.8]) for (const xx of [-1.7, 1.7]) { const w = add(new THREE.CylinderGeometry(0.6, 0.6, 0.18, 14), wood, x + xx, 0.6, z + zz); w.rotation.z = Math.PI / 2; }
+    });
+    /* the Hellmouth: a monster's head with a gaping, glowing jaw */
+    const hm = new THREE.Group(), skin = M(0x4e6b3a), fire = new THREE.MeshBasicMaterial({color: 0xff5a1f});
+    const headM = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), skin); headM.scale.set(1.3, 0.9, 1); headM.position.y = 4.8; hm.add(headM);
+    const jaw = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skin); jaw.scale.set(1.25, 0.7, 1); jaw.position.y = 2.4; hm.add(jaw);
+    const maw = new THREE.Mesh(new THREE.CircleGeometry(2.3, 20), fire); maw.position.set(0, 3.2, 2.2); maw.scale.set(1.3, 0.7, 1); hm.add(maw);
+    for (let k = -3; k <= 3; k++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.8, 5), M(0xf2ede2)); t.position.set(k * 0.6, 3.9, 2.45); t.rotation.x = Math.PI; hm.add(t);
+      const b = t.clone(); b.position.y = 2.5; b.rotation.x = 0; hm.add(b); }
+    const eyes = [-1.4, 1.4].map(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), new THREE.MeshBasicMaterial({color: 0xf2b84b})); e.position.set(x, 6.4, 2.3); hm.add(e); return e; });
+    hm.position.set(0, 0, -21);
+    const flick = new THREE.PointLight(0xff6a2a, 0, 14, 1.8); flick.position.set(0, 3, -18); scene.add(flick);
+    return {
+      floors: [ground, street], ghost: {x: 0, z: -2}, spawn: {x: 0, z: 13, yaw: 0}, houseYaw: 0,
+      clamp(p){ p.x = Math.max(-3.4, Math.min(3.4, p.x)); p.z = Math.max(-15, Math.min(15.5, p.z)); },
+      propSlot(i, n){ const row = i % 2 ? 1 : -1, step = Math.floor(i / 2); return [row * 2.4, 8 - step * 5.2 - (i % 2) * 2.6]; },
+      houseSlot(i, n){ const side = i % 2 ? 1 : -1, k = Math.floor(i / 2); return {x: side * 6.9, y: 6.5 + (k % 2) * 0.8, z: 10 - k * 7, lx: 0, lz: 10 - k * 7}; },
+      boss: {group: hm, eyes, y: 0, size: 1, animate(now){ maw.material.color.setHSL(0.04 + 0.02 * Math.sin(now / 180), 1, 0.55); flick.intensity = 6 + 3 * Math.sin(now / 90); }}
+    };
+  },
+
+  /* Renaissance: a court hall with a Serlian perspective street on a raised stage (Brockett 1974, pp. 116–117;
+     Hartnoll p. 56), the duke's chair at the ideal viewpoint, and a commedia booth stage where Arlecchino waits. */
+  renaissance({THREE, scene, add, M}){
+    const ground = add(new THREE.PlaneGeometry(500, 500), M(0x5a4a3a), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+    const floor = add(new THREE.PlaneGeometry(30, 34), M(0xb08d5e), 0, 0.02, -2, false); floor.rotation.x = -Math.PI / 2;
+    for (let x = -14; x <= 14; x += 2) { const t = add(new THREE.PlaneGeometry(0.05, 34), M(0x8a6a44), x, 0.03, -2, false); t.rotation.x = -Math.PI / 2; }
+    const wall = M(0x7a2f2a), gold = M(0xc9a24a);
+    add(new THREE.BoxGeometry(32, 14, 0.6), wall, 0, 7, 15); add(new THREE.BoxGeometry(0.6, 14, 34), wall, -15.5, 7, -2); add(new THREE.BoxGeometry(0.6, 14, 34), wall, 15.5, 7, -2);
+    for (const x of [-15.1, 15.1]) for (let z = -14; z <= 12; z += 6.5) add(new THREE.BoxGeometry(0.3, 12, 0.5), gold, x, 6, z);
+    /* the raised perspective stage: houses shrink toward a vanishing point */
+    add(new THREE.BoxGeometry(24, 1.4, 12), M(0x6e5538), 0, 0.7, -13);
+    const plaster = [0xe8dcc0, 0xd9b98a, 0xc9a074].map(c => M(c));
+    for (const side of [-1, 1]) for (let k = 0; k < 5; k++) {
+      const s = 1 - k * 0.17, z = -8 - k * 2.3, x = side * (8 - k * 1.45);
+      add(new THREE.BoxGeometry(2.6 * s, 8 * s, 2 * s), plaster[k % 3], x, 1.4 + 4 * s, z);
+      add(new THREE.BoxGeometry(0.8 * s, 1.2 * s, 0.05), M(0x3b2a1e), x - side * 1.31 * s, 1.4 + 2.2 * s, z);
+    }
+    add(new THREE.BoxGeometry(6, 5, 0.3), M(0x7d9ac4), 0, 3.9, -19.2);   /* painted sky at the end of the street */
+    /* the ruler's chair: the one seat where the perspective looks right */
+    add(new THREE.BoxGeometry(1.4, 0.6, 1.2), gold, 0, 0.9, 9); add(new THREE.BoxGeometry(1.4, 2.4, 0.2), wall, 0, 1.8, 9.6); add(new THREE.BoxGeometry(5, 0.6, 4), M(0x5a3a2a), 0, 0.3, 9.5);
+    /* commedia booth: trestle platform and painted curtain, stage left */
+    add(new THREE.BoxGeometry(6, 1.6, 4), M(0x8a6a44), -10, 0.8, 3); add(new THREE.BoxGeometry(6, 4, 0.15), M(0x2f5a7a), -10, 3.6, 4.9);
+    for (const x of [-13, -7]) add(new THREE.CylinderGeometry(0.1, 0.1, 5.6, 6), M(0x5a3a2a), x, 2.8, 4.9);
+    /* Arlecchino, master of lazzi: patchwork diamonds, black half-mask, slapstick */
+    const ar = new THREE.Group(), cols = [0xc9302c, 0x2f8a3a, 0x2f5aa8, 0xe8c44a].map(c => M(c));
+    for (let k = 0; k < 8; k++) { const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), cols[k % 4]); d.position.set((k % 2 ? 0.22 : -0.22), 0.6 + Math.floor(k / 2) * 0.36, 0.05); ar.add(d); }
+    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 8), cols[2]); legs.position.y = 0.45; ar.add(legs);
+    const headA = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), M(0xd9a77a)); headA.position.y = 2.2; ar.add(headA);
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0x1a1410)); mask.position.set(0, 2.18, 0.05); mask.rotation.x = Math.PI / 2.2; ar.add(mask);
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.25, 12), M(0xe8e1d2)); hat.position.y = 2.55; ar.add(hat);
+    const stick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.2, 0.18), M(0x8a5a32)); stick.position.set(0.55, 1.4, 0.2); stick.rotation.z = -0.5; ar.add(stick);
+    const eyes = [-0.12, 0.12].map(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({color: 0xf2b84b})); e.position.set(x, 2.25, 0.36); ar.add(e); return e; });
+    ar.position.set(-10, 1.6, 3); ar.rotation.y = 0.6;
+    return {
+      floors: [ground, floor], ghost: {x: 0, z: 0}, spawn: {x: 0, z: 7, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-13.5, Math.min(13.5, p.x)); p.z = Math.max(-6.5, Math.min(13.5, p.z)); if (p.x < -6.5 && p.z > 0.6 && p.z < 5.5) p.x = -6.5; },
+      propSlot(i, n){ const a = Math.PI * 0.2 + (i / Math.max(1, n - 1)) * Math.PI * 0.6; return [Math.cos(a) * 5, -Math.sin(a) * 4 + 0.5]; },
+      houseSlot(i, n){ const x = -11 + (i / Math.max(1, n - 1)) * 22; return {x, y: 7 + (i % 2) * 1.4, z: 14.4, lx: x, lz: 0}; },
+      boss: {group: ar, eyes, y: 1.6, size: 1.25, animate(now){ ar.rotation.y = 0.6 + Math.sin(now / 300) * 0.4; stick.rotation.z = -0.5 + Math.sin(now / 150) * 0.5; }}
+    };
+  },
+
+  /* Golden Ages: an open-air London playhouse like the Globe (Brockett 1974, p. 152): three tiers of galleries around a yard,
+     a thrust stage with two pillars holding up the "heavens", and the tiring-house wall behind. */
+  golden({THREE, scene, add, M}){
+    const ground = add(new THREE.PlaneGeometry(500, 500), M(0x6f7a52), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+    const yard = add(new THREE.CircleGeometry(12.5, 20), M(0x8f7a5a), 0, 0.02, 0, false); yard.rotation.x = -Math.PI / 2;
+    const oak = M(0x6b4a2e), plaster = M(0xe6dcc6), thatch = M(0xb79a5a);
+    for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2, x = Math.cos(a) * 14, z = Math.sin(a) * 14;
+      const seg = add(new THREE.BoxGeometry(4.5, 12, 3), plaster, x, 6, z); seg.rotation.y = -a + Math.PI / 2;
+      for (const y of [0.2, 4, 8, 12]) { const b = add(new THREE.BoxGeometry(4.6, 0.25, 3.1), oak, x, y, z); b.rotation.y = -a + Math.PI / 2; }
+      const r = add(new THREE.BoxGeometry(4.8, 0.4, 4.2), thatch, Math.cos(a) * 14.3, 12.4, Math.sin(a) * 14.3); r.rotation.y = -a + Math.PI / 2; r.rotation.x = 0.25; }
+    /* thrust stage, pillars, heavens, tiring house */
+    add(new THREE.BoxGeometry(13, 1.5, 8), oak, 0, 0.75, -7);
+    add(new THREE.BoxGeometry(17, 0.9, 1.6), oak, 0, 0.45, -1); /* riser for the back row of props */
+    for (const x of [-4.5, 4.5]) add(new THREE.CylinderGeometry(0.35, 0.4, 8, 10), M(0x8a5a3a), x, 5, -5);
+    add(new THREE.BoxGeometry(12, 0.4, 7), M(0x2a3a6a), 0, 9.2, -8);
+    add(new THREE.BoxGeometry(16, 11, 1), M(0xcdb68e), 0, 5.5, -11.5);
+    for (const x of [-4, 0, 4]) add(new THREE.BoxGeometry(2, 3.2, 0.3), M(0x2b2117), x, 3.1, -10.9);
+    const flag = add(new THREE.PlaneGeometry(2.4, 1.4), new THREE.MeshStandardMaterial({color: 0xb83a2a, side: THREE.DoubleSide}), 1.2, 17, -12, false);
+    add(new THREE.CylinderGeometry(0.06, 0.06, 6, 6), oak, 0, 14, -12);
+    /* the Edict of 1642: a giant proclamation with Parliament's seal */
+    const ed = new THREE.Group();
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(4, 5.5, 0.08), M(0xeadfc2)); sheet.position.y = 3.2; ed.add(sheet);
+    for (const y of [0.45, 5.95]) { const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 4.4, 12), M(0xd9cba8)); roll.rotation.z = Math.PI / 2; roll.position.y = y; ed.add(roll); }
+    for (let k = 0; k < 7; k++) { const line = new THREE.Mesh(new THREE.BoxGeometry(3 - (k % 3) * 0.4, 0.08, 0.02), M(0x3b2a1e)); line.position.set(0, 4.9 - k * 0.45, 0.06); ed.add(line); }
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.15, 16), new THREE.MeshBasicMaterial({color: 0xb0201a})); seal.rotation.x = Math.PI / 2; seal.position.set(0, 1.3, 0.1); ed.add(seal);
+    ed.position.set(0, 1.5, -8);
+    return {
+      floors: [ground, yard], ghost: {x: 0, z: -1.5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ if (p.z < -2.6) p.z = -2.6; const r = Math.hypot(p.x, p.z); if (r > 11.5) { p.x *= 11.5 / r; p.z *= 11.5 / r; } },
+      propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
+        const span = row ? 15 * (m - 1) / Math.max(1, inner - 1) : 15, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+      houseSlot(i, n){ const a = Math.PI * 0.18 + (i / Math.max(1, n - 1)) * Math.PI * 0.64, r = 12.4; return {x: Math.cos(a) * r, y: 6 + (i % 2) * 1.6, z: Math.sin(a) * r, lx: 0, lz: 0}; },
+      boss: {group: ed, eyes: [], y: 1.5, size: 1, animate(now){ ed.rotation.y = Math.sin(now / 900) * 0.15; flag.rotation.y = Math.sin(now / 400) * 0.3; }}
+    };
+  },
+
+  /* Restoration & Enlightenment: a candle-lit Georgian playhouse like Drury Lane, with a pit of benches, side boxes,
+     a deep forestage with proscenium doors, and painted wing-and-groove scenery behind the arch. */
+  enlightenment({THREE, scene, add, M}){
+    const pit = add(new THREE.PlaneGeometry(22, 30), M(0x5a3f2c), 0, 0, 4, false); pit.rotation.x = -Math.PI / 2;
+    const red = M(0x7a1f24), gold = M(0xc9a24a), cream = M(0xe8dcc0);
+    for (const s of [-1, 1]) { add(new THREE.BoxGeometry(1, 14, 32), cream, s * 11, 7, 4);
+      for (let k = 0; k < 5; k++) for (const y of [3, 6.5]) { add(new THREE.BoxGeometry(1.6, 0.5, 4.2), red, s * 10, y, -1 + k * 4.4); add(new THREE.BoxGeometry(1.7, 0.12, 4.3), gold, s * 10, y + 0.3, -1 + k * 4.4); } }
+    add(new THREE.BoxGeometry(22, 14, 1), cream, 0, 7, 20);
+    for (let z = 5; z <= 17; z += 2.2) add(new THREE.BoxGeometry(14, 0.5, 0.6), M(0x6b4a2e), 0, 0.25, z);   /* pit benches behind the props */
+    /* forestage, proscenium arch with doors, raked stage and painted wings */
+    add(new THREE.BoxGeometry(18, 1.4, 5), M(0x6b4a2e), 0, 0.7, -5.5);
+    add(new THREE.BoxGeometry(18, 1.4, 12), M(0x5c3e26), 0, 0.7, -14);
+    for (const s of [-1, 1]) { add(new THREE.BoxGeometry(3, 12, 1), cream, s * 9.5, 6, -8); add(new THREE.BoxGeometry(1.3, 3, 0.2), M(0x3b2a1e), s * 8.8, 2.9, -7.4);
+      for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(0.2, 7, 2.2), M([0x6e8a5a, 0x5f7a4e, 0x7c946a, 0x6a8256][k]), s * (7.5 - k * 0.6), 4.9, -10 - k * 2.6); }
+    add(new THREE.BoxGeometry(22, 2.5, 1), gold, 0, 12.5, -8);
+    add(new THREE.BoxGeometry(16, 8, 0.3), M(0x8fa7b8), 0, 5.4, -19.5);   /* painted backshutter: a sky */
+    const flames = [];
+    for (const x of [-4, 4]) { add(new THREE.CylinderGeometry(0.02, 0.02, 4, 4), gold, x, 11.5, -5);
+      const ring = add(new THREE.TorusGeometry(0.9, 0.06, 6, 16), gold, x, 9.5, -5); ring.rotation.x = Math.PI / 2;
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; const f = add(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({color: 0xffd27a}), x + Math.cos(a) * 0.9, 9.7, -5 + Math.sin(a) * 0.9, false); flames.push(f); } }
+    /* the Licenser: the Lord Chamberlain's examiner, a towering quill over a play script stamped "LICENSED" */
+    const lic = new THREE.Group();
+    const book = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 2.6), M(0x2e3a5a)); book.position.y = 0.25; lic.add(book);
+    const page = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.06, 2.3), M(0xefe6cf)); page.position.y = 0.53; lic.add(page);
+    const stamp = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 0.6), new THREE.MeshBasicMaterial({color: 0x2a4fb0})); stamp.position.set(0.5, 0.58, 0.4); stamp.rotation.y = 0.2; lic.add(stamp);
+    const quill = new THREE.Group(); quill.position.set(-0.4, 0.6, -0.2); lic.add(quill);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.02, 5, 8), M(0xf3efe6)); shaft.position.y = 2.5; quill.add(shaft);
+    const vane = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.6, 0.04), M(0xf7f3ea)); vane.position.set(0.3, 3.1, 0); vane.rotation.z = -0.12; quill.add(vane);
+    quill.rotation.z = -0.35;
+    lic.position.set(0, 1.4, -6.5);
+    return {
+      floors: [pit], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-8.8, Math.min(8.8, p.x)); p.z = Math.max(-2.6, Math.min(13, p.z)); },
+      propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+      houseSlot(i, n){ const per = Math.ceil(n / 2), row = i < per ? 0 : 1, k = row ? i - per : i, m = row ? n - per : per, x = (k - (m - 1) / 2) * 6.2; return {x, y: row ? 4 : 8.5, z: 19.2, lx: x, lz: 0}; },   /* the back wall, facing the stage */
+      riser: add(new THREE.BoxGeometry(19, 0.9, 1.6), M(0x6b4a2e), 0, 0.45, -1),
+      boss: {group: lic, eyes: [], y: 1.4, size: 1, animate(now){ quill.rotation.z = -0.35 + Math.sin(now / 500) * 0.12; flames.forEach((f, k) => f.scale.setScalar(0.85 + 0.3 * Math.abs(Math.sin(now / 120 + k)))); }}
+    };
+  },
+
+  /* Revolution, Romanticism & Melodrama: a gaslit 19th-century playhouse with gas footlights, a red act drop
+     and a painted forest scene, where melodrama ruled the stage (Brockett 1974, pp. 348, 378). */
+  romantic({THREE, scene, add, M}){
+    const pit = add(new THREE.PlaneGeometry(26, 32), M(0x4a3426), 0, 0, 5, false); pit.rotation.x = -Math.PI / 2;
+    const cream = M(0xd9c9a3), red = M(0x8a1c22), gold = M(0xc9a24a);
+    for (const s of [-1, 1]) { add(new THREE.BoxGeometry(1, 15, 34), cream, s * 13, 7.5, 5);
+      for (const y of [4, 8]) add(new THREE.BoxGeometry(2, 0.6, 30), red, s * 12, y, 6); }
+    add(new THREE.BoxGeometry(26, 15, 1), cream, 0, 7.5, 21.5);
+    for (let z = 4; z <= 18; z += 2) add(new THREE.BoxGeometry(18, 0.45, 0.6), M(0x6b4a2e), 0, 0.22, z);
+    /* stage, proscenium, swagged act drop, painted forest */
+    add(new THREE.BoxGeometry(22, 1.4, 14), M(0x5c3e26), 0, 0.7, -10);
+    for (const s of [-1, 1]) { add(new THREE.BoxGeometry(3, 14, 1.2), gold, s * 10.5, 7, -3.4); add(new THREE.BoxGeometry(4, 9, 0.3), red, s * 7.5, 6.5, -3.6); }
+    add(new THREE.BoxGeometry(24, 3, 1.2), gold, 0, 13, -3.4);
+    add(new THREE.BoxGeometry(18, 1.6, 0.3), red, 0, 10.8, -3.6);
+    add(new THREE.BoxGeometry(16, 9, 0.3), M(0x3f5a3a), 0, 5.9, -16.5);
+    for (let k = 0; k < 7; k++) { const x = -7 + k * 2.3; add(new THREE.CylinderGeometry(0.25, 0.35, 7, 8), M(0x4a3a28), x, 4.9, -15.5 - (k % 2));
+      add(new THREE.ConeGeometry(1.2, 3, 8), M([0x2f5a2f, 0x3a6a35][k % 2]), x, 8.6, -15.5 - (k % 2)); }
+    /* gas footlights: a row of blue-hearted flames along the front of the stage */
+    const flames = [];
+    for (let k = 0; k < 14; k++) { const f = add(new THREE.ConeGeometry(0.09, 0.35, 6), new THREE.MeshBasicMaterial({color: k % 2 ? 0x9fc6ff : 0xffe2a0}), -6.5 + k, 1.6, -3.3, false); flames.push(f); }
+    /* the Villain: top hat, black cloak, and a moustache made for twirling */
+    const v = new THREE.Group(), black = M(0x16161c);
+    const cloak = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3, 12), black); cloak.position.y = 1.5; v.add(cloak);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), M(0xe8d2bc)); head.position.y = 3.35; v.add(head);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.08, 16), black); brim.position.y = 3.75; v.add(brim);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1, 16), black); crown.position.y = 4.3; v.add(crown);
+    const tache = new THREE.Group(); tache.position.set(0, 3.2, 0.45); v.add(tache);
+    for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 6, 12, Math.PI * 1.3), black); t.position.x = s * 0.2; t.rotation.z = s > 0 ? -0.6 : Math.PI + 0.6; tache.add(t); }
+    const eyes = [];
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({color: 0xff3a2a})); e.position.set(s * 0.18, 3.45, 0.44); v.add(e); eyes.push(e); }
+    v.position.set(0, 1.4, -7);
+    return {
+      floors: [pit], ghost: {x: 0, z: -1.2}, spawn: {x: 0, z: 11, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-10.5, Math.min(10.5, p.x)); p.z = Math.max(-2.4, Math.min(18, p.z)); },
+      propSlot(i, n){ return [-10 + (i / Math.max(1, n - 1)) * 20, 0.6]; },
+      houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 10 - row * 3.4, z: 21, lx: x, lz: 0}; },
+      boss: {group: v, eyes, y: 1.4, size: 1, animate(now){ tache.rotation.z = Math.sin(now / 300) * 0.15; v.rotation.y = Math.sin(now / 1100) * 0.3; flames.forEach((f, k) => f.scale.y = 0.8 + 0.4 * Math.abs(Math.sin(now / 90 + k * 1.7))); }}
+    };
+  },
+
+  /* Rome: a stone theatre after the Theatre of Pompey (Brockett 1974, pp. 59–62): a semicircular cavea and orchestra,
+     a raised stage (pulpitum) whose front lies on the orchestra's diameter, a tall columned scaenae frons,
+     a temple of Venus at the top of the seating, and canvas awnings (vela). */
+  rome({THREE, scene, add, M}){
+    const ground = add(new THREE.PlaneGeometry(500, 500), M(0xa58f6a), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+    const orchShape = new THREE.Shape(); orchShape.absarc(0, 0, 9, 0, Math.PI, false); orchShape.lineTo(9, 0);
+    const orch = add(new THREE.ShapeGeometry(orchShape, 32), M(0xcbbfa6), 0, 0.02, 0, false); orch.rotation.x = -Math.PI / 2;
+    /* marble pavement pattern in the orchestra */
+    for (let r = 2.5; r < 9; r += 2.2) { const ring = add(new THREE.RingGeometry(r, r + 0.12, 32, 1, 0, Math.PI), M(0xe8e1d2), 0, 0.03, 0, false); ring.rotation.x = -Math.PI / 2; }
+    const stone = M(0xd8cdb8), stone2 = M(0xc9bda5);
+    const sector = (rIn, rOut, h, a0, a1, mat) => { const s = new THREE.Shape(); s.absarc(0, 0, rOut, a0, a1, false); s.absarc(0, 0, rIn, a1, a0, true);
+      const m = add(new THREE.ExtrudeGeometry(s, {depth:h, bevelEnabled:false, curveSegments:32}), mat, 0, 0, 0); m.rotation.x = -Math.PI / 2; return m; };
+    for (let i = 0; i < 18; i++) sector(9.4 + i * 1.0, 9.4 + (i + 1) * 1.0 + 0.02, 0.5 * (i + 1), 0, Math.PI, i % 2 ? stone : stone2);
+    /* outer arcaded wall */
+    for (let k = 0; k <= 24; k++) { const a = (k / 24) * Math.PI; add(new THREE.BoxGeometry(0.9, 10, 0.9), M(0xc2b291), Math.cos(a) * 28, 5, -Math.sin(a) * 28); }
+    /* temple of Venus at the top of the seating, on the axis */
+    add(new THREE.BoxGeometry(9, 1.2, 6), M(0xe9e2d2), 0, 9.6, -29.5);
+    for (let x = -3.6; x <= 3.6; x += 1.8) add(new THREE.CylinderGeometry(0.32, 0.36, 4.2, 10), M(0xf2ede2), x, 12.3, -27.2);
+    add(new THREE.BoxGeometry(9.4, 0.9, 6.4), M(0xe9e2d2), 0, 14.8, -29.5);
+    const ped = add(new THREE.CylinderGeometry(0.1, 5.3, 1.8, 4, 1), M(0xe2d9c6), 0, 16.1, -29.5); ped.rotation.y = Math.PI / 4; ped.scale.set(1.25, 0.8, 0.85);
+    add(new THREE.BoxGeometry(6.6, 3.6, 3.6), M(0xd9ceb6), 0, 12, -30.6);
+    /* vela: masts on the rim and canvas panels */
+    const sail = new THREE.MeshStandardMaterial({color:0xb44a3a, roughness:1, side: THREE.DoubleSide, transparent:true, opacity:0.9});
+    for (let k = 0; k < 7; k++) { const a = 0.18 + k * 0.46; add(new THREE.CylinderGeometry(0.12, 0.14, 8, 6), M(0x8a6b45), Math.cos(a) * 28, 13.5, -Math.sin(a) * 28);
+      const cloth = add(new THREE.PlaneGeometry(7, 5), sail, Math.cos(a) * 24, 16.5, -Math.sin(a) * 24, false); cloth.rotation.x = -Math.PI / 2.6; cloth.rotation.z = a - Math.PI / 2; }
+    /* the stage (pulpitum), front on the orchestra's diameter, and the scaenae frons */
+    add(new THREE.BoxGeometry(36, 1.5, 7), M(0x9b7b55), 0, 0.75, 3.5);
+    add(new THREE.BoxGeometry(36, 0.2, 7.2), M(0x6e5538), 0, 1.6, 3.5);
+    const wall = M(0xd6c8a8), col = M(0xf0e8d8), dark = M(0x2b2117);
+    add(new THREE.BoxGeometry(36, 15, 1.6), wall, 0, 7.5, 7.8);
+    add(new THREE.BoxGeometry(3.2, 5.4, 0.4), dark, 0, 4.2, 6.9); add(new THREE.BoxGeometry(2.4, 4.6, 0.4), dark, -9, 3.8, 6.9); add(new THREE.BoxGeometry(2.4, 4.6, 0.4), dark, 9, 3.8, 6.9);
+    for (const [y, h] of [[4.2, 5], [10, 4.6]]) for (let x = -16; x <= 16; x += 2.9) add(new THREE.CylinderGeometry(0.28, 0.32, h, 10), col, x, y, 6.6);
+    add(new THREE.BoxGeometry(36, 0.6, 1.4), col, 0, 6.9, 6.6); add(new THREE.BoxGeometry(36, 0.6, 1.4), col, 0, 12.5, 6.6);
+    add(new THREE.BoxGeometry(5, 15, 9), wall, -20, 7.5, 3.5); add(new THREE.BoxGeometry(5, 15, 9), wall, 20, 7.5, 3.5);
+    /* cypress trees outside */
+    const cyp = M(0x3f5a3a);
+    [[-36,10],[36,10],[-40,-4],[40,-4],[-33,22],[33,22]].forEach(([x, z]) => { const c = add(new THREE.ConeGeometry(1.4, 9, 7), cyp, x, 4.5, z); c.scale.set(1, 1, 1); });
+    /* the Restless Crowd: an audience scattered across the seats that fidgets until you win it back */
+    const crowd = new THREE.Group(), cloth = [0xb84a3a, 0xe3d9c3, 0x3d5c8a, 0xc49a45, 0x6d8a4d, 0x8a5a7a].map(c => M(c)), skin = [0xd9a77a, 0xb07a52, 0x8a5a3a, 0xe8c09a].map(c => M(c));
+    const people = [];
+    for (let k = 0; k < 70; k++) {
+      const tier = 1 + Math.floor(Math.random() * 15), r = 9.4 + tier + 0.5, a = 0.12 + Math.random() * (Math.PI - 0.24), y = 0.5 * (tier + 1);
+      const p = new THREE.Group(); p.position.set(Math.cos(a) * r, y, -Math.sin(a) * r); p.lookAt(0, y, 0);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.75, 7), cloth[k % cloth.length]); b.position.y = 0.38; p.add(b);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), skin[k % skin.length]); hd.position.y = 0.92; p.add(hd);
+      p.userData.phase = Math.random() * 6.28; p.userData.calm = 0; crowd.add(p); people.push(p);
+    }
+    crowd.position.set(0, 0, 0);
+    let calm = 0, won = false;
+    return {
+      floors: [ground, orch], ghost: {x:0, z:-4.6}, spawn: {x:0, z:-0.6, yaw:0}, houseYaw: 0,
+      clamp(p){ if (p.z > -0.3) p.z = -0.3; const r = Math.hypot(p.x, p.z); if (r > 8.7) { p.x *= 8.7 / r; p.z *= 8.7 / r; } },
+      propSlot(i, n){ const a = Math.PI * 0.06 + (i / Math.max(1, n - 1)) * Math.PI * 0.88; return [Math.cos(a) * 7.8, -Math.sin(a) * 7.8 - 0.3]; },
+      houseSlot(i, n){ const a = 0.35 + (i / Math.max(1, n - 1)) * (Math.PI - 0.7), r = 17; return {x: Math.cos(a) * r, y: 6.2 + (i % 2) * 1.5, z: -Math.sin(a) * r, lx: 0, lz: 0}; },
+      boss: {group: crowd, eyes: [], y: 0, size: 1, keepSize: true, keepOnWin: true,
+        animate(now){ const jitter = won ? 0 : 1 - calm; people.forEach(p => { const t = now / 260 + p.userData.phase;
+          p.rotation.y = Math.sin(t) * 0.5 * jitter; p.children[1].position.y = 0.92 + (won ? Math.abs(Math.sin(t * 2.2)) * 0.25 : Math.sin(t * 1.3) * 0.06 * jitter); }); },
+        hurt(n){ calm = Math.min(1, n / 3); },
+        win(){ won = true; calm = 1; }}
+    };
+  }
+};
+
+/* ======================================================================
+   Ghost Light era engine (shared by every room). This page: CFG.name.
+   Data and CFG are generated from the fact-checked Archive by build_era.py; scenes come from scenes.js.
+   ====================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => (s || "").trim().split(/\s+/).filter(Boolean).length;
+const KEY = "stageWorldTimeline.v1";
+
+/* ---------- course settings (same rules as the Archive) ---------- */
+function readJSON(fn){ try { return fn(); } catch(_) { return null; } }
+const EMB = readJSON(() => JSON.parse(document.getElementById("course-settings")?.textContent || "{}")) || {};
+const PREV = readJSON(() => JSON.parse(localStorage.getItem("stageWorldTimeline.settingsPreview") || "null"));
+const SETTINGS = Object.assign({disabledEras:[], disabledEvents:[], requirements:{}, narration:"synthesized"}, EMB, PREV || {});
+const NOTE_MIN = (SETTINGS.requirements?.stage1?.noteMinWords) ?? 15;
+const eraOff = (SETTINGS.disabledEras || []).includes(CFG.id);
+const offEv = new Set(SETTINGS.disabledEvents || []);
+const TH = DATA.theatre.filter(t => !offEv.has(t.id));
+const WO = DATA.world.filter(w => !offEv.has(w.id));
+const T = Object.fromEntries(TH.map(t => [t.id, t])), W = Object.fromEntries(WO.map(w => [w.id, w]));
+const ANY = id => T[id] || W[id];
+
+/* ---------- shared progress (same storage as the Archive) ---------- */
+function loadState(){ return readJSON(() => JSON.parse(localStorage.getItem(KEY) || "null")) || {}; }
+let S = loadState();
+S.visited ||= {}; S.notes ||= {}; if (!Array.isArray(S.sessions)) S.sessions = []; S.game ||= {};
+S.game[CFG.id] = Object.assign({lensUsed:false, lensSeen:{}, cues:[], boss:{phase:0}, fragment:false}, S.game[CFG.id] || {});
+const G = S.game[CFG.id];
+let saveTimer;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { const cur = loadState(); localStorage.setItem(KEY, JSON.stringify(Object.assign(cur, {visited:S.visited, notes:S.notes, sessions:S.sessions, game:S.game, lastView:{tab:"timeline", era:CFG.id, at:new Date().toISOString()}}))); } catch(_){} }, 150);
+}
+/* active-minute sessions, same format as the Archive */
+const sessionStart = new Date().toISOString(); let activeMs = 0, lastTick = Date.now(), paused = true;
+function tick(){ const n = Date.now(); if (!paused && !document.hidden) activeMs += Math.min(n - lastTick, 60000); lastTick = n; }
+function recordSession(){ tick(); const m = Math.round(activeMs / 60000); if (m < 1) return; const i = S.sessions.findIndex(x => x.start === sessionStart); if (i >= 0) S.sessions[i].minutes = m; else S.sessions.push({start:sessionStart, minutes:m}); save(); }
+setInterval(recordSession, 30000); addEventListener("pagehide", recordSession);
+
+/* ---------- student preferences (shared with the Archive's Customize) ---------- */
+const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:false, stageName:"", music:false, ambience:false, musicVol:0.5, ambVol:0.5, captions:true,
+  fov:75, speed:3.5, sens:1, clickMove:false, shadows:false, voice:true}, readJSON(() => JSON.parse(localStorage.getItem(KEY + ".prefs") || "{}")) || {});
+function savePrefs(){ try { localStorage.setItem(KEY + ".prefs", JSON.stringify(PREFS)); } catch(_){} }
+(function applyLook(){ const r = document.documentElement; if (PREFS.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", PREFS.theme);
+  r.style.fontSize = (16 * PREFS.size) + "px"; r.classList.toggle("plain-display", !!PREFS.plain); r.classList.toggle("reduce-motion", !!PREFS.motion); })();
+if (PREFS.stageName) $("#who").textContent = `Dramaturg ${PREFS.stageName} · Ghost Light · ${CFG.act}`;
+
+/* ---------- missions ---------- */
+const examined = () => TH.filter(t => S.visited[t.id]);
+const notesDone = () => TH.filter(t => words(S.notes[t.id]) >= NOTE_MIN);
+const NEED = {examine: Math.min(4, TH.length), notes: Math.min(2, TH.length), cues: Math.min(2, TH.filter(t => t.w.some(x => W[x])).length)};
+function missionState(){
+  const m1 = examined().length >= NEED.examine, m2 = notesDone().length >= NEED.notes, m3 = G.lensUsed && G.cues.length >= NEED.cues, m4 = G.fragment;
+  return {m1, m2, m3, m4, bossReady: m1 && m2 && m3};
+}
+function renderMissions(){
+  const m = missionState(), cur = !m.m1 ? 1 : !m.m2 ? 2 : !m.m3 ? 3 : !m.m4 ? 4 : 5;
+  const li = (n, done, text) => `<li class="${done ? "done" : cur === n ? "now" : ""}">${text}</li>`;
+  const collapsed = $("#missions").classList.contains("collapsed");
+  $("#missions").innerHTML = `<h2><button type="button" id="mToggle" aria-expanded="${!collapsed}">Missions ${collapsed ? "▸" : "▾"}</button></h2><ol>
+    ${li(1, m.m1, `Examine ${NEED.examine} props on the stage (${Math.min(examined().length, NEED.examine)}/${NEED.examine})`)}
+    ${li(2, m.m2, `Write ${NEED.notes} Prompt Book notes, ${NOTE_MIN}+ words each (${Math.min(notesDone().length, NEED.notes)}/${NEED.notes})`)}
+    ${li(3, m.m3, `Use the Lens, then call ${NEED.cues} correct cues (${Math.min(G.cues.length, NEED.cues)}/${NEED.cues})`)}
+    ${li(4, m.m4, m.bossReady ? CFG.boss.mission : CFG.boss.missionLocked)}
+  </ol>`;
+}
+
+/* ---------- Stage Manager (captions + optional voice) ---------- */
+let smTimer;
+function sm(text, extra){
+  const el = $("#sm"); el.hidden = false;   // Stage Manager lines are instructions, so they always show
+  el.innerHTML = `<span class="who">Stage Manager · on headset</span>${esc(text)}${extra ? `<span class="snd">${esc(extra)}</span>` : ""}`;
+  clearTimeout(smTimer); smTimer = setTimeout(() => { el.hidden = true; }, Math.max(6000, text.length * 70));
+  if ((PREFS.music || PREFS.ambience) && PREFS.voice) speak(text);
+}
+function speak(text){
+  if (SETTINGS.narration === "recorded") return;   // recorded audio files are added by the instructor in a later phase
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = 0.95; speechSynthesis.speak(u); } catch(_){}
+}
+
+/* ---------- cards ---------- */
+const BIBLIO = {B:["Brockett 1974","Brockett, O. G. (1974). History of the Theatre (2nd ed.). Allyn and Bacon."], H:["Hartnoll","Hartnoll, P. The Theatre: A Concise History (rev. ed.). Thames and Hudson."],
+  G:["Grun, Timetables of History","Grun, B. The Timetables of History (new 3rd rev. ed.). Simon & Schuster/Touchstone."], T:["Twist 2008","Twist, C. (2008). Timetables of History. Random House Reference."]};
+function sourcesHTML(id){
+  const s = DATA.sources[id]; if (!s) return ""; const by = {};
+  s.books.forEach(c => (by[c.b] ||= []).push(c.p));
+  const items = Object.entries(by).map(([b, ps]) => `<li>${esc(BIBLIO[b][0])}, ${ps.length > 1 || /[–-]/.test(ps[0]) ? "pp." : "p."} ${esc(ps.join(", "))}</li>`);
+  s.web.forEach(([t, u]) => items.push(u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>` : `<li>${esc(t)}</li>`));
+  return items.length ? `<section class="srcs"><h3>Sources</h3><ul>${items.join("")}</ul></section>` : "";
+}
+function figHTML(id){
+  const m = DATA.media[id]?.img; if (!m) return "";
+  return `<figure class="fig"><img src="${esc(m.src)}" alt="${esc(m.caption)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>${esc(m.caption)}<span class="credit">${esc(m.credit)} · <a href="${esc(m.licenseUrl || m.page)}" target="_blank" rel="noopener">${esc(m.license)}</a> · <a href="${esc(m.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></span></figcaption></figure>`;
+}
+function triviaHTML(id){
+  const t = DATA.media[id]?.trivia; if (!t) return "";
+  return `<section class="box-trivia"><h3>Did you know?</h3><ul>${t.map(x => `<li>${esc(x.text)} <span class="muted">(${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src)}</a>` : esc(x.src)})</span></li>`).join("")}</ul></section>`;
+}
+function openCard(id){
+  const e = ANY(id); if (!e) return; const isT = !!T[id];
+  if (isT && !S.visited[id]) { S.visited[id] = new Date().toISOString(); save(); Snd.layers(); if (examined().length === NEED.examine) sm(CFG.sm.examined); }
+  if (!isT) { G.lensSeen[id] = true; save(); }
+  $("#cardBody").innerHTML = `<div class="dlg-top"><p class="eyebrow">${esc(e.d)} · ${esc(e.r)} · ${isT ? "On the stage" : "In the world"}</p><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <h2 id="cardTitle" class="${isT ? "" : "w"}">${esc(e.t)}</h2>${figHTML(id)}
+    <section><p>${esc(e.desc)}</p></section>
+    ${isT ? `<section class="box-ctx"><h3>The world around it</h3><p>${esc(e.ctx)}</p></section><section><h3>Think about it</h3><p>${esc(e.q)}</p></section>` : ""}
+    ${triviaHTML(id)}
+    ${isT ? `<section><label class="lbl" for="cardNote">Prompt Book note</label><textarea id="cardNote" rows="4" data-note="${id}" placeholder="In your own words: what happened, and how did its world shape it?">${esc(S.notes[id] || "")}</textarea><p class="wc" id="cardWc"></p></section>` : ""}
+    ${sourcesHTML(id)}
+    <div class="row"><button class="btn primary" type="button" data-close>Back to the theatre</button></div>`;
+  updateWc("cardNote", "cardWc"); openDlg("cardDlg");
+}
+function updateWc(inputId, wcId){ const el = $("#" + inputId); if (!el) return; const n = words(el.value), w = $("#" + wcId); w.textContent = `${n} words${n >= NOTE_MIN ? " · counts as a Prompt Book note" : ` · ${NOTE_MIN}+ to count`}`; w.classList.toggle("ok", n >= NOTE_MIN); }
+document.addEventListener("input", e => {
+  const id = e.target.dataset?.note; if (!id) return;
+  const before = notesDone().length; S.notes[id] = e.target.value; save();
+  updateWc(e.target.id, e.target.id === "cardNote" ? "cardWc" : "wc-" + id); renderMissions();
+  if (before < NEED.notes && notesDone().length >= NEED.notes) sm(CFG.sm.notes);
+});
+
+/* ---------- lists, prompt book, cue board ---------- */
+function renderList(){
+  $("#listStage").innerHTML = TH.map(t => `<li><button type="button" data-card="${t.id}">${esc(DATA.props[t.id]?.label || t.t)} <span class="tag">${S.visited[t.id] ? "✓ examined" : ""}</span><span class="meta">${esc(t.d)} · ${esc(t.t)}</span></button></li>`).join("");
+  $("#listHouse").innerHTML = G.lensUsed ? WO.map(w => `<li><button type="button" data-card="${w.id}">${esc(w.t)} <span class="tag">${G.lensSeen[w.id] ? "✓ seen" : ""}</span><span class="meta">${esc(w.d)}</span></button></li>`).join("") : `<li class="muted">Turn on the Dramaturg's Lens to see what's happening in the world around this theatre.</li>`;
+  $("#listBoss").innerHTML = missionState().bossReady && !G.fragment ? `<button class="btn primary" type="button" data-boss>${esc(CFG.boss.verb)}</button>` : "";
+}
+function renderBook(){
+  const ex = examined();
+  $("#bookBody").innerHTML = ex.length ? ex.map(t => `<div><label class="lbl" for="bk-${t.id}">${esc(t.t)} <span class="muted">(${esc(t.d)})</span></label><textarea id="bk-${t.id}" rows="3" data-note="${t.id}">${esc(S.notes[t.id] || "")}</textarea><p class="wc" id="wc-${t.id}"></p></div>`).join("")
+    : `<p class="banner warn">Examine a prop on the stage first. Its page appears here.</p>`;
+  ex.forEach(t => updateWc("bk-" + t.id, "wc-" + t.id));
+}
+function renderCue(){
+  const ex = examined(), seen = WO.filter(w => G.lensSeen[w.id]);
+  const lit = G.cues.map(c => `<li>✓ ${esc(T[c[0]]?.t || c[0])} ⟷ ${esc(W[c[1]]?.t || c[1])}</li>`).join("");
+  $("#cueBody").innerHTML = (!G.lensUsed || !seen.length) ? `<p class="banner warn">First use the Lens (L) and examine at least one world event in the house.</p>` : `
+    <div><label class="lbl" for="cueT">On the stage</label><select id="cueT">${ex.map(t => `<option value="${t.id}">${esc(t.t)} (${esc(t.d)})</option>`).join("")}</select></div>
+    <div><label class="lbl" for="cueW">In the world</label><select id="cueW">${seen.map(w => `<option value="${w.id}">${esc(w.t)} (${esc(w.d)})</option>`).join("")}</select></div>
+    <div class="row"><button class="btn primary" type="button" id="callCue">Standby… Go</button></div><div id="cueMsg" aria-live="polite"></div>`;
+  $("#cueBody").insertAdjacentHTML("beforeend", `<h3>Cues called (${G.cues.length}/${NEED.cues})</h3><ul>${lit || "<li class='muted'>None yet.</li>"}</ul>`);
+  if (!ex.length && G.lensUsed) $("#cueBody").innerHTML = `<p class="banner warn">Examine a prop on the stage first.</p>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.id === "mToggle") { $("#missions").classList.toggle("collapsed"); renderMissions(); return; }
+  if (e.target.id === "callCue") {
+    const t = $("#cueT").value, w = $("#cueW").value, msg = $("#cueMsg");
+    if (T[t].w.includes(w)) {
+      if (!G.cues.some(c => c[0] === t && c[1] === w)) G.cues.push([t, w]);
+      save(); Snd.sting(true); renderCue(); renderMissions();
+      $("#cueMsg").innerHTML = `<p class="banner ok">Cue lit: ${esc(T[t].t)} and ${esc(W[w].t)}. ${esc(T[t].ctx)}</p>`;
+      if (missionState().bossReady) { sm(CFG.sm.bossReady); World3D?.revealSphinx(); }
+    } else { Snd.sting(false); msg.innerHTML = `<p class="banner warn">That cue doesn't fire. Reread the “world around it” on ${esc(T[t].t)}, then look again in the house.</p>`; }
+  }
+  const c = e.target.closest("[data-card]"); if (c) { closeAll(); openCard(c.dataset.card); }
+  if (e.target.closest("[data-boss]")) { closeAll(); startBoss(); }
+  const o = e.target.closest("[data-open]"); if (o) openPanel(o.dataset.open);
+  if (e.target.closest("[data-close]")) { const d = e.target.closest("dialog"); if (d) d.close(); }
+});
+
+/* ---------- the boss: three riddles from fact-checked cards (CFG.phases) ---------- */
+const PHASES = CFG.phases;
+let boss = null;
+function startBoss(){
+  if (!missionState().bossReady) { sm(CFG.sm.notYet); return; }
+  boss = {phase:G.boss.phase || 0, qi:0, right:0, set:null}; nextPhase(true); Snd.boss(true);
+}
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function nextPhase(first){
+  const P = PHASES[boss.phase]; boss.qi = 0; boss.right = 0;
+  const usable = P.qs.filter(q => !q.prop || T[q.prop]);          // skip riddles about props the instructor switched off
+  boss.set = shuffle(usable.length >= 3 ? usable : P.qs).slice(0, 3);
+  renderBoss(first ? CFG.boss.intro : "");
+}
+function renderBoss(intro){
+  const P = PHASES[boss.phase], q = boss.set[boss.qi];
+  const order = shuffle(q.o.map((t, i) => ({t, i})));
+  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · riddle ${boss.phase + 1} of 3</p><h2 id="bossTitle">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
+    <div class="hp" aria-label="Riddles answered">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "gone" : ""}"></i>`).join("")}</div>
+    ${intro ? `<p><i>${esc(intro)}</i></p>` : ""}
+    <p class="muted">Question ${boss.qi + 1} of 3 · answer 2 of 3 correctly to pass this riddle</p>
+    <p style="font-size:1.15rem;font-weight:700">${esc(q.q)}</p>
+    <div class="choice">${order.map(x => `<button type="button" data-ans="${x.i}">${esc(x.t)}</button>`).join("")}</div>
+    <div id="bossMsg" aria-live="polite"></div>`;
+  $$("#bossBody [data-ans]").forEach(b => b.addEventListener("click", () => answer(Number(b.dataset.ans), b)));
+  openDlg("bossDlg");
+}
+function answer(i, btn){
+  const q = boss.set[boss.qi], ok = i === q.a;
+  $$("#bossBody [data-ans]").forEach(b => { b.disabled = true; if (Number(b.dataset.ans) === q.a) b.classList.add("right"); });
+  if (!ok) btn.classList.add("wrong");
+  if (ok) boss.right++; Snd.sting(ok);
+  const hint = !ok && T[q.prop] ? ` Look again at “${esc(DATA.props[q.prop]?.label || T[q.prop].t)}” on the stage.` : "";
+  $("#bossMsg").innerHTML = `<p class="banner ${ok ? "ok" : "warn"}">${ok ? "Correct." : "Not quite."} ${esc(q.why)}${hint} <span class="muted">(Source: ${esc(q.src)})</span></p><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="bossNext">Continue</button></div>`;
+  $("#bossNext").addEventListener("click", advance); $("#bossNext").focus();
+}
+function advance(){
+  boss.qi++;
+  if (boss.qi < 3) { renderBoss(""); return; }
+  if (boss.right >= 2) {
+    boss.phase++; G.boss.phase = boss.phase; save(); World3D?.hurtSphinx(boss.phase);
+    if (boss.phase >= PHASES.length) { win(); return; }
+    sm(boss.phase === 1 ? CFG.sm.phase1 : CFG.sm.phase2);
+    nextPhase(false);
+  } else {
+    sm(CFG.sm.retry);
+    $("#bossBody").insertAdjacentHTML("beforeend", `<p class="banner warn">You answered ${boss.right} of 3. Try this riddle again; the questions will shuffle.</p><div class="row"><button class="btn primary" type="button" id="bossRetry">Try again</button><button class="btn" type="button" data-close>Review the props first</button></div>`);
+    $("#bossRetry").addEventListener("click", () => nextPhase(false));
+  }
+}
+function win(){
+  G.fragment = true; G.boss.phase = 3; save(); renderMissions(); Snd.boss(false); Snd.victory();
+  $("#bossDlg").close(); World3D?.winSequence();
+  sm(CFG.sm.win);
+  setTimeout(() => openDlg("winDlg"), PREFS.motion ? 200 : 2600);
+}
+
+/* ---------- panels & keyboard ---------- */
+function openDlg(id){ World3D?.releaseLook(); paused = true; tick(); const d = $("#" + id); if (!d.open) d.showModal(); }
+function closeAll(){ $$("dialog[open]").forEach(d => d.close()); }
+$$("dialog").forEach(d => d.addEventListener("close", () => { if (!$$("dialog[open]").length) { paused = false; lastTick = Date.now(); renderMissions(); } }));
+function openPanel(name){
+  if (name === "list") { renderList(); openDlg("listDlg"); }
+  if (name === "book") { renderBook(); openDlg("bookDlg"); }
+  if (name === "cue") { renderCue(); openDlg("cueDlg"); }
+  if (name === "pause") { renderPause(); openDlg("pauseDlg"); }
+}
+function setLens(on){
+  G.lensUsed ||= on; save(); document.body.classList.toggle("lens-on", on); $("#lensBtn").setAttribute("aria-pressed", String(on));
+  $("#lensBtn").firstChild.textContent = on ? "Lens: on" : "Lens";
+  World3D?.setLens(on); renderMissions();
+  if (on) sm(CFG.sm.lens);
+}
+$("#lensBtn").addEventListener("click", () => setLens(!document.body.classList.contains("lens-on")));
+addEventListener("keydown", e => {
+  if ($$("dialog[open]").length || /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "l") setLens(!document.body.classList.contains("lens-on"));
+  if (k === "j") openPanel("book"); if (k === "c") openPanel("cue"); if (k === "t") openPanel("list");
+  if (k === "p" || k === "escape") openPanel("pause");
+  if (k === "e" || k === "enter") World3D?.interact();
+});
+function renderPause(){
+  const m = missionState();
+  $("#pauseSummary").textContent = `${examined().length} props examined · ${notesDone().length} notes · ${G.cues.length} cues · ${m.m4 ? "fragment recovered" : "fragment not yet recovered"}. Everything is saved.`;
+  $("#optFov").value = PREFS.fov; $("#fovVal").textContent = PREFS.fov + "°"; $("#optSpeed").value = PREFS.speed; $("#speedVal").textContent = PREFS.speed + " m/s";
+  $("#optSens").value = PREFS.sens; $("#optClickMove").checked = PREFS.clickMove; $("#optShadows").checked = PREFS.shadows; $("#optCaptions").checked = PREFS.captions; $("#optVoice").checked = PREFS.voice;
+}
+$("#pauseDlg").addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "optFov") { PREFS.fov = Number(t.value); $("#fovVal").textContent = PREFS.fov + "°"; }
+  if (t.id === "optSpeed") { PREFS.speed = Number(t.value); $("#speedVal").textContent = PREFS.speed + " m/s"; }
+  if (t.id === "optSens") PREFS.sens = Number(t.value);
+  if (t.id === "optClickMove") PREFS.clickMove = t.checked;
+  if (t.id === "optShadows") PREFS.shadows = t.checked;
+  if (t.id === "optCaptions") PREFS.captions = t.checked;
+  if (t.id === "optVoice") PREFS.voice = t.checked;
+  savePrefs(); World3D?.applyPrefs();
+});
+
+/* ---------- sound: Greek underscore that grows with your progress, boss cue, ambience ---------- */
+const Snd = (() => {
+  let ctx, music, amb, noise, timer, step = 0, next = 0, bossOn = false, ambNodes = [];
+  const MODES = {ionian:[0,2,4,5,7,9,11], dorian:[0,2,3,5,7,9,10], phrygian:[0,1,3,5,7,8,10], mixolydian:[0,2,4,5,7,9,10], aeolian:[0,2,3,5,7,8,10], harmonic:[0,2,3,5,7,8,11]};
+  const MU = CFG.music;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init(){ if (ctx) return true; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); music = ctx.createGain(); amb = ctx.createGain(); music.connect(ctx.destination); amb.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return true; } catch(_) { return false; } }
+  function tone(t, m, dur, o = {}){ const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = o.type || "sine"; osc.frequency.value = mtof(m);
+    let out = osc; if (o.cut) { const f = ctx.createBiquadFilter(); f.frequency.value = o.cut; out.connect(f); out = f; } out.connect(g).connect(o.bus || music);
+    const pk = o.g ?? 0.06, a = o.a ?? 0.01; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + a);
+    if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, t + a + dur); else { g.gain.setValueAtTime(pk, t + Math.max(a, dur)); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a, dur) + 0.6); }
+    osc.start(t); osc.stop(t + dur + 0.8); }
+  function thump(t, acc){ tone(t, 38, 0.2, {g: acc ? 0.22 : 0.13, a:0.003, pluck:true}); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.frequency.value = 900; s.connect(f).connect(g).connect(music); g.gain.setValueAtTime(acc ? 0.06 : 0.035, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); s.start(t, Math.random()); s.stop(t + 0.1); }
+  function loopNoise(freq, q, gain){ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain; s.connect(f).connect(g).connect(amb); s.start(); ambNodes.push(s); }
+  const deg = (sc, root, n) => root + sc[((n % 7) + 7) % 7] + 12 * Math.floor(n / 7);
+  function layerCount(){ return 1 + (examined().length >= 3 ? 1 : 0) + (examined().length >= 6 || G.fragment ? 1 : 0); }
+  function sched(){
+    const bpm = bossOn ? MU.bossBpm : MU.bpm, spb = 60 / bpm / 2, sc = MODES[bossOn ? MU.bossMode : MU.mode], root = bossOn ? MU.bossRoot : MU.root;
+    while (next < ctx.currentTime + 0.4) {
+      const s = step % 8, bar = Math.floor(step / 8), prog = [0, 3, 4, 0][bar % 4], L = bossOn ? 3 : layerCount();
+      if (PREFS.music) {
+        if (s === 0) MU.chord.forEach(c => tone(next, deg(sc, root, c + (MU.padMoves ? prog : 0)) - 12, spb * 8, MU.pad));
+        if (L >= 2 && (bossOn ? true : MU.drum.includes(s))) thump(next, s === 0);
+        if (L >= 3 && Math.random() < (bossOn ? 0.75 : 0.55)) tone(next, deg(sc, root, prog + [0, 2, 4, 7][Math.floor(Math.random() * 4)]) + 12, MU.leadLen || 0.4, MU.lead);
+      }
+      next += spb; step++;
+    }
+  }
+  function sync(){
+    const on = PREFS.music || PREFS.ambience;
+    $("#soundBtn").textContent = on ? "Sound: on" : "Sound: off"; $("#soundBtn").setAttribute("aria-pressed", String(on));
+    if (!on) { if (ctx) ctx.suspend(); return; }
+    if (!init()) return; ctx.resume();
+    music.gain.value = PREFS.music ? PREFS.musicVol : 0; amb.gain.value = PREFS.ambience ? PREFS.ambVol * 1.6 : 0;
+    if (!ambNodes.length) MU.amb.forEach(([f, q, g]) => loopNoise(f, q, g));
+    if (!timer) { next = ctx.currentTime + 0.1; timer = setInterval(sched, 120); }
+    caption();
+  }
+  function caption(extra){ if (!(PREFS.music || PREFS.ambience) || !PREFS.captions) return;
+    const what = bossOn ? MU.bossLabel : `${MU.label}, ${layerCount()} of 3 layers`;
+    const el = $("#sm"); if (!el.hidden && !extra) return; el.hidden = false; el.innerHTML = `<span class="who">Sound</span>${esc(extra || "Music: " + what)}<span class="snd">Soundscape: ${esc(MU.place)}</span>`; clearTimeout(smTimer); smTimer = setTimeout(() => { el.hidden = true; }, 5000); }
+  function sting(ok){ if (!ctx || !PREFS.music) return; const t = ctx.currentTime; (ok ? [0, 4, 7] : [0, 1]).forEach((n, i) => tone(t + i * 0.09, 64 + n, 0.35, {type:"triangle", g:0.06, pluck:true})); }
+  function victory(){ if (!ctx || !PREFS.music) return; const t = ctx.currentTime; [0, 4, 7, 12, 16].forEach((n, i) => tone(t + i * 0.12, 60 + n, 1.2, {type:"triangle", g:0.07, pluck:true})); caption("[victory fanfare]"); }
+  document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : (PREFS.music || PREFS.ambience) && ctx.resume(); });
+  return {sync, sting, victory, boss(on){ bossOn = on; caption(); }, layers(){ caption(); }};
+})();
+$("#soundBtn").addEventListener("click", () => { const on = !(PREFS.music || PREFS.ambience); PREFS.music = on; PREFS.ambience = on; savePrefs(); Snd.sync(); });
+
+/* ---------- 3D world (three.js, loaded separately so text mode works without it) ---------- */
+let World3D = null;
+async function start3D(){
+  let THREE;
+  try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"); }
+  catch(_) { textMode("The 3D engine couldn't load (your network may block it). You can play everything in text mode."); return; }
+  const canvas = $("#view"); let renderer;
+  try { renderer = new THREE.WebGLRenderer({canvas, antialias:true}); } catch(_) { textMode("This device can't show 3D graphics. You can play everything in text mode."); return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const sky = document.createElement("canvas"); sky.width = 2; sky.height = 256; const sg = sky.getContext("2d"), grd = sg.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, "#5f8fc4"); grd.addColorStop(0.6, "#b9cfe2"); grd.addColorStop(1, "#efe1c8"); sg.fillStyle = grd; sg.fillRect(0, 0, 2, 256);
+  const skyTex = new THREE.CanvasTexture(sky); skyTex.colorSpace = THREE.SRGBColorSpace; scene.background = skyTex;
+  scene.fog = new THREE.Fog(0xd9d6cc, 70, 240);
+  const camera = new THREE.PerspectiveCamera(PREFS.fov, innerWidth / innerHeight, 0.1, 600);
+  const hemi = new THREE.HemisphereLight(0xdfe8f5, 0x8a7656, 1.1); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-40, 60, 30); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, {left:-40, right:40, top:40, bottom:-40, near:1, far:160}); scene.add(sun);
+  const M = c => new THREE.MeshStandardMaterial({color:c, roughness:0.92, metalness:0, flatShading:true});
+  const add = (geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
+  /* the era's own set (scenes.js): floors, spawn point, walkable area, prop and house layout, and the boss */
+  const SC = SCENES[CFG.id]({THREE, scene, add, M, hemi, sun});
+  const GX = SC.ghost.x, GZ = SC.ghost.z;
+  /* the ghost light at the centre of the orchestra */
+  add(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), M(0x6d655c), GX, 1.1, GZ);
+  add(new THREE.CylinderGeometry(0.5, 0.6, 0.08, 16), M(0x6d655c), GX, 0.05, GZ);
+  const bulbMat = new THREE.MeshStandardMaterial({color:0xffe3a3, emissive:0x000000, roughness:0.4});
+  const bulb = add(new THREE.SphereGeometry(0.18, 16, 12), bulbMat, GX, 2.35, GZ);
+  const cage = add(new THREE.TorusGeometry(0.26, 0.015, 6, 20), M(0x8d8378), GX, 2.35, GZ); cage.rotation.x = Math.PI / 2;
+  const ghost = new THREE.PointLight(0xffc56b, 0, 22, 1.6); ghost.position.set(GX, 2.4, GZ); scene.add(ghost);
+  /* props on pedestals around the orchestra */
+  const label = (text, color = "#f2b84b") => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d"); g.fillStyle = "rgba(10,9,8,.78)"; g.fillRect(0, 0, 512, 96);
+    g.strokeStyle = color; g.lineWidth = 6; g.strokeRect(3, 3, 506, 90); g.fillStyle = "#efe9df"; g.font = "bold 40px Atkinson Hyperlegible, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 256, 50, 490);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:true})); sp.scale.set(2.6, 0.49, 1);
+    sp.raycast = () => {};   // labels are decoration; sprites report false hits at distance 0, which blocked every click
+    sp.userData.tex = t; return sp; };
+  const sign = (text, color, w, h) => { const sp = label(text, color); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: sp.userData.tex, transparent: true, side: THREE.DoubleSide})); return m; };
+  const SHAPES = {
+    cart: () => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.55), M(0x8a5a32)); b.position.y = 0.3; g.add(b); [-0.32, 0.32].forEach(x => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 6, 14), M(0x4a3524)); w.position.set(x, 0.17, 0.3); g.add(w); const w2 = w.clone(); w2.position.z = -0.3; g.add(w2); }); return g; },
+    mask: (c) => { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12, 0, Math.PI), M(c)); f.position.y = 0.45; g.add(f); [-0.12, 0.12].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0x111111)); e.position.set(x, 0.55, 0.32); g.add(e); }); const m = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12, Math.PI), M(0x111111)); m.position.set(0, c === 0xe8c44a || c === 0xd9a04a ? 0.36 : 0.3, 0.33); m.rotation.z = c === 0xe8c44a || c === 0xd9a04a ? Math.PI : 0; g.add(m); return g; },
+    wreath: () => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 18), M(0x6f8f3e)); t.position.y = 0.4; t.rotation.x = Math.PI / 2.4; return t; },
+    helmet: () => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10, 0, Math.PI * 2, 0, Math.PI / 1.7), M(0xb88a3e)); h.position.y = 0.35; g.add(h); const c = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.25, 0.5), M(0x9e2f2a)); c.position.y = 0.72; g.add(c); return g; },
+    scroll: () => { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.8, 12), M(0xe9dcb8)); s.rotation.z = Math.PI / 2; s.position.y = 0.3; g.add(s); [-0.42, 0.42].forEach(x => { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 8), M(0x6b4a2a)); k.position.set(x, 0.3, 0); g.add(k); }); return g; },
+    token: (c) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 18), M(c || 0xc9a45a)); t.position.y = 0.3; t.rotation.x = Math.PI / 2; return t; },
+    ring: () => { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 8, 20), M(0xd9b44a)); r.position.y = 0.35; g.add(r); const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08), M(0x3d7a8a)); gem.position.y = 0.6; g.add(gem); return g; },
+    rope: () => { const g = new THREE.Group(); for (let k = 0; k < 3; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28 - k * 0.04, 0.035, 6, 20), M(0x9c7a4a)); t.rotation.x = Math.PI / 2; t.position.y = 0.12 + k * 0.07; g.add(t); } return g; },
+    leaf: () => { const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.025, 0.14), M(k % 2 ? 0xc9a96a : 0xd8bd80)); l.position.y = 0.2 + k * 0.03; g.add(l); } const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.3, 6), M(0x7a3a2a)); cord.position.y = 0.25; g.add(cord); return g; },
+    temple: () => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.5), M(0xeee7d8)); b.position.y = 0.05; g.add(b); [[-0.3,-0.15],[0.3,-0.15],[-0.3,0.15],[0.3,0.15]].forEach(([x, z]) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.45, 8), M(0xf2ede2)); c.position.set(x, 0.32, z); g.add(c); }); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.5, 0.2, 4), M(0xe2d9c6)); r.position.y = 0.65; r.rotation.y = Math.PI / 4; r.scale.set(1.2, 1, 0.75); g.add(r); return g; }
+  };
+  const interactables = [], propObjs = {};
+  const total = TH.length;
+  TH.forEach((t, i) => {
+    const p = DATA.props[t.id] || {label: t.t, shape: "token"};
+    const [x, z, y = 0] = SC.propSlot(i, total);
+    const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 12), M(0xeee7d8)); ped.position.y = 0.55; ped.castShadow = ped.receiveShadow = true; g.add(ped);
+    const obj = (SHAPES[p.shape] || SHAPES.token)(p.color); obj.position.y = 1.1; g.add(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 6, 30), new THREE.MeshBasicMaterial({color:0xf2b84b})); glow.rotation.x = Math.PI / 2; glow.position.y = 1.13; g.add(glow);
+    const lab = label(p.label); lab.position.y = 2.55 + y; if (total > 9) lab.scale.set(2.2, 0.41, 1); g.add(lab);
+    g.userData = {id: t.id, kind: "t", glow, obj}; interactables.push(g); propObjs[t.id] = g;
+  });
+  /* world panels in the house (visible with the Lens) */
+  const housePanels = [];
+  WO.forEach((w, i) => {
+    const hs = SC.houseSlot(i, WO.length);
+    const sp = sign(`${w.t} · ${w.d}`, "#64a3dc", 5.2, 0.98); sp.position.set(hs.x, hs.y, hs.z); sp.lookAt(hs.lx, hs.y, hs.lz);
+    sp.visible = false; sp.userData = {id: w.id, kind: "w"}; scene.add(sp); housePanels.push(sp);
+  });
+  /* the boss model comes from the scene */
+  const sphinx = SC.boss.group, eyes = SC.boss.eyes || [], BOSS_Y = SC.boss.y, BOSS_SIZE = SC.boss.size || 2.2;
+  sphinx.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  sphinx.scale.setScalar(0.001); sphinx.visible = false; sphinx.userData = {kind: "boss"}; scene.add(sphinx);
+  const fragment = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), new THREE.MeshStandardMaterial({color:0xffd27a, emissive:0xf2b84b, emissiveIntensity:1.2})); fragment.visible = false; scene.add(fragment);
+  let sphinxTarget = 0;
+
+  /* player */
+  let yaw = SC.spawn.yaw || 0, pitch = 0; const pos = new THREE.Vector3(SC.spawn.x, 1.7, SC.spawn.z); let walkTarget = null;
+  const keys = {}; addEventListener("keydown", e => { keys[e.code] = true; }); addEventListener("keyup", e => { keys[e.code] = false; });
+  const touchMove = {}; $$("#touch [data-move]").forEach(b => { const k = b.dataset.move; b.addEventListener("pointerdown", e => { e.preventDefault(); touchMove[k] = true; }); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => { touchMove[k] = false; })); });
+  let locked = false, dragging = false, dragMoved = 0, lastX = 0, lastY = 0, mouseX = null, mouseY = null;
+  canvas.addEventListener("mousemove", e => { mouseX = e.clientX; mouseY = e.clientY; });
+  canvas.addEventListener("mouseleave", () => { mouseX = mouseY = null; });
+  document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === canvas; $("#crosshair").hidden = !locked; });
+  document.addEventListener("mousemove", e => { if (!locked) return; yaw -= e.movementX * 0.0022 * PREFS.sens; pitch -= e.movementY * 0.0022 * PREFS.sens; pitch = Math.max(-1.2, Math.min(1.2, pitch)); });
+  canvas.addEventListener("pointerdown", e => { dragging = true; dragMoved = 0; lastX = e.clientX; lastY = e.clientY; });
+  addEventListener("pointermove", e => { if (!dragging || locked) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; dragMoved += Math.abs(dx) + Math.abs(dy); lastX = e.clientX; lastY = e.clientY;
+    yaw -= dx * 0.005 * PREFS.sens; pitch -= dy * 0.005 * PREFS.sens; pitch = Math.max(-1.2, Math.min(1.2, pitch)); });
+  addEventListener("pointerup", e => { if (!dragging) return; dragging = false; if (dragMoved < 6 && !locked) clickAt(e.clientX, e.clientY); });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(x, y){
+    ndc.set(x === undefined ? 0 : (x / innerWidth) * 2 - 1, y === undefined ? 0 : -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const list = [...interactables, ...housePanels.filter(p => p.visible), ...(sphinx.visible ? [sphinx] : []), ...(fragment.visible ? [fragment] : [])];
+    const hits = ray.intersectObjects(list, true);
+    for (const h of hits) { if (h.object.isSprite) continue; let o = h.object; while (o && !o.userData.kind && o.parent) o = o.parent; if (o?.userData.kind && (o.userData.kind === "w" || h.distance < 24)) return {o, d: h.distance}; }   // anything visible across the orchestra can be examined
+    return null;
+  }
+  function activate(o){ const k = o.userData.kind; if (k === "t" || k === "w") openCard(o.userData.id); if (k === "boss") startBoss(); if (k === "frag") collectFragment(); }
+  function clickAt(x, y){
+    const hit = pick(x, y); if (hit) { activate(hit.o); return; }
+    if (PREFS.clickMove) { const h = ray.intersectObjects(SC.floors)[0]; if (h) walkTarget = h.point.clone(); }
+    else if (!locked && matchMedia("(pointer:fine)").matches && !PREFS.motion) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch(_){} }
+  }
+  function collectFragment(){ fragment.visible = false; ghost.intensity = 14; bulbMat.emissive.setHex(0xffb84d); bulbMat.emissiveIntensity = 2.2; }
+  function clampPos(p){
+    SC.clamp(p);   // the era's walkable area
+    for (const g of interactables) { const dx = p.x - g.position.x, dz = p.z - g.position.z, d = Math.hypot(dx, dz); if (d < 0.9) { p.x = g.position.x + dx / d * 0.9; p.z = g.position.z + dz / d * 0.9; } }
+    const gx = p.x - GX, gz = p.z - GZ, dc = Math.hypot(gx, gz); if (dc < 0.8) { p.x = GX + gx / (dc || 1) * 0.8; p.z = GZ + gz / (dc || 1) * 0.8; }
+  }
+  let t0 = performance.now(), hot = null;
+  function frame(now){
+    const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+    const blocked = $$("dialog[open]").length > 0;
+    if (!blocked) {
+      const f = (keys.KeyW || keys.ArrowUp || touchMove.f ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touchMove.b ? 1 : 0);
+      const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+      const turn = (keys.ArrowLeft || touchMove.tl ? 1 : 0) - (keys.ArrowRight || touchMove.tr ? 1 : 0); yaw += turn * 1.8 * dt;
+      const sp = PREFS.speed * dt, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+      if (f || s) { walkTarget = null; pos.x += (fx * f + Math.cos(yaw) * s) * sp; pos.z += (fz * f - Math.sin(yaw) * s) * sp; }   // right vector = (cos yaw, -sin yaw)
+      if (walkTarget) { const dx = walkTarget.x - pos.x, dz = walkTarget.z - pos.z, d = Math.hypot(dx, dz); if (d < 0.2) walkTarget = null; else { pos.x += dx / d * Math.min(sp, d); pos.z += dz / d * Math.min(sp, d); yaw = Math.atan2(-dx, -dz); } }
+      clampPos(pos);
+    }
+    camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, "YXZ");
+    /* glow on props not yet examined */
+    const pulse = PREFS.motion ? 1 : 0.65 + 0.35 * Math.sin(now / 420);
+    interactables.forEach(g => { const seen = !!S.visited[g.userData.id]; g.userData.glow.material.color.setHex(seen ? 0x6c6458 : 0xf2b84b); g.userData.glow.scale.setScalar(seen ? 1 : pulse * 0.15 + 0.92); if (!PREFS.motion) g.userData.obj.rotation.y += dt * (seen ? 0.15 : 0.5); });
+    /* sphinx */
+    const sc = sphinx.scale.x + (sphinxTarget - sphinx.scale.x) * Math.min(1, dt * (PREFS.motion ? 60 : 2)); sphinx.scale.setScalar(Math.max(0.001, sc)); sphinx.visible = sc > 0.01;
+    if (sphinx.visible && !PREFS.motion) { sphinx.position.y = BOSS_Y + Math.sin(now / 900) * 0.05; SC.boss.animate?.(now, dt); }
+    if (fragment.visible) { fragment.rotation.y += dt * 1.5; if (fragment.position.y > 2.9) fragment.position.y -= dt * (PREFS.motion ? 99 : 1.6); }
+    /* what's under the crosshair */
+    const useMouse = !locked && mouseX !== null && matchMedia("(pointer:fine)").matches;
+    const h = blocked ? null : (useMouse ? pick(mouseX, mouseY) : pick());
+    hot = h?.o || null; $("#crosshair").classList.toggle("hot", !!hot);
+    const hint = $("#hint");
+    if (hot && !blocked) { const k = hot.userData.kind; hint.hidden = false; hint.textContent = k === "boss" ? CFG.boss.hint : k === "frag" ? "Press E to take the fragment" : `Press E to examine: ${(k === "t" ? DATA.props[hot.userData.id]?.label : W[hot.userData.id]?.t) || ""}`; } else hint.hidden = true;
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  function applyPrefs(){ camera.fov = PREFS.fov; camera.updateProjectionMatrix(); renderer.shadowMap.enabled = !!PREFS.shadows; sun.castShadow = !!PREFS.shadows; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+  applyPrefs();
+  World3D = {
+    interact(){ if (hot) activate(hot); else if (!locked) sm("Point the circle at a glowing prop, or open Things in this room (T)."); },
+    releaseLook(){ if (document.pointerLockElement) document.exitPointerLock(); },
+    setLens(on){ housePanels.forEach(p => { p.visible = on; }); scene.fog.color.setHex(on ? 0x9fb9d6 : 0xd9d6cc); hemi.color.setHex(on ? 0xc9dcf5 : 0xdfe8f5); if (on) { yaw = SC.houseYaw || 0; pitch = 0.18; } },
+    revealSphinx(){ sphinxTarget = BOSS_SIZE; sphinx.visible = true; },
+    hurtSphinx(n){ eyes.forEach(e => e.material.color.setHex(n >= 2 ? 0x6c6458 : 0xe5615a)); sphinxTarget = SC.boss.keepSize ? BOSS_SIZE : BOSS_SIZE * (1 - n * 0.18); SC.boss.hurt?.(n); },
+    winSequence(){ sphinxTarget = SC.boss.keepOnWin ? BOSS_SIZE : 0; SC.boss.win?.(); fragment.visible = true; fragment.position.set(GX, 7, GZ); fragment.userData = {kind: "frag"}; setTimeout(() => { fragment.position.set(GX, 2.9, GZ); fragment.visible = false; collectFragment(); }, PREFS.motion ? 100 : 2400); },
+    applyPrefs,
+    /* test hook: where each prop appears on screen, and what a click there would pick */
+    _debug(){ return interactables.map(g => { const v = g.position.clone(); v.y += 0.9; v.project(camera); return {id: g.userData.id, x: Math.round((v.x + 1) / 2 * innerWidth), y: Math.round((1 - v.y) / 2 * innerHeight), dist: +camera.position.distanceTo(g.position).toFixed(1)}; }); },
+    _pickAt(x, y){ const h = pick(x, y); return h ? {id: h.o.userData.id, kind: h.o.userData.kind, d: +h.d.toFixed(1)} : null; },
+    _look(y, p, x, z){ yaw = y; pitch = p; if (x !== undefined) { pos.x = x; pos.z = z; } }
+  };
+  if (missionState().bossReady && !G.fragment) World3D.revealSphinx();
+  if (G.fragment) collectFragment();
+  requestAnimationFrame(frame);
+}
+function textMode(reason){
+  $("#view").style.background = "radial-gradient(ellipse at 50% 30%, #3a2b1a, #100f0e 70%)";
+  $("#crosshair").hidden = true; $("#touch").style.display = "none";
+  if (reason) sm(reason);
+  openPanel("list");
+}
+
+/* keep the mission list below the HUD, however much the HUD wraps */
+function placeMissions(){ const h = $("#hud"); if (!h.hidden) $("#missions").style.top = (h.getBoundingClientRect().bottom + 6) + "px"; }
+addEventListener("resize", placeMissions);
+/* ---------- start ---------- */
+function begin(mode){
+  $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); if (innerWidth < 640) $("#missions").classList.add("collapsed"); renderMissions(); placeMissions();
+  if (PREFS.music || PREFS.ambience) Snd.sync(); else $("#soundBtn").textContent = "Sound: off";
+  if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? CFG.sm.welcomeBack : CFG.sm.intro), 600); }
+  else { textMode(); sm(CFG.sm.textMode); }
+}
+if (eraOff || !TH.length) {
+  $("#startMsg").innerHTML = `<p class="banner warn">Your instructor hasn't included ${esc(CFG.name)} in this course, so this room is closed. Head back to the Archive.</p>`;
+  $("#enter3d").disabled = true; $("#enterText").disabled = true;
+} else if (G.fragment) $("#startMsg").innerHTML = `<p class="banner ok">You've already recovered this fragment. Come back in to explore or review.</p>`;
+$("#enter3d").addEventListener("click", () => begin("3d"));
+$("#enterText").addEventListener("click", () => begin("text"));
+$("#startDlg").addEventListener("cancel", e => e.preventDefault());
+$("#startDlg").showModal();
+</script>
+</body>
+</html>

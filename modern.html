@@ -594,6 +594,29 @@ const SCENES = {
   },
 
 
+
+  /* Ancient Worlds: a night-time ritual ground. A ring of standing stones surrounds a cold fire (the boss), which
+     flares up as the rounds are won; props stand in an arc in front of the fire. */
+  ancient({THREE, scene, add, M}){
+    scene.background = new THREE.Color(0x0b0d18);   /* open-air night sky */
+    const ground = add(new THREE.PlaneGeometry(40, 40), M(0x2a2118), 0, 0, 2, false); ground.rotation.x = -Math.PI / 2;
+    const stone = M(0x55524c);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; add(new THREE.BoxGeometry(1.2, 3 + (k % 3) * 0.6, 0.8), stone, Math.sin(a) * 15, 1.6, 2 + Math.cos(a) * 15); }
+    const fire = new THREE.Group();
+    for (let k = 0; k < 4; k++) { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2, 6), M(0x4a2e1a)); log.rotation.z = Math.PI / 2; log.rotation.y = k * Math.PI / 4; log.position.y = 0.2; fire.add(log); }
+    const flameMat = new THREE.MeshBasicMaterial({color: 0x3a2a1a}), flame = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.4, 10), flameMat);
+    flame.position.y = 1.4; fire.add(flame); fire.position.set(0, 0, -7);
+    let lit = 0;
+    return {
+      floors: [ground], ghost: {x: 11.5, z: -5}, spawn: {x: 0, z: 10, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-12, Math.min(12, p.x)); p.z = Math.max(-11, Math.min(14, p.z)); },
+      propSlot(i, n){ const x = n > 1 ? -10 + i * 20 / (n - 1) : 0; return [x, -1 - Math.abs(x) * 0.15, 0]; },
+      houseSlot(i, n){ const x = (i - (n - 1) / 2) * 6; return {x, y: 3, z: 16, lx: x, lz: 2}; },
+      boss: {group: fire, eyes: [], y: 0, size: 1, animate(now){ const f = lit ? 0.85 + 0.15 * Math.sin(now / 90) : 0.25;
+          flame.scale.set(0.4 + lit * 0.8 * f, 0.3 + lit * f, 0.4 + lit * 0.8 * f); flameMat.color.setHex(lit ? 0xff9a3a : 0x3a2a1a); },
+        hurt(n){ lit = Math.min(1, n / 3); }, win(){ lit = 1; }}
+    };
+  },
   /* Contemporary: a proscenium Broadway house gone dark in March 2020. A single ghost light stands on the bare stage,
      facing rows of empty red seats; the boss is a dark marquee whose bulbs light as the house fills. */
   contemporary({THREE, scene, add, M}){

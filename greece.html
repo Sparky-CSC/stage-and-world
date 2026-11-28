@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ghost Light: Classical Greece</title>
+<meta name="description" content="Ghost Light vertical slice: explore the Theatre of Dionysus in first person, connect the stage to its world, and face the Sphinx.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Ghost Light look: a dark stage lit by a tungsten work light; theatre = spike-tape red, world = spike-tape blue. */
+:root{
+  --bg:#100f0e; --surface:#1a1816; --surface-2:#242019; --ink:#efe9df; --muted:#a69c8f; --line:#3a342e;
+  --stage:#e5615a; --stage-soft:#3a1e1c; --stage-ink:#160b0a;
+  --world:#64a3dc; --world-soft:#15283a;
+  --gold:#f2b84b; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614;
+  --focus:#f2b84b; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3);
+  --masthead:#0a0908; --masthead-ink:#efe9df;
+  --radius:10px;
+  --font-display:"Big Shoulders Stencil Display","Arial Narrow",Impact,sans-serif;
+  --font-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
+    --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
+    --world:#2a68a6; --world-soft:#e1ecf6;
+    --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+    --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
+  --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
+  --world:#2a68a6; --world-soft:#e1ecf6;
+  --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+  --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+  color-scheme:light;
+}
+:root[data-theme="velvet"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#1a0a0d; --surface:#261117; --surface-2:#32161e; --ink:#f7ebe6; --muted:#c7aaa3; --line:#4d232b; --stage:#ffb37a; --stage-soft:#3e2016; --world:#8fc7ff; --world-soft:#18283c; --gold:#e8c36a; --focus:#e8c36a; --masthead:#12060a; --masthead-ink:#f7ebe6;}
+:root[data-theme="cabaret"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#0d0b12; --surface:#17131f; --surface-2:#211a2c; --ink:#f2ecf7; --muted:#ab9dbb; --line:#372b47; --stage:#ff6fab; --stage-soft:#3a1729; --world:#4fd1c5; --world-soft:#10302e; --gold:#f5d04a; --focus:#f5d04a; --masthead:#08060c; --masthead-ink:#f2ecf7;}
+:root[data-theme="blueprint"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#0b2340; --surface:#0f2c50; --surface-2:#14365f; --ink:#e8f1ff; --muted:#a3badb; --line:#2c5080; --stage:#ffb86b; --stage-soft:#3a2c1e; --world:#9ee6ff; --world-soft:#123f5c; --gold:#ffe08a; --focus:#ffe08a; --masthead:#071a31; --masthead-ink:#e8f1ff;}
+:root[data-theme="marble"]{--bg:#eef0ee; --surface:#ffffff; --surface-2:#f3f5f3; --ink:#1d2321; --muted:#55605b; --line:#d1d8d4; --stage:#a4452a; --stage-soft:#f6e5df; --stage-ink:#ffffff; --world:#2f5d8a; --world-soft:#e2ebf4; --gold:#7d5f0c; --focus:#7d5f0c; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc; --shadow:0 1px 2px rgba(20,30,25,.06),0 4px 14px rgba(20,30,25,.07); --masthead:#1d2321; --masthead-ink:#f3f5f3; --color-scheme:light;}
+:root[data-theme="contrast"]{--bg:#000000; --surface:#000000; --surface-2:#121212; --ink:#ffffff; --muted:#e6e6e6; --line:#ffffff; --stage:#ff9b9b; --stage-soft:#2a0000; --stage-ink:#000000; --world:#9fd3ff; --world-soft:#001a2e; --gold:#ffe14d; --focus:#ffe14d; --ok:#7dff9e; --ok-soft:#002a10; --warn:#ffc266; --warn-soft:#2a1800; --shadow:none; --masthead:#000000; --masthead-ink:#ffffff; --color-scheme:dark;}
+:root[data-theme="light"]{--masthead:#16181b;--masthead-ink:#f2f3f5}
+@media (prefers-color-scheme: light){:root:not([data-theme]){--masthead:#16181b;--masthead-ink:#f2f3f5}}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1.0625rem;line-height:1.5}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.plain-display{--font-display:var(--font-body)}
+.reduce-motion *{animation:none!important;transition:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;background:#1a1612}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* HUD */
+.hud-top{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none;z-index:5}
+.hud-top > *{pointer-events:auto}
+.brand{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:1.35rem;letter-spacing:.02em;color:#f2b84b;margin-right:auto;text-shadow:0 1px 3px #000}
+.brand small{display:block;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;color:#d8cfc2;font-weight:400}
+.hbtn{border:1px solid rgba(255,255,255,.28);background:rgba(16,15,14,.72);color:#efe9df;border-radius:10px;padding:7px 11px;font:inherit;font-size:.86rem;cursor:pointer;backdrop-filter:blur(4px)}
+.hbtn kbd{font-family:var(--font-mono);font-size:.72rem;color:#f2b84b;margin-left:4px}
+.hbtn:hover{border-color:#f2b84b}
+.missions{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:74px;z-index:4;background:rgba(16,15,14,.74);border:1px solid rgba(255,255,255,.18);border-left:4px solid #f2b84b;border-radius:10px;padding:10px 14px;max-width:min(330px,calc(100vw - 24px));color:#efe9df;font-size:.88rem;backdrop-filter:blur(4px)}
+.missions h2{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#f2b84b;margin:0 0 6px;font-weight:600}
+.missions ol{margin:0;padding-left:18px;display:grid;gap:3px}
+.missions li.done{color:#8fd1a6;text-decoration:line-through;text-decoration-color:rgba(143,209,166,.5)}
+.missions li.now{font-weight:700}
+.crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.75);border-radius:50%;z-index:3;pointer-events:none}
+.crosshair.hot{border-color:#f2b84b;box-shadow:0 0 10px #f2b84b}
+.hint{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:rgba(16,15,14,.82);color:#efe9df;border:1px solid #f2b84b;border-radius:99px;padding:5px 14px;font-size:.88rem;z-index:3;pointer-events:none;white-space:nowrap}
+.sm{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 24px));background:rgba(10,9,8,.86);border:1px solid rgba(255,255,255,.2);border-left:4px solid #e5615a;border-radius:10px;padding:10px 14px;color:#efe9df;z-index:6;font-size:.95rem}
+.sm .who{display:block;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;color:#e5615a;text-transform:uppercase}
+.sm .snd{display:block;font-family:var(--font-mono);font-size:.7rem;color:#c9bfb2;margin-top:4px}
+.lens-on .lens-tint{opacity:1}
+.lens-tint{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(100,163,220,0) 45%,rgba(100,163,220,.28));box-shadow:inset 0 0 0 3px rgba(100,163,220,.6)}
+.touch{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:110px;z-index:5;display:none;grid-template-columns:repeat(3,52px);gap:6px}
+.touch button{height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(16,15,14,.7);color:#efe9df;font-size:1.2rem}
+@media (pointer:coarse){.touch{display:grid}.crosshair{display:none}}
+@media (max-height:560px),(max-width:640px){.missions{top:58px;font-size:.76rem;padding:6px 10px;max-width:250px}.sm{font-size:.84rem;padding:7px 11px}.brand{font-size:1.05rem}.hbtn{padding:5px 8px;font-size:.78rem}.hbtn kbd{display:none}}
+.missions.collapsed ol{display:none}
+.missions h2 button{all:unset;cursor:pointer;color:inherit}
+.missions h2 button:focus-visible{outline:2px solid #f2b84b}
+/* dialogs */
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.55)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:20px 22px 22px;display:grid;gap:12px}
+.dlg-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.eyebrow{margin:0;font-family:var(--font-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+.dlg h2{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:2rem;color:var(--stage)}
+.dlg h2.w{color:var(--world)}
+.dlg h3{font-size:.95rem;margin-bottom:3px}
+.dlg p{margin:0}
+.x{border:0;background:var(--surface-2);color:var(--ink);border-radius:99px;width:36px;height:36px;font-size:1.3rem;cursor:pointer;flex:0 0 auto}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:600}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--stage);border-color:var(--stage);color:var(--stage-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.box-ctx{background:var(--world-soft);border-radius:10px;padding:12px 14px}
+.box-ctx h3{color:var(--world)}
+.box-trivia{border:1px dashed var(--gold);border-radius:10px;padding:10px 14px}
+.box-trivia h3{color:var(--gold);font-family:var(--font-mono);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase}
+.srcs ul,.box-trivia ul{margin:4px 0 0;padding-left:18px;font-size:.86rem;color:var(--muted);display:grid;gap:4px}
+.srcs a,.box-trivia a,.fig a{color:var(--world)}
+.fig{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fig img{display:block;width:100%;max-height:300px;object-fit:contain;background:#000}
+.fig figcaption{padding:7px 11px;font-size:.84rem;color:var(--muted)}
+.fig .credit{display:block;font-family:var(--font-mono);font-size:.7rem}
+textarea,select,input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px;font:inherit}
+label.lbl{display:block;font-weight:700;margin-bottom:4px}
+.wc{font-size:.84rem;color:var(--muted);margin-top:4px!important}
+.wc.ok{color:var(--ok)}
+.banner{border-radius:10px;padding:10px 14px;font-weight:600}
+.banner.ok{background:var(--ok-soft);color:var(--ok)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list button{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit}
+.list button:hover{border-color:var(--gold)}
+.list .meta{display:block;font-size:.8rem;color:var(--muted)}
+.tag{font-family:var(--font-mono);font-size:.7rem;color:var(--ok)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.opt input[type=range]{width:200px;accent-color:var(--gold)}
+.choice{display:grid;gap:8px}
+.choice button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:11px 14px;cursor:pointer;font:inherit}
+.choice button:hover:not(:disabled){border-color:var(--gold)}
+.choice button.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice button.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.hp{display:flex;gap:6px}
+.hp i{flex:1;height:10px;border-radius:99px;background:var(--gold)}
+.hp i.gone{background:var(--surface-2)}
+.start-hero{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(2.4rem,9vw,4rem);line-height:.9;color:var(--gold)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.92rem}
+.keys kbd{font-family:var(--font-mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--bg);white-space:nowrap}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of the Theatre of Dionysus. Use the Things in this room list for a text version."></canvas>
+<div class="lens-tint" aria-hidden="true"></div>
+<div class="crosshair" id="crosshair" hidden></div>
+<div class="hint" id="hint" hidden></div>
+<header class="hud-top" id="hud" hidden>
+  <div class="brand">Classical Greece<small id="who">Ghost Light · Act I</small></div>
+  <button class="hbtn" type="button" data-open="list">Things in this room<kbd>T</kbd></button>
+  <button class="hbtn" type="button" data-open="book">Prompt Book<kbd>J</kbd></button>
+  <button class="hbtn" type="button" id="lensBtn" aria-pressed="false">Lens<kbd>L</kbd></button>
+  <button class="hbtn" type="button" data-open="cue">Cue Board<kbd>C</kbd></button>
+  <button class="hbtn" type="button" id="soundBtn" aria-pressed="false">Sound: off</button>
+  <button class="hbtn" type="button" data-open="pause">Pause<kbd>P</kbd></button>
+</header>
+<aside class="missions" id="missions" hidden aria-live="polite"></aside>
+<div class="sm" id="sm" role="status" aria-live="polite" hidden></div>
+<div class="touch" id="touch" aria-label="Movement buttons">
+  <span></span><button type="button" data-move="f" aria-label="Walk forward">▲</button><span></span>
+  <button type="button" data-move="tl" aria-label="Turn left">⟲</button><button type="button" data-move="b" aria-label="Walk back">▼</button><button type="button" data-move="tr" aria-label="Turn right">⟳</button>
+</div>
+
+<dialog id="startDlg" aria-labelledby="startTitle"><div class="dlg">
+  <p class="eyebrow">Ghost Light · Act I · Load-In</p>
+  <div class="start-hero" id="startTitle">The Theatre of Dionysus</div>
+  <p>You're the assistant dramaturg. The ghost light has gone out, and Athens' theatre is fading from memory. Examine the props around the orchestra, turn to the house to see the world beyond it, call your cues, and answer the Sphinx to win back the first fragment of light.</p>
+  <div id="startMsg"></div>
+  <div class="row"><button class="btn primary" type="button" id="enter3d">Enter the theatre (3D)</button><button class="btn" type="button" id="enterText">Play in text mode</button><a class="btn" href="./">Back to the Archive</a></div>
+  <p class="muted" style="font-size:.88rem">Text mode has every part of the game, including the Sphinx, with no 3D or motion. Your progress is shared with the Archive timeline.</p>
+</div></dialog>
+<dialog id="cardDlg" aria-labelledby="cardTitle"><div class="dlg" id="cardBody"></div></dialog>
+<dialog id="listDlg" aria-labelledby="listTitle"><div class="dlg">
+  <div class="dlg-top"><h2 id="listTitle">Things in this room</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <h3>On the stage</h3><ul class="list" id="listStage"></ul>
+  <h3 id="listHouseTitle">In the house (Dramaturg's Lens)</h3><ul class="list" id="listHouse"></ul>
+  <div class="row" id="listBoss"></div>
+</div></dialog>
+<dialog id="bookDlg" aria-labelledby="bookTitle"><div class="dlg">
+  <div class="dlg-top"><h2 id="bookTitle">Prompt Book</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <p class="muted">Write in your own words what happened and how its world shaped it. These notes are the same field notes as in the Archive, and they count toward Stage 1.</p>
+  <div id="bookBody" class="opts"></div>
+</div></dialog>
+<dialog id="cueDlg" aria-labelledby="cueTitle"><div class="dlg">
+  <div class="dlg-top"><div><p class="eyebrow">Calling desk</p><h2 id="cueTitle">Cue Board</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <p>Link something on the stage to something in the world that shaped it. A correct cue lights up the board.</p>
+  <div id="cueBody" class="opts"></div>
+</div></dialog>
+<dialog id="bossDlg" aria-labelledby="bossTitle"><div class="dlg" id="bossBody"></div></dialog>
+<dialog id="pauseDlg" aria-labelledby="pauseTitle"><div class="dlg">
+  <div class="dlg-top"><div><p class="eyebrow">Intermission</p><h2 id="pauseTitle">Paused</h2></div><button class="x" type="button" data-close aria-label="Resume">×</button></div>
+  <p id="pauseSummary"></p>
+  <h3>Controls</h3>
+  <div class="keys"><kbd>W A S D</kbd><span>Walk (arrow keys also work)</span><kbd>Mouse</kbd><span>Look around (click the view first). Or drag to look.</span><kbd>← →</kbd><span>Turn</span><kbd>E / Enter</kbd><span>Examine what's in the circle</span><kbd>L</kbd><span>Dramaturg's Lens: see the world in the house</span><kbd>J</kbd><span>Prompt Book</span><kbd>C</kbd><span>Cue Board</span><kbd>T</kbd><span>Things in this room (text list)</span><kbd>P / Esc</kbd><span>Pause</span></div>
+  <h3>Comfort and display</h3>
+  <div class="opts">
+    <div class="opt"><label for="optFov">Field of view</label><input type="range" id="optFov" min="55" max="95" step="5"><span id="fovVal"></span></div>
+    <div class="opt"><label for="optSpeed">Walking speed</label><input type="range" id="optSpeed" min="1.5" max="6" step="0.5"><span id="speedVal"></span></div>
+    <div class="opt"><label for="optSens">Look sensitivity</label><input type="range" id="optSens" min="0.5" max="2" step="0.1"></div>
+    <label class="opt"><input type="checkbox" id="optClickMove"> Click the floor to walk there</label>
+    <label class="opt"><input type="checkbox" id="optShadows"> Shadows (turn off on slower computers)</label>
+    <label class="opt"><input type="checkbox" id="optCaptions"> Captions for sound and narration</label>
+    <label class="opt"><input type="checkbox" id="optVoice"> Stage Manager voice (when sound is on)</label>
+  </div>
+  <div class="row"><button class="btn primary" type="button" data-close>Resume</button><a class="btn" href="./">Save and go to the Archive</a></div>
+  <p class="muted" style="font-size:.86rem">Your progress saves automatically. Themes, text size and sound volume are set with Customize in the Archive and carry over here.</p>
+</div></dialog>
+<dialog id="winDlg" aria-labelledby="winTitle"><div class="dlg">
+  <p class="eyebrow">Lights up</p>
+  <h2 id="winTitle">Fragment 1 of 12 recovered</h2>
+  <p>The Sphinx is answered and the ghost light glows again over the orchestra of Dionysus. Your notes and cues are saved to the Archive, where they count toward Stages 1 and 2.</p>
+  <p class="muted">This is the first playable era of Ghost Light. The other eleven rooms are still in production.</p>
+  <div class="row"><button class="btn primary" type="button" data-close>Stay and explore</button><a class="btn" href="./">Go to the Archive</a></div>
+</div></dialog>
+
+<script id="course-settings" type="application/json">{}</script>
+<script>
+const DATA = {"era": {"id": "greece", "name": "Classical Greece", "range": "600–301 BCE", "start": -600, "end": -301, "world": "Athens experiments with democracy, but only for adult male citizens. Women, enslaved people and foreigners are excluded. The Greek city-states defeat the Persian Empire, Athens builds an empire of its own, and then it exhausts itself in a 27-year war with Sparta. Philosophy, history writing and medicine flourish.", "theatre": "Drama becomes a civic institution. Tragedies and comedies compete at festivals honoring the god Dionysus. Wealthy citizens pay for them and thousands of people watch. Theatre is where Athens debates war, justice, the gods and gender in public."}, "theatre": [{"id": "t-thespis", "y": -534, "d": "c. 534 BCE", "t": "Thespis Wins the First Tragedy Contest", "r": "Europe", "tags": ["Tragedy", "Festival", "Acting"], "desc": "According to tradition, Thespis won the first official tragedy competition at Athens' City Dionysia. He is said to have stepped out of the chorus as a separate character who answered it, which made him the first actor. Performers are still called “thespians.”", "ctx": "Athens was ruled by the tyrant Peisistratos, who expanded the Dionysia festival to build civic pride and win the loyalty of ordinary Athenians. Theatre began partly as a political project.", "w": ["w-peisistratos"], "q": "Why might a ruler want to sponsor a big public arts festival? Do modern governments do the same thing?"}, {"id": "t-greekstage", "y": -500, "d": "c. 500–330 BCE", "t": "The Theatre of Dionysus & the Greek Stage", "r": "Europe", "tags": ["Theatre architecture", "Masks"], "desc": "On the slope below the Acropolis, Athenians watched plays from the theatron (“seeing place”), which looked down on a circular orchestra where the chorus danced. A skene building behind provided a backdrop and doors. All performers were men in masks. Brockett notes that Attica had about 200,000 residents and that fewer than one in ten could have attended any single performance.", "ctx": "In democratic Athens, theatre-going was a civic duty. Eventually a public fund (the theoric fund) helped poorer citizens pay for admission, and seating may have reflected tribe and status.", "w": ["w-cleisthenes"], "q": "How would watching a play outdoors in daylight with 15,000 neighbors change the experience compared with a dark modern theatre?"}, {"id": "t-aeschylus", "y": -458, "d": "458 BCE", "t": "Aeschylus' Oresteia", "r": "Europe", "tags": ["Tragedy", "Trilogy"], "desc": "The Oresteia is the only complete Greek trilogy that survives. It follows a cycle of revenge killings in the house of Atreus, which ends when the goddess Athena sets up a court of law. Aeschylus is credited with adding the second actor, which made real dialogue possible.", "ctx": "Aeschylus fought against the Persians at Marathon. Athens had just reformed its Areopagus court (462 BCE), and the trilogy's ending celebrates replacing blood feuds with democratic justice.", "w": ["w-persian", "w-cleisthenes"], "q": "The Oresteia moves from personal revenge to public trial. Where do we see the tension between vengeance and justice today?"}, {"id": "t-sophocles", "y": -429, "d": "c. 430–425 BCE", "t": "Sophocles' Oedipus Tyrannus", "r": "Europe", "tags": ["Tragedy"], "desc": "Oedipus investigates the cause of a plague in Thebes and discovers that he himself is the polluted man who killed his father and married his mother. Aristotle held it up as the model tragedy. Sophocles is credited with adding the third actor and painted scenery.", "ctx": "A devastating plague struck Athens from 430 BCE, during the war with Sparta, and killed perhaps a quarter of the population, including the leader Pericles. The audience watching a city ruined by plague was living through one.", "w": ["w-plague", "w-pelopwar"], "q": "How might living through a pandemic change how an audience hears a play about plague? Think about how COVID-19 changed what we watch."}, {"id": "t-euripides", "y": -415, "d": "415 BCE", "t": "Euripides' The Trojan Women", "r": "Europe", "tags": ["Tragedy", "Anti-war"], "desc": "Euripides shows the aftermath of the Greek conquest of Troy entirely through the eyes of captive women: Hecuba, Andromache and Cassandra. Their men are dead, a child is thrown from the walls, and the women are handed out as slaves.", "ctx": "Only months earlier, Athens had conquered the island of Melos, executed its men and enslaved its women and children. Athens was also preparing a huge invasion of Sicily. Euripides showed Athenians the victims of exactly what they had just done.", "w": ["w-pelopwar"], "q": "Could a playwright today stage a play criticizing their own country's actions in a war that is still going on? What risks would they face?"}, {"id": "t-aristophanes", "y": -411, "d": "411 BCE", "t": "Aristophanes' Lysistrata", "r": "Europe", "tags": ["Old Comedy", "Satire"], "desc": "In this bawdy Old Comedy, the women of Greece go on a sex strike and seize the treasury to force their husbands to end the war. Aristophanes mocked real politicians, generals and even Socrates by name.", "ctx": "Athens had just lost its fleet and thousands of men in the disastrous Sicilian Expedition (413 BCE), and that same year oligarchs briefly overthrew the democracy. Comedy let Athenians laugh at a war that was destroying them. The roles of women were still played by men.", "w": ["w-pelopwar"], "q": "Why can comedy sometimes say things about politics that serious drama can't? Think of modern political satire."}, {"id": "t-aristotle", "y": -335, "d": "c. 335–323 BCE", "t": "Aristotle's Poetics", "r": "Europe", "tags": ["Theory", "Criticism"], "desc": "Aristotle's Poetics, the earliest surviving work of dramatic theory, defines tragedy and ranks its six elements: plot, character, thought, diction, music and spectacle. It introduces ideas like catharsis and the tragic flaw (hamartia). It shaped Western playwriting for two thousand years.", "ctx": "By this time Athens was under the shadow of Macedon. Aristotle had tutored the young Alexander the Great, and he was writing about the golden age of tragedy a century after its peak.", "w": ["w-alexander"], "q": "Aristotle ranked plot above character and spectacle last. Do you agree for the shows and films you love?"}, {"id": "t-menander", "y": -316, "d": "316 BCE", "t": "Menander & New Comedy", "r": "Europe", "tags": ["New Comedy"], "desc": "Menander's Dyskolos (The Grouch) is the best-preserved example of New Comedy: domestic stories of lovers, lost children, clever slaves and grumpy fathers, with no political jokes. These stock characters lead directly to Roman comedy, Shakespeare and the TV sitcom.", "ctx": "After Alexander's conquests, Athens lived under Macedonian rule and democracy lost its real power. Mocking leaders by name became dangerous, so comedy turned to private life.", "w": ["w-alexander"], "q": "Why might comedy move away from politics when free speech is restricted? Do you see any modern parallels?"}], "world": [{"id": "w-peisistratos", "y": -561, "d": "c. 561–527 BCE", "t": "Peisistratos Rules Athens", "r": "Europe", "desc": "The tyrant Peisistratos seizes power and wins popular support through public building projects and expanded religious festivals, including the City Dionysia."}, {"id": "w-cleisthenes", "y": -508, "d": "508 BCE", "t": "Cleisthenes Founds Athenian Democracy", "r": "Europe", "desc": "Cleisthenes reorganizes Athens into ten tribes and gives power to an assembly of male citizens. It is the world's first known democracy, though women, enslaved people and foreigners are excluded."}, {"id": "w-persian", "y": -480, "d": "490–479 BCE", "t": "The Persian Wars", "r": "Europe", "desc": "Greek city-states defeat the invading Persian Empire at Marathon (490), Salamis (480) and Plataea (479). Victory gives Athens confidence, prestige and a naval empire."}, {"id": "w-pelopwar", "y": -431, "d": "431–404 BCE", "t": "The Peloponnesian War", "r": "Europe", "desc": "Athens and Sparta fight a 27-year war that ends in Athenian defeat, after atrocities on both sides, a plague and a failed invasion of Sicily."}, {"id": "w-plague", "y": -430, "d": "430–426 BCE", "t": "The Plague of Athens", "r": "Europe", "desc": "An epidemic sweeps through Athens, packed with refugees behind its walls, and kills perhaps a quarter of the population, including the statesman Pericles."}, {"id": "w-alexander", "y": -336, "d": "336–323 BCE", "t": "Alexander the Great", "r": "Europe", "desc": "Alexander of Macedon conquers an empire from Greece to India, spreading Greek language and culture and ending the independence of the Greek city-states."}], "props": {"t-thespis": {"label": "Thespis' Cart", "shape": "cart"}, "t-greekstage": {"label": "Theatre Ticket", "shape": "token"}, "t-aeschylus": {"label": "Tragic Mask", "shape": "mask", "color": 15262162}, "t-sophocles": {"label": "Victor's Wreath", "shape": "wreath"}, "t-euripides": {"label": "Fallen Helmet", "shape": "helmet"}, "t-aristophanes": {"label": "Comic Mask", "shape": "mask", "color": 15254602}, "t-aristotle": {"label": "The Poetics", "shape": "scroll"}, "t-menander": {"label": "New Comedy Mask", "shape": "mask", "color": 14262346}}, "sources": {"t-thespis": {"books": [{"b": "B", "p": "13"}, {"b": "G", "p": "10"}, {"b": "T", "p": "17"}], "web": []}, "t-greekstage": {"books": [{"b": "B", "p": "31"}, {"b": "B", "p": "36"}], "web": []}, "t-aeschylus": {"books": [{"b": "B", "p": "16"}, {"b": "H", "p": "14"}, {"b": "G", "p": "12"}, {"b": "T", "p": "19"}], "web": []}, "t-sophocles": {"books": [{"b": "B", "p": "16"}, {"b": "B", "p": "17"}, {"b": "H", "p": "14"}], "web": []}, "t-euripides": {"books": [{"b": "B", "p": "17"}, {"b": "T", "p": "19"}], "web": []}, "t-aristophanes": {"books": [{"b": "B", "p": "20"}], "web": []}, "t-aristotle": {"books": [{"b": "B", "p": "13"}], "web": []}, "t-menander": {"books": [{"b": "B", "p": "39"}, {"b": "H", "p": "22"}], "web": [["Britannica: Dyscolus", "https://www.britannica.com/topic/Dyscolus"]]}, "w-peisistratos": {"books": [{"b": "G", "p": "10"}], "web": []}, "w-cleisthenes": {"books": [{"b": "T", "p": "16"}], "web": []}, "w-persian": {"books": [{"b": "T", "p": "18"}, {"b": "G", "p": "12"}], "web": []}, "w-pelopwar": {"books": [{"b": "T", "p": "18"}], "web": []}, "w-plague": {"books": [{"b": "G", "p": "13"}], "web": []}, "w-alexander": {"books": [{"b": "T", "p": "221"}, {"b": "G", "p": "16"}], "web": []}}, "media": {"t-thespis": {"img": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Formella_15%2C_il_carro_di_Tespi_%28Theatrica%29%2C_nino_pisano%2C_1334-1336.JPG/960px-Formella_15%2C_il_carro_di_Tespi_%28Theatrica%29%2C_nino_pisano%2C_1334-1336.JPG", "page": "https://commons.wikimedia.org/wiki/File:Formella_15,_il_carro_di_Tespi_(Theatrica),_nino_pisano,_1334-1336.JPG", "license": "CC BY 2.5", "licenseUrl": "https://creativecommons.org/licenses/by/2.5", "caption": "The cart of Thespis (“Theatrica”), a relief panel attributed to Nino Pisano, 1334–1336.", "credit": "Photo: Sailko"}}, "t-greekstage": {"trivia": [{"text": "A Greek theatre ticket admitted the holder to a section of the theatre, not to a particular seat.", "src": "Brockett 1974, p. 36", "url": ""}]}, "t-sophocles": {"trivia": [{"text": "Hartnoll writes that Sophocles wrote about ninety plays and won eighteen prizes, always first or second and never third. Only seven of his plays survive.", "src": "Hartnoll, p. 14", "url": ""}]}, "t-menander": {"trivia": [{"text": "The names of 64 New Comedy playwrights are known, and about 1,400 of their plays were probably produced. When Brockett wrote, only one complete play survived: Menander's The Grouch.", "src": "Brockett 1974, p. 39", "url": ""}]}, "w-persian": {"img": {"src": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Battle_of_salamis.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "page": "https://commons.wikimedia.org/wiki/File:Battle_of_salamis.png", "license": "Public domain", "licenseUrl": "", "caption": "Map of the Battle of Thermopylae and the movements to Salamis, 480 BCE.", "credit": "U.S. Military Academy, Dept. of History"}}, "w-plague": {"img": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Plague_in_an_Ancient_City_LACMA_AC1997.10.1_%281_of_2%29.jpg/960px-Plague_in_an_Ancient_City_LACMA_AC1997.10.1_%281_of_2%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Plague_in_an_Ancient_City_LACMA_AC1997.10.1_(1_of_2).jpg", "license": "Public domain", "licenseUrl": "", "caption": "Plague in an Ancient City by Michiel Sweerts (c. 1652–1654), thought to draw on the plague of Athens. Los Angeles County Museum of Art.", "credit": "Michiel Sweerts"}}}};
+/* ======================================================================
+   Ghost Light: Classical Greece (vertical slice)
+   Data (events, sources, images, trivia) is generated from the fact-checked Archive by build_greece.py.
+   ====================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => (s || "").trim().split(/\s+/).filter(Boolean).length;
+const KEY = "stageWorldTimeline.v1";
+
+/* ---------- course settings (same rules as the Archive) ---------- */
+function readJSON(fn){ try { return fn(); } catch(_) { return null; } }
+const EMB = readJSON(() => JSON.parse(document.getElementById("course-settings")?.textContent || "{}")) || {};
+const PREV = readJSON(() => JSON.parse(localStorage.getItem("stageWorldTimeline.settingsPreview") || "null"));
+const SETTINGS = Object.assign({disabledEras:[], disabledEvents:[], requirements:{}, narration:"synthesized"}, EMB, PREV || {});
+const NOTE_MIN = (SETTINGS.requirements?.stage1?.noteMinWords) ?? 15;
+const eraOff = (SETTINGS.disabledEras || []).includes("greece");
+const offEv = new Set(SETTINGS.disabledEvents || []);
+const TH = DATA.theatre.filter(t => !offEv.has(t.id));
+const WO = DATA.world.filter(w => !offEv.has(w.id));
+const T = Object.fromEntries(TH.map(t => [t.id, t])), W = Object.fromEntries(WO.map(w => [w.id, w]));
+const ANY = id => T[id] || W[id];
+
+/* ---------- shared progress (same storage as the Archive) ---------- */
+function loadState(){ return readJSON(() => JSON.parse(localStorage.getItem(KEY) || "null")) || {}; }
+let S = loadState();
+S.visited ||= {}; S.notes ||= {}; if (!Array.isArray(S.sessions)) S.sessions = []; S.game ||= {};
+S.game.greece = Object.assign({lensUsed:false, lensSeen:{}, cues:[], boss:{phase:0}, fragment:false}, S.game.greece || {});
+const G = S.game.greece;
+let saveTimer;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { const cur = loadState(); localStorage.setItem(KEY, JSON.stringify(Object.assign(cur, {visited:S.visited, notes:S.notes, sessions:S.sessions, game:S.game, lastView:{tab:"timeline", era:"greece", at:new Date().toISOString()}}))); } catch(_){} }, 150);
+}
+/* active-minute sessions, same format as the Archive */
+const sessionStart = new Date().toISOString(); let activeMs = 0, lastTick = Date.now(), paused = true;
+function tick(){ const n = Date.now(); if (!paused && !document.hidden) activeMs += Math.min(n - lastTick, 60000); lastTick = n; }
+function recordSession(){ tick(); const m = Math.round(activeMs / 60000); if (m < 1) return; const i = S.sessions.findIndex(x => x.start === sessionStart); if (i >= 0) S.sessions[i].minutes = m; else S.sessions.push({start:sessionStart, minutes:m}); save(); }
+setInterval(recordSession, 30000); addEventListener("pagehide", recordSession);
+
+/* ---------- student preferences (shared with the Archive's Customize) ---------- */
+const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:false, stageName:"", music:false, ambience:false, musicVol:0.5, ambVol:0.5, captions:true,
+  fov:75, speed:3.5, sens:1, clickMove:false, shadows:false, voice:true}, readJSON(() => JSON.parse(localStorage.getItem(KEY + ".prefs") || "{}")) || {});
+function savePrefs(){ try { localStorage.setItem(KEY + ".prefs", JSON.stringify(PREFS)); } catch(_){} }
+(function applyLook(){ const r = document.documentElement; if (PREFS.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", PREFS.theme);
+  r.style.fontSize = (16 * PREFS.size) + "px"; r.classList.toggle("plain-display", !!PREFS.plain); r.classList.toggle("reduce-motion", !!PREFS.motion); })();
+if (PREFS.stageName) $("#who").textContent = `Dramaturg ${PREFS.stageName} · Ghost Light · Act I`;
+
+/* ---------- missions ---------- */
+const examined = () => TH.filter(t => S.visited[t.id]);
+const notesDone = () => TH.filter(t => words(S.notes[t.id]) >= NOTE_MIN);
+const NEED = {examine: Math.min(4, TH.length), notes: Math.min(2, TH.length), cues: Math.min(2, TH.filter(t => t.w.some(x => W[x])).length)};
+function missionState(){
+  const m1 = examined().length >= NEED.examine, m2 = notesDone().length >= NEED.notes, m3 = G.lensUsed && G.cues.length >= NEED.cues, m4 = G.fragment;
+  return {m1, m2, m3, m4, bossReady: m1 && m2 && m3};
+}
+function renderMissions(){
+  const m = missionState(), cur = !m.m1 ? 1 : !m.m2 ? 2 : !m.m3 ? 3 : !m.m4 ? 4 : 5;
+  const li = (n, done, text) => `<li class="${done ? "done" : cur === n ? "now" : ""}">${text}</li>`;
+  const collapsed = $("#missions").classList.contains("collapsed");
+  $("#missions").innerHTML = `<h2><button type="button" id="mToggle" aria-expanded="${!collapsed}">Missions ${collapsed ? "▸" : "▾"}</button></h2><ol>
+    ${li(1, m.m1, `Examine ${NEED.examine} props on the stage (${Math.min(examined().length, NEED.examine)}/${NEED.examine})`)}
+    ${li(2, m.m2, `Write ${NEED.notes} Prompt Book notes, ${NOTE_MIN}+ words each (${Math.min(notesDone().length, NEED.notes)}/${NEED.notes})`)}
+    ${li(3, m.m3, `Use the Lens, then call ${NEED.cues} correct cues (${Math.min(G.cues.length, NEED.cues)}/${NEED.cues})`)}
+    ${li(4, m.m4, m.bossReady ? "Answer the Sphinx on the skene roof" : "Face the Sphinx (unlocks after 1–3)")}
+  </ol>`;
+}
+
+/* ---------- Stage Manager (captions + optional voice) ---------- */
+let smTimer;
+function sm(text, extra){
+  const el = $("#sm"); el.hidden = false;   // Stage Manager lines are instructions, so they always show
+  el.innerHTML = `<span class="who">Stage Manager · on headset</span>${esc(text)}${extra ? `<span class="snd">${esc(extra)}</span>` : ""}`;
+  clearTimeout(smTimer); smTimer = setTimeout(() => { el.hidden = true; }, Math.max(6000, text.length * 70));
+  if ((PREFS.music || PREFS.ambience) && PREFS.voice) speak(text);
+}
+function speak(text){
+  if (SETTINGS.narration === "recorded") return;   // recorded audio files are added by the instructor in a later phase
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = 0.95; speechSynthesis.speak(u); } catch(_){}
+}
+
+/* ---------- cards ---------- */
+const BIBLIO = {B:["Brockett 1974","Brockett, O. G. (1974). History of the Theatre (2nd ed.). Allyn and Bacon."], H:["Hartnoll","Hartnoll, P. The Theatre: A Concise History (rev. ed.). Thames and Hudson."],
+  G:["Grun, Timetables of History","Grun, B. The Timetables of History (new 3rd rev. ed.). Simon & Schuster/Touchstone."], T:["Twist 2008","Twist, C. (2008). Timetables of History. Random House Reference."]};
+function sourcesHTML(id){
+  const s = DATA.sources[id]; if (!s) return ""; const by = {};
+  s.books.forEach(c => (by[c.b] ||= []).push(c.p));
+  const items = Object.entries(by).map(([b, ps]) => `<li>${esc(BIBLIO[b][0])}, ${ps.length > 1 || /[–-]/.test(ps[0]) ? "pp." : "p."} ${esc(ps.join(", "))}</li>`);
+  s.web.forEach(([t, u]) => items.push(u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>` : `<li>${esc(t)}</li>`));
+  return items.length ? `<section class="srcs"><h3>Sources</h3><ul>${items.join("")}</ul></section>` : "";
+}
+function figHTML(id){
+  const m = DATA.media[id]?.img; if (!m) return "";
+  return `<figure class="fig"><img src="${esc(m.src)}" alt="${esc(m.caption)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>${esc(m.caption)}<span class="credit">${esc(m.credit)} · <a href="${esc(m.licenseUrl || m.page)}" target="_blank" rel="noopener">${esc(m.license)}</a> · <a href="${esc(m.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></span></figcaption></figure>`;
+}
+function triviaHTML(id){
+  const t = DATA.media[id]?.trivia; if (!t) return "";
+  return `<section class="box-trivia"><h3>Did you know?</h3><ul>${t.map(x => `<li>${esc(x.text)} <span class="muted">(${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src)}</a>` : esc(x.src)})</span></li>`).join("")}</ul></section>`;
+}
+function openCard(id){
+  const e = ANY(id); if (!e) return; const isT = !!T[id];
+  if (isT && !S.visited[id]) { S.visited[id] = new Date().toISOString(); save(); Snd.layers(); if (examined().length === NEED.examine) sm("Good. Now open your Prompt Book with J and write notes on two of them, in your own words."); }
+  if (!isT) { G.lensSeen[id] = true; save(); }
+  $("#cardBody").innerHTML = `<div class="dlg-top"><p class="eyebrow">${esc(e.d)} · ${esc(e.r)} · ${isT ? "On the stage" : "In the world"}</p><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <h2 id="cardTitle" class="${isT ? "" : "w"}">${esc(e.t)}</h2>${figHTML(id)}
+    <section><p>${esc(e.desc)}</p></section>
+    ${isT ? `<section class="box-ctx"><h3>The world around it</h3><p>${esc(e.ctx)}</p></section><section><h3>Think about it</h3><p>${esc(e.q)}</p></section>` : ""}
+    ${triviaHTML(id)}
+    ${isT ? `<section><label class="lbl" for="cardNote">Prompt Book note</label><textarea id="cardNote" rows="4" data-note="${id}" placeholder="In your own words: what happened, and how did its world shape it?">${esc(S.notes[id] || "")}</textarea><p class="wc" id="cardWc"></p></section>` : ""}
+    ${sourcesHTML(id)}
+    <div class="row"><button class="btn primary" type="button" data-close>Back to the theatre</button></div>`;
+  updateWc("cardNote", "cardWc"); openDlg("cardDlg");
+}
+function updateWc(inputId, wcId){ const el = $("#" + inputId); if (!el) return; const n = words(el.value), w = $("#" + wcId); w.textContent = `${n} words${n >= NOTE_MIN ? " · counts as a Prompt Book note" : ` · ${NOTE_MIN}+ to count`}`; w.classList.toggle("ok", n >= NOTE_MIN); }
+document.addEventListener("input", e => {
+  const id = e.target.dataset?.note; if (!id) return;
+  const before = notesDone().length; S.notes[id] = e.target.value; save();
+  updateWc(e.target.id, e.target.id === "cardNote" ? "cardWc" : "wc-" + id); renderMissions();
+  if (before < NEED.notes && notesDone().length >= NEED.notes) sm("Notes are in. Now press L for the Dramaturg's Lens: turn to the house and see the world these audiences lived in. Then call two cues with C.");
+});
+
+/* ---------- lists, prompt book, cue board ---------- */
+function renderList(){
+  $("#listStage").innerHTML = TH.map(t => `<li><button type="button" data-card="${t.id}">${esc(DATA.props[t.id]?.label || t.t)} <span class="tag">${S.visited[t.id] ? "✓ examined" : ""}</span><span class="meta">${esc(t.d)} · ${esc(t.t)}</span></button></li>`).join("");
+  $("#listHouse").innerHTML = G.lensUsed ? WO.map(w => `<li><button type="button" data-card="${w.id}">${esc(w.t)} <span class="tag">${G.lensSeen[w.id] ? "✓ seen" : ""}</span><span class="meta">${esc(w.d)}</span></button></li>`).join("") : `<li class="muted">Turn on the Dramaturg's Lens to see what's happening in the world around this theatre.</li>`;
+  $("#listBoss").innerHTML = missionState().bossReady && !G.fragment ? `<button class="btn primary" type="button" data-boss>Answer the Sphinx</button>` : "";
+}
+function renderBook(){
+  const ex = examined();
+  $("#bookBody").innerHTML = ex.length ? ex.map(t => `<div><label class="lbl" for="bk-${t.id}">${esc(t.t)} <span class="muted">(${esc(t.d)})</span></label><textarea id="bk-${t.id}" rows="3" data-note="${t.id}">${esc(S.notes[t.id] || "")}</textarea><p class="wc" id="wc-${t.id}"></p></div>`).join("")
+    : `<p class="banner warn">Examine a prop on the stage first. Its page appears here.</p>`;
+  ex.forEach(t => updateWc("bk-" + t.id, "wc-" + t.id));
+}
+function renderCue(){
+  const ex = examined(), seen = WO.filter(w => G.lensSeen[w.id]);
+  const lit = G.cues.map(c => `<li>✓ ${esc(T[c[0]]?.t || c[0])} ⟷ ${esc(W[c[1]]?.t || c[1])}</li>`).join("");
+  $("#cueBody").innerHTML = (!G.lensUsed || !seen.length) ? `<p class="banner warn">First use the Lens (L) and examine at least one world event in the house.</p>` : `
+    <div><label class="lbl" for="cueT">On the stage</label><select id="cueT">${ex.map(t => `<option value="${t.id}">${esc(t.t)} (${esc(t.d)})</option>`).join("")}</select></div>
+    <div><label class="lbl" for="cueW">In the world</label><select id="cueW">${seen.map(w => `<option value="${w.id}">${esc(w.t)} (${esc(w.d)})</option>`).join("")}</select></div>
+    <div class="row"><button class="btn primary" type="button" id="callCue">Standby… Go</button></div><div id="cueMsg" aria-live="polite"></div>`;
+  $("#cueBody").insertAdjacentHTML("beforeend", `<h3>Cues called (${G.cues.length}/${NEED.cues})</h3><ul>${lit || "<li class='muted'>None yet.</li>"}</ul>`);
+  if (!ex.length && G.lensUsed) $("#cueBody").innerHTML = `<p class="banner warn">Examine a prop on the stage first.</p>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.id === "mToggle") { $("#missions").classList.toggle("collapsed"); renderMissions(); return; }
+  if (e.target.id === "callCue") {
+    const t = $("#cueT").value, w = $("#cueW").value, msg = $("#cueMsg");
+    if (T[t].w.includes(w)) {
+      if (!G.cues.some(c => c[0] === t && c[1] === w)) G.cues.push([t, w]);
+      save(); Snd.sting(true); renderCue(); renderMissions();
+      $("#cueMsg").innerHTML = `<p class="banner ok">Cue lit: ${esc(T[t].t)} and ${esc(W[w].t)}. ${esc(T[t].ctx)}</p>`;
+      if (missionState().bossReady) { sm("Standby, Sphinx. She's waiting on the skene roof. Answer her riddles and the light is ours. Sphinx… Go."); World3D?.revealSphinx(); }
+    } else { Snd.sting(false); msg.innerHTML = `<p class="banner warn">That cue doesn't fire. Reread the “world around it” on ${esc(T[t].t)}, then look again in the house.</p>`; }
+  }
+  const c = e.target.closest("[data-card]"); if (c) { closeAll(); openCard(c.dataset.card); }
+  if (e.target.closest("[data-boss]")) { closeAll(); startBoss(); }
+  const o = e.target.closest("[data-open]"); if (o) openPanel(o.dataset.open);
+  if (e.target.closest("[data-close]")) { const d = e.target.closest("dialog"); if (d) d.close(); }
+});
+
+/* ---------- the Sphinx: three riddles, each drawn from fact-checked cards ---------- */
+const PHASES = [
+  {title:"The Riddle of the Festival", qs:[
+    {q:"At which festival did Thespis win the first tragedy contest, around 534 BCE?", o:["The City Dionysia","The Panathenaia","The Olympic Games","The Lenaia"], a:0, why:"Thespis won at Athens' City Dionysia.", src:"Brockett 1974, p. 13", prop:"t-thespis"},
+    {q:"Which ruler of Athens expanded the Dionysia festival to build civic pride?", o:["Pericles","Peisistratos","Alexander the Great","Cleisthenes"], a:1, why:"Grun's Timetables records Peisistratos introducing the great theatrical Dionysia.", src:"Grun, p. 10", prop:"t-thespis"},
+    {q:"A ticket to the Theatre of Dionysus admitted you to…", o:["a numbered seat","standing room only","a section of the theatre","a place on the stage"], a:2, why:"Tickets admitted the holder to a section of the theatre, not a particular seat.", src:"Brockett 1974, p. 36", prop:"t-greekstage"},
+    {q:"Who played the roles, male and female, in Greek tragedy?", o:["Men in masks","Women and men","Children","Enslaved actors only"], a:0, why:"The theatre was staffed entirely by men, who used masks to play women and several parts each.", src:"Hartnoll, p. 17", prop:"t-greekstage"}]},
+  {title:"The Riddle of the Actors", qs:[
+    {q:"Who is credited with adding the second actor?", o:["Thespis","Sophocles","Aeschylus","Euripides"], a:2, why:"Hartnoll credits Aeschylus with the second actor.", src:"Hartnoll, p. 14", prop:"t-aeschylus"},
+    {q:"Who is credited with adding the third actor?", o:["Sophocles","Aeschylus","Aristophanes","Menander"], a:0, why:"Sophocles introduced the third actor.", src:"Brockett 1974, p. 16", prop:"t-sophocles"},
+    {q:"Which is the only complete Greek trilogy that survives?", o:["The Trojan Women","The Oresteia","Lysistrata","The Grouch"], a:1, why:"Aeschylus' Oresteia is the only surviving Greek trilogy.", src:"Brockett 1974, p. 16", prop:"t-aeschylus"},
+    {q:"What is the earliest surviving Greek work of dramatic theory?", o:["Aristotle's Poetics","Menander's The Grouch","The Oresteia","Lysistrata"], a:0, why:"Aristotle's Poetics (c. 335–323 BCE) is the earliest surviving Greek account of tragedy.", src:"Brockett 1974, p. 13", prop:"t-aristotle"}]},
+  {title:"The Riddle of the World", qs:[
+    {q:"Oedipus begins with a plague in Thebes. What had its Athenian audience just lived through?", o:["The Black Death","The Plague of Athens","The Persian invasion","The fall of Troy"], a:1, why:"Plague struck Athens from 430 BCE, during the war with Sparta.", src:"Brockett 1974, p. 17; Grun", prop:"t-sophocles"},
+    {q:"The Trojan Women (415 BCE) shows the victims of a conquest. What had Athens just done?", o:["Defeated Persia at Salamis","Founded democracy","Massacred and enslaved the people of Melos","Surrendered to Sparta"], a:2, why:"Months earlier, Athens had destroyed Melos.", src:"Brockett 1974, p. 17", prop:"t-euripides"},
+    {q:"Lysistrata (411 BCE) appeared soon after which Athenian disaster?", o:["The failed Sicilian Expedition","The death of Alexander","The Persian burning of Athens","The plague of 1347"], a:0, why:"Athens lost its fleet and thousands of men in Sicily in 413 BCE; Lysistrata followed in 411.", src:"Brockett 1974, p. 20 (date); Encyclopaedia Britannica, s.v. “Sicilian Expedition”", prop:"t-aristophanes"},
+    {q:"Menander's New Comedy, written after Alexander's conquests, mostly dealt with…", o:["the private lives of ordinary families","satire of named politicians","religious ritual","battles of the Persian Wars"], a:0, why:"New Comedy told domestic stories with stock characters such as irascible old men, young lovers and clever slaves.", src:"Brockett 1974, p. 39; Hartnoll, pp. 22, 26", prop:"t-menander"}]}
+];
+let boss = null;
+function startBoss(){
+  if (!missionState().bossReady) { sm("Not yet. Finish the first three missions, then the Sphinx will hear you."); return; }
+  boss = {phase:G.boss.phase || 0, qi:0, right:0, set:null}; nextPhase(true); Snd.boss(true);
+}
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function nextPhase(first){
+  const P = PHASES[boss.phase]; boss.qi = 0; boss.right = 0;
+  const usable = P.qs.filter(q => !q.prop || T[q.prop]);          // skip riddles about props the instructor switched off
+  boss.set = shuffle(usable.length >= 3 ? usable : P.qs).slice(0, 3);
+  renderBoss(first ? `“Dramaturg. Answer three riddles of the festival, the actors and the world, and the light is yours. Fail, and you may try again. I am patient.”` : "");
+}
+function renderBoss(intro){
+  const P = PHASES[boss.phase], q = boss.set[boss.qi];
+  const order = shuffle(q.o.map((t, i) => ({t, i})));
+  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">The Sphinx · riddle ${boss.phase + 1} of 3</p><h2 id="bossTitle">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
+    <div class="hp" aria-label="Riddles answered">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "gone" : ""}"></i>`).join("")}</div>
+    ${intro ? `<p><i>${esc(intro)}</i></p>` : ""}
+    <p class="muted">Question ${boss.qi + 1} of 3 · answer 2 of 3 correctly to pass this riddle</p>
+    <p style="font-size:1.15rem;font-weight:700">${esc(q.q)}</p>
+    <div class="choice">${order.map(x => `<button type="button" data-ans="${x.i}">${esc(x.t)}</button>`).join("")}</div>
+    <div id="bossMsg" aria-live="polite"></div>`;
+  $$("#bossBody [data-ans]").forEach(b => b.addEventListener("click", () => answer(Number(b.dataset.ans), b)));
+  openDlg("bossDlg");
+}
+function answer(i, btn){
+  const q = boss.set[boss.qi], ok = i === q.a;
+  $$("#bossBody [data-ans]").forEach(b => { b.disabled = true; if (Number(b.dataset.ans) === q.a) b.classList.add("right"); });
+  if (!ok) btn.classList.add("wrong");
+  if (ok) boss.right++; Snd.sting(ok);
+  const hint = !ok && T[q.prop] ? ` Look again at “${esc(DATA.props[q.prop]?.label || T[q.prop].t)}” on the stage.` : "";
+  $("#bossMsg").innerHTML = `<p class="banner ${ok ? "ok" : "warn"}">${ok ? "Correct." : "Not quite."} ${esc(q.why)}${hint} <span class="muted">(Source: ${esc(q.src)})</span></p><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="bossNext">Continue</button></div>`;
+  $("#bossNext").addEventListener("click", advance); $("#bossNext").focus();
+}
+function advance(){
+  boss.qi++;
+  if (boss.qi < 3) { renderBoss(""); return; }
+  if (boss.right >= 2) {
+    boss.phase++; G.boss.phase = boss.phase; save(); World3D?.hurtSphinx(boss.phase);
+    if (boss.phase >= PHASES.length) { win(); return; }
+    sm(boss.phase === 1 ? "That's one riddle. Standby for the next…" : "Two down. One riddle left. Steady…");
+    nextPhase(false);
+  } else {
+    sm("The Sphinx waits. No harm done. Review the props she named, then try that riddle again.");
+    $("#bossBody").insertAdjacentHTML("beforeend", `<p class="banner warn">You answered ${boss.right} of 3. Try this riddle again; the questions will shuffle.</p><div class="row"><button class="btn primary" type="button" id="bossRetry">Try again</button><button class="btn" type="button" data-close>Review the props first</button></div>`);
+    $("#bossRetry").addEventListener("click", () => nextPhase(false));
+  }
+}
+function win(){
+  G.fragment = true; G.boss.phase = 3; save(); renderMissions(); Snd.boss(false); Snd.victory();
+  $("#bossDlg").close(); World3D?.winSequence();
+  sm("Lights up. You've recovered the first fragment of the ghost light. Beautiful work, Dramaturg.");
+  setTimeout(() => openDlg("winDlg"), PREFS.motion ? 200 : 2600);
+}
+
+/* ---------- panels & keyboard ---------- */
+function openDlg(id){ World3D?.releaseLook(); paused = true; tick(); const d = $("#" + id); if (!d.open) d.showModal(); }
+function closeAll(){ $$("dialog[open]").forEach(d => d.close()); }
+$$("dialog").forEach(d => d.addEventListener("close", () => { if (!$$("dialog[open]").length) { paused = false; lastTick = Date.now(); renderMissions(); } }));
+function openPanel(name){
+  if (name === "list") { renderList(); openDlg("listDlg"); }
+  if (name === "book") { renderBook(); openDlg("bookDlg"); }
+  if (name === "cue") { renderCue(); openDlg("cueDlg"); }
+  if (name === "pause") { renderPause(); openDlg("pauseDlg"); }
+}
+function setLens(on){
+  G.lensUsed ||= on; save(); document.body.classList.toggle("lens-on", on); $("#lensBtn").setAttribute("aria-pressed", String(on));
+  $("#lensBtn").firstChild.textContent = on ? "Lens: on" : "Lens";
+  World3D?.setLens(on); renderMissions();
+  if (on) sm("You're facing the house. These are the forces shaping Athens while these plays premiered. Examine them, then call your cues.");
+}
+$("#lensBtn").addEventListener("click", () => setLens(!document.body.classList.contains("lens-on")));
+addEventListener("keydown", e => {
+  if ($$("dialog[open]").length || /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "l") setLens(!document.body.classList.contains("lens-on"));
+  if (k === "j") openPanel("book"); if (k === "c") openPanel("cue"); if (k === "t") openPanel("list");
+  if (k === "p" || k === "escape") openPanel("pause");
+  if (k === "e" || k === "enter") World3D?.interact();
+});
+function renderPause(){
+  const m = missionState();
+  $("#pauseSummary").textContent = `${examined().length} props examined · ${notesDone().length} notes · ${G.cues.length} cues · ${m.m4 ? "fragment recovered" : "fragment not yet recovered"}. Everything is saved.`;
+  $("#optFov").value = PREFS.fov; $("#fovVal").textContent = PREFS.fov + "°"; $("#optSpeed").value = PREFS.speed; $("#speedVal").textContent = PREFS.speed + " m/s";
+  $("#optSens").value = PREFS.sens; $("#optClickMove").checked = PREFS.clickMove; $("#optShadows").checked = PREFS.shadows; $("#optCaptions").checked = PREFS.captions; $("#optVoice").checked = PREFS.voice;
+}
+$("#pauseDlg").addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "optFov") { PREFS.fov = Number(t.value); $("#fovVal").textContent = PREFS.fov + "°"; }
+  if (t.id === "optSpeed") { PREFS.speed = Number(t.value); $("#speedVal").textContent = PREFS.speed + " m/s"; }
+  if (t.id === "optSens") PREFS.sens = Number(t.value);
+  if (t.id === "optClickMove") PREFS.clickMove = t.checked;
+  if (t.id === "optShadows") PREFS.shadows = t.checked;
+  if (t.id === "optCaptions") PREFS.captions = t.checked;
+  if (t.id === "optVoice") PREFS.voice = t.checked;
+  savePrefs(); World3D?.applyPrefs();
+});
+
+/* ---------- sound: Greek underscore that grows with your progress, boss cue, ambience ---------- */
+const Snd = (() => {
+  let ctx, music, amb, noise, timer, step = 0, next = 0, bossOn = false, ambNodes = [];
+  const DOR = [0,2,3,5,7,9,10], PHR = [0,1,3,5,7,8,10];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init(){ if (ctx) return true; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); music = ctx.createGain(); amb = ctx.createGain(); music.connect(ctx.destination); amb.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return true; } catch(_) { return false; } }
+  function tone(t, m, dur, o = {}){ const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = o.type || "sine"; osc.frequency.value = mtof(m);
+    let out = osc; if (o.cut) { const f = ctx.createBiquadFilter(); f.frequency.value = o.cut; out.connect(f); out = f; } out.connect(g).connect(o.bus || music);
+    const pk = o.g ?? 0.06, a = o.a ?? 0.01; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + a);
+    if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, t + a + dur); else { g.gain.setValueAtTime(pk, t + Math.max(a, dur)); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a, dur) + 0.6); }
+    osc.start(t); osc.stop(t + dur + 0.8); }
+  function thump(t, acc){ tone(t, 38, 0.2, {g: acc ? 0.22 : 0.13, a:0.003, pluck:true}); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.frequency.value = 900; s.connect(f).connect(g).connect(music); g.gain.setValueAtTime(acc ? 0.06 : 0.035, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); s.start(t, Math.random()); s.stop(t + 0.1); }
+  function loopNoise(freq, q, gain){ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain; s.connect(f).connect(g).connect(amb); s.start(); ambNodes.push(s); }
+  const deg = (sc, root, n) => root + sc[((n % 7) + 7) % 7] + 12 * Math.floor(n / 7);
+  function layerCount(){ return 1 + (examined().length >= 3 ? 1 : 0) + (examined().length >= 6 || G.fragment ? 1 : 0); }
+  function sched(){
+    const bpm = bossOn ? 126 : 84, spb = 60 / bpm / 2, sc = bossOn ? PHR : DOR, root = bossOn ? 50 : 52;
+    while (next < ctx.currentTime + 0.4) {
+      const s = step % 8, bar = Math.floor(step / 8), prog = [0, 3, 4, 0][bar % 4], L = bossOn ? 3 : layerCount();
+      if (PREFS.music) {
+        if (s === 0) [0, 4].forEach(c => tone(next, deg(sc, root, c) - 12, spb * 8, {type:"sawtooth", cut:700, g:0.028, a:0.6}));
+        if (L >= 2 && (bossOn ? true : [0, 3, 4, 6].includes(s))) thump(next, s === 0);
+        if (L >= 3 && Math.random() < (bossOn ? 0.75 : 0.55)) tone(next, deg(sc, root, prog + [0, 2, 4, 7][Math.floor(Math.random() * 4)]) + 12, 0.4, {type:"triangle", g:0.045, a:0.003, pluck:true});
+      }
+      next += spb; step++;
+    }
+  }
+  function sync(){
+    const on = PREFS.music || PREFS.ambience;
+    $("#soundBtn").textContent = on ? "Sound: on" : "Sound: off"; $("#soundBtn").setAttribute("aria-pressed", String(on));
+    if (!on) { if (ctx) ctx.suspend(); return; }
+    if (!init()) return; ctx.resume();
+    music.gain.value = PREFS.music ? PREFS.musicVol : 0; amb.gain.value = PREFS.ambience ? PREFS.ambVol * 1.6 : 0;
+    if (!ambNodes.length) { loopNoise(650, 0.9, 0.035); loopNoise(380, 0.7, 0.05); }
+    if (!timer) { next = ctx.currentTime + 0.1; timer = setInterval(sched, 120); }
+    caption();
+  }
+  function caption(extra){ if (!(PREFS.music || PREFS.ambience) || !PREFS.captions) return;
+    const what = bossOn ? "Boss cue: driving frame drums in a darker mode" : `Lyre-like plucking over an aulos-style drone, ${layerCount()} of 3 layers (an evocation; the real music is lost)`;
+    const el = $("#sm"); if (!el.hidden && !extra) return; el.hidden = false; el.innerHTML = `<span class="who">Sound</span>${esc(extra || "Music: " + what)}<span class="snd">Soundscape: open-air crowd and hillside wind</span>`; clearTimeout(smTimer); smTimer = setTimeout(() => { el.hidden = true; }, 5000); }
+  function sting(ok){ if (!ctx || !PREFS.music) return; const t = ctx.currentTime; (ok ? [0, 4, 7] : [0, 1]).forEach((n, i) => tone(t + i * 0.09, 64 + n, 0.35, {type:"triangle", g:0.06, pluck:true})); }
+  function victory(){ if (!ctx || !PREFS.music) return; const t = ctx.currentTime; [0, 4, 7, 12, 16].forEach((n, i) => tone(t + i * 0.12, 60 + n, 1.2, {type:"triangle", g:0.07, pluck:true})); caption("[victory fanfare]"); }
+  document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : (PREFS.music || PREFS.ambience) && ctx.resume(); });
+  return {sync, sting, victory, boss(on){ bossOn = on; caption(); }, layers(){ caption(); }};
+})();
+$("#soundBtn").addEventListener("click", () => { const on = !(PREFS.music || PREFS.ambience); PREFS.music = on; PREFS.ambience = on; savePrefs(); Snd.sync(); });
+
+/* ---------- 3D world (three.js, loaded separately so text mode works without it) ---------- */
+let World3D = null;
+async function start3D(){
+  let THREE;
+  try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"); }
+  catch(_) { textMode("The 3D engine couldn't load (your network may block it). You can play everything in text mode."); return; }
+  const canvas = $("#view"); let renderer;
+  try { renderer = new THREE.WebGLRenderer({canvas, antialias:true}); } catch(_) { textMode("This device can't show 3D graphics. You can play everything in text mode."); return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const sky = document.createElement("canvas"); sky.width = 2; sky.height = 256; const sg = sky.getContext("2d"), grd = sg.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, "#5f8fc4"); grd.addColorStop(0.6, "#b9cfe2"); grd.addColorStop(1, "#efe1c8"); sg.fillStyle = grd; sg.fillRect(0, 0, 2, 256);
+  const skyTex = new THREE.CanvasTexture(sky); skyTex.colorSpace = THREE.SRGBColorSpace; scene.background = skyTex;
+  scene.fog = new THREE.Fog(0xd9d6cc, 70, 240);
+  const camera = new THREE.PerspectiveCamera(PREFS.fov, innerWidth / innerHeight, 0.1, 600);
+  const hemi = new THREE.HemisphereLight(0xdfe8f5, 0x8a7656, 1.1); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-40, 60, 30); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, {left:-40, right:40, top:40, bottom:-40, near:1, far:160}); scene.add(sun);
+  const M = c => new THREE.MeshStandardMaterial({color:c, roughness:0.92, metalness:0, flatShading:true});
+  const add = (geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
+  /* ground, orchestra, altar */
+  const ground = add(new THREE.PlaneGeometry(500, 500), M(0xb49a6c), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+  const orch = add(new THREE.CircleGeometry(9.6, 48), M(0xd8c39a), 0, 0.02, 0, false); orch.rotation.x = -Math.PI / 2;
+  const ringStone = add(new THREE.RingGeometry(9.6, 10, 48), M(0xe8e1d2), 0, 0.03, 0, false); ringStone.rotation.x = -Math.PI / 2;
+  /* theatron: tiers of seats rising up the slope (annular sectors) */
+  const stone = M(0xe3dccb), stone2 = M(0xd4ccb8);
+  function sector(rIn, rOut, h, a0, a1, mat){
+    const s = new THREE.Shape(); s.absarc(0, 0, rOut, a0, a1, false); s.absarc(0, 0, rIn, a1, a0, true);
+    const g = new THREE.ExtrudeGeometry(s, {depth:h, bevelEnabled:false, curveSegments:28}); const m = add(g, mat, 0, 0, 0); m.rotation.x = -Math.PI / 2; return m; }
+  const A0 = Math.PI / 2 - 1.95, A1 = Math.PI / 2 + 1.95;
+  for (let i = 0; i < 16; i++) sector(10.2 + i * 1.05, 10.2 + (i + 1) * 1.05 + 0.02, 0.42 * (i + 1), A0, A1, i % 2 ? stone : stone2);
+  /* skene: stage building with three doors, side wings, columns */
+  const sk = M(0xcdb68e), dark = M(0x2a2018);
+  add(new THREE.BoxGeometry(22, 6, 4), sk, 0, 3, 15);
+  add(new THREE.BoxGeometry(4, 6.8, 6), sk, -12.5, 3.4, 14); add(new THREE.BoxGeometry(4, 6.8, 6), sk, 12.5, 3.4, 14);
+  add(new THREE.BoxGeometry(2.6, 4.2, 0.3), dark, 0, 2.1, 12.9); add(new THREE.BoxGeometry(1.8, 3.4, 0.3), dark, -6, 1.7, 12.9); add(new THREE.BoxGeometry(1.8, 3.4, 0.3), dark, 6, 1.7, 12.9);
+  for (let x = -9; x <= 9; x += 3) add(new THREE.CylinderGeometry(0.22, 0.26, 3.2, 10), M(0xeee7d8), x, 1.6, 12.3);
+  add(new THREE.BoxGeometry(20, 0.35, 1.2), M(0xeee7d8), 0, 3.35, 12.3);
+  /* the Acropolis and Parthenon on the skyline */
+  const rock = add(new THREE.DodecahedronGeometry(30, 0), M(0xa88c62), 0, 2, -95, false); rock.scale.set(2.3, 0.75, 1);
+  const pbase = add(new THREE.BoxGeometry(22, 1.2, 10), M(0xeee7d8), 0, 24.5, -92, false);
+  for (let i = 0; i < 9; i++) add(new THREE.CylinderGeometry(0.45, 0.5, 5, 8), M(0xf1ebdd), -10 + i * 2.5, 27.6, -88, false);
+  add(new THREE.BoxGeometry(23, 1.4, 10.5), M(0xeee7d8), 0, 30.7, -92, false);
+  const roof = add(new THREE.CylinderGeometry(0.1, 6.4, 3, 4, 1), M(0xe5dccb), 0, 32.9, -92, false); roof.rotation.y = Math.PI / 4; roof.scale.set(1.75, 0.55, 0.85);
+  /* olive trees */
+  const leaf = M(0x7d8a55), bark = M(0x6b5a44);
+  [[-26,-4],[-30,8],[26,-2],[31,9],[-22,22],[22,24],[-38,-14],[38,-12],[-14,30],[15,32]].forEach(([x, z]) => { add(new THREE.CylinderGeometry(0.25, 0.4, 2.4, 6), bark, x, 1.2, z); const c = add(new THREE.IcosahedronGeometry(2.1, 0), leaf, x, 3.4, z); c.scale.set(1.2, 0.75, 1.2); });
+  /* the ghost light at the centre of the orchestra */
+  add(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), M(0x6d655c), 0, 1.1, 0);
+  add(new THREE.CylinderGeometry(0.5, 0.6, 0.08, 16), M(0x6d655c), 0, 0.05, 0);
+  const bulbMat = new THREE.MeshStandardMaterial({color:0xffe3a3, emissive:0x000000, roughness:0.4});
+  const bulb = add(new THREE.SphereGeometry(0.18, 16, 12), bulbMat, 0, 2.35, 0);
+  const cage = add(new THREE.TorusGeometry(0.26, 0.015, 6, 20), M(0x8d8378), 0, 2.35, 0); cage.rotation.x = Math.PI / 2;
+  const ghost = new THREE.PointLight(0xffc56b, 0, 22, 1.6); ghost.position.set(0, 2.4, 0); scene.add(ghost);
+  /* props on pedestals around the orchestra */
+  const label = (text, color = "#f2b84b") => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d"); g.fillStyle = "rgba(10,9,8,.78)"; g.fillRect(0, 0, 512, 96);
+    g.strokeStyle = color; g.lineWidth = 6; g.strokeRect(3, 3, 506, 90); g.fillStyle = "#efe9df"; g.font = "bold 40px Atkinson Hyperlegible, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 256, 50, 490);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:true})); sp.scale.set(2.6, 0.49, 1);
+    sp.raycast = () => {};   // labels are decoration; sprites report false hits at distance 0, which blocked every click
+    sp.userData.tex = t; return sp; };
+  const sign = (text, color, w, h) => { const sp = label(text, color); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: sp.userData.tex, transparent: true, side: THREE.DoubleSide})); return m; };
+  const SHAPES = {
+    cart: () => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.55), M(0x8a5a32)); b.position.y = 0.3; g.add(b); [-0.32, 0.32].forEach(x => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 6, 14), M(0x4a3524)); w.position.set(x, 0.17, 0.3); g.add(w); const w2 = w.clone(); w2.position.z = -0.3; g.add(w2); }); return g; },
+    mask: (c) => { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12, 0, Math.PI), M(c)); f.position.y = 0.45; g.add(f); [-0.12, 0.12].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0x111111)); e.position.set(x, 0.55, 0.32); g.add(e); }); const m = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12, Math.PI), M(0x111111)); m.position.set(0, c === 0xe8c44a || c === 0xd9a04a ? 0.36 : 0.3, 0.33); m.rotation.z = c === 0xe8c44a || c === 0xd9a04a ? Math.PI : 0; g.add(m); return g; },
+    wreath: () => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 18), M(0x6f8f3e)); t.position.y = 0.4; t.rotation.x = Math.PI / 2.4; return t; },
+    helmet: () => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10, 0, Math.PI * 2, 0, Math.PI / 1.7), M(0xb88a3e)); h.position.y = 0.35; g.add(h); const c = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.25, 0.5), M(0x9e2f2a)); c.position.y = 0.72; g.add(c); return g; },
+    scroll: () => { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.8, 12), M(0xe9dcb8)); s.rotation.z = Math.PI / 2; s.position.y = 0.3; g.add(s); [-0.42, 0.42].forEach(x => { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 8), M(0x6b4a2a)); k.position.set(x, 0.3, 0); g.add(k); }); return g; },
+    token: () => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 18), M(0xc9a45a)); t.position.y = 0.3; t.rotation.x = Math.PI / 2; return t; }
+  };
+  const interactables = [], propObjs = {};
+  const total = TH.length;
+  TH.forEach((t, i) => {
+    const p = DATA.props[t.id] || {label: t.t, shape: "token"};
+    const a = Math.PI * 0.06 + (i / Math.max(1, total - 1)) * Math.PI * 0.88;   // an arc on the seating side, facing the player
+    const x = Math.cos(a) * 7.6, z = -Math.sin(a) * 7.6 + 1.2;
+    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 12), M(0xeee7d8)); ped.position.y = 0.55; ped.castShadow = ped.receiveShadow = true; g.add(ped);
+    const obj = (SHAPES[p.shape] || SHAPES.token)(p.color); obj.position.y = 1.1; g.add(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 6, 30), new THREE.MeshBasicMaterial({color:0xf2b84b})); glow.rotation.x = Math.PI / 2; glow.position.y = 1.13; g.add(glow);
+    const lab = label(p.label); lab.position.y = 2.55; g.add(lab);
+    g.userData = {id: t.id, kind: "t", glow, obj}; interactables.push(g); propObjs[t.id] = g;
+  });
+  /* world panels in the house (visible with the Lens) */
+  const housePanels = [];
+  WO.forEach((w, i) => {
+    const a = Math.PI / 2 - 1.2 + (i / Math.max(1, WO.length - 1)) * 2.4, r = 19;
+    const sp = sign(`${w.t} · ${w.d}`, "#64a3dc", 5.2, 0.98); sp.position.set(Math.cos(a) * r, 6.5 + (i % 2) * 1.4, -Math.sin(a) * r); sp.lookAt(0, sp.position.y, 6);
+    sp.visible = false; sp.userData = {id: w.id, kind: "w"}; scene.add(sp); housePanels.push(sp);
+  });
+  /* the Sphinx on the skene roof */
+  const sphinx = new THREE.Group(); const sand = M(0xc8a165);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 3.2), sand); body.position.set(0, 0.55, 0.3); sphinx.add(body);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), M(0xd8b47a)); head.position.set(0, 1.55, -1.25); sphinx.add(head);
+  const hood = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.2, 4), M(0x3d5c8a)); hood.position.set(0, 1.45, -1.05); hood.rotation.x = 0.25; sphinx.add(hood);
+  [-1, 1].forEach(s => { const wing = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.4, 2.4), M(0xb5894f)); wing.position.set(0.8 * s, 1.35, 0.4); wing.rotation.z = -0.55 * s; sphinx.add(wing); });
+  [-0.45, 0.45].forEach(x => { const paw = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 1), sand); paw.position.set(x, 0.15, -1.4); sphinx.add(paw); });
+  const eyes = [-0.2, 0.2].map(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({color:0xf2b84b})); e.position.set(x, 1.62, -1.82); sphinx.add(e); return e; });
+  sphinx.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  sphinx.position.set(0, 6.05, 15); sphinx.scale.setScalar(0.001); sphinx.visible = false; sphinx.userData = {kind: "boss"}; scene.add(sphinx);
+  const fragment = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), new THREE.MeshStandardMaterial({color:0xffd27a, emissive:0xf2b84b, emissiveIntensity:1.2})); fragment.visible = false; scene.add(fragment);
+  let sphinxTarget = 0;
+
+  /* player */
+  let yaw = 0, pitch = 0; const pos = new THREE.Vector3(0, 1.7, 8.5); let walkTarget = null;
+  const keys = {}; addEventListener("keydown", e => { keys[e.code] = true; }); addEventListener("keyup", e => { keys[e.code] = false; });
+  const touchMove = {}; $$("#touch [data-move]").forEach(b => { const k = b.dataset.move; b.addEventListener("pointerdown", e => { e.preventDefault(); touchMove[k] = true; }); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => { touchMove[k] = false; })); });
+  let locked = false, dragging = false, dragMoved = 0, lastX = 0, lastY = 0, mouseX = null, mouseY = null;
+  canvas.addEventListener("mousemove", e => { mouseX = e.clientX; mouseY = e.clientY; });
+  canvas.addEventListener("mouseleave", () => { mouseX = mouseY = null; });
+  document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === canvas; $("#crosshair").hidden = !locked; });
+  document.addEventListener("mousemove", e => { if (!locked) return; yaw -= e.movementX * 0.0022 * PREFS.sens; pitch -= e.movementY * 0.0022 * PREFS.sens; pitch = Math.max(-1.2, Math.min(1.2, pitch)); });
+  canvas.addEventListener("pointerdown", e => { dragging = true; dragMoved = 0; lastX = e.clientX; lastY = e.clientY; });
+  addEventListener("pointermove", e => { if (!dragging || locked) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; dragMoved += Math.abs(dx) + Math.abs(dy); lastX = e.clientX; lastY = e.clientY;
+    yaw -= dx * 0.005 * PREFS.sens; pitch -= dy * 0.005 * PREFS.sens; pitch = Math.max(-1.2, Math.min(1.2, pitch)); });
+  addEventListener("pointerup", e => { if (!dragging) return; dragging = false; if (dragMoved < 6 && !locked) clickAt(e.clientX, e.clientY); });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(x, y){
+    ndc.set(x === undefined ? 0 : (x / innerWidth) * 2 - 1, y === undefined ? 0 : -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const list = [...interactables, ...housePanels.filter(p => p.visible), ...(sphinx.visible ? [sphinx] : []), ...(fragment.visible ? [fragment] : [])];
+    const hits = ray.intersectObjects(list, true);
+    for (const h of hits) { let o = h.object; while (o && !o.userData.kind && o.parent) o = o.parent; if (o?.userData.kind && (o.userData.kind === "w" || h.distance < 24)) return {o, d: h.distance}; }   // anything visible across the orchestra can be examined
+    return null;
+  }
+  function activate(o){ const k = o.userData.kind; if (k === "t" || k === "w") openCard(o.userData.id); if (k === "boss") startBoss(); if (k === "frag") collectFragment(); }
+  function clickAt(x, y){
+    const hit = pick(x, y); if (hit) { activate(hit.o); return; }
+    if (PREFS.clickMove) { const h = ray.intersectObject(ground)[0] || ray.intersectObject(orch)[0]; if (h) walkTarget = h.point.clone(); }
+    else if (!locked && matchMedia("(pointer:fine)").matches && !PREFS.motion) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch(_){} }
+  }
+  function collectFragment(){ fragment.visible = false; ghost.intensity = 14; bulbMat.emissive.setHex(0xffb84d); bulbMat.emissiveIntensity = 2.2; }
+  function clampPos(p){
+    const r = Math.hypot(p.x, p.z);
+    if (p.z < 2.5 && r > 9.7) { p.x *= 9.7 / r; p.z *= 9.7 / r; }      // seats rise beyond the orchestra
+    p.x = Math.max(-11, Math.min(11, p.x)); p.z = Math.min(11.8, Math.max(-9.7, p.z));
+    for (const g of interactables) { const dx = p.x - g.position.x, dz = p.z - g.position.z, d = Math.hypot(dx, dz); if (d < 0.9) { p.x = g.position.x + dx / d * 0.9; p.z = g.position.z + dz / d * 0.9; } }
+    const dc = Math.hypot(p.x, p.z); if (dc < 0.8) { p.x = p.x / (dc || 1) * 0.8; p.z = p.z / (dc || 1) * 0.8; }
+  }
+  let t0 = performance.now(), hot = null;
+  function frame(now){
+    const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+    const blocked = $$("dialog[open]").length > 0;
+    if (!blocked) {
+      const f = (keys.KeyW || keys.ArrowUp || touchMove.f ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touchMove.b ? 1 : 0);
+      const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+      const turn = (keys.ArrowLeft || touchMove.tl ? 1 : 0) - (keys.ArrowRight || touchMove.tr ? 1 : 0); yaw += turn * 1.8 * dt;
+      const sp = PREFS.speed * dt, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+      if (f || s) { walkTarget = null; pos.x += (fx * f + Math.cos(yaw) * s) * sp; pos.z += (fz * f - Math.sin(yaw) * s) * sp; }   // right vector = (cos yaw, -sin yaw)
+      if (walkTarget) { const dx = walkTarget.x - pos.x, dz = walkTarget.z - pos.z, d = Math.hypot(dx, dz); if (d < 0.2) walkTarget = null; else { pos.x += dx / d * Math.min(sp, d); pos.z += dz / d * Math.min(sp, d); yaw = Math.atan2(-dx, -dz); } }
+      clampPos(pos);
+    }
+    camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, "YXZ");
+    /* glow on props not yet examined */
+    const pulse = PREFS.motion ? 1 : 0.65 + 0.35 * Math.sin(now / 420);
+    interactables.forEach(g => { const seen = !!S.visited[g.userData.id]; g.userData.glow.material.color.setHex(seen ? 0x6c6458 : 0xf2b84b); g.userData.glow.scale.setScalar(seen ? 1 : pulse * 0.15 + 0.92); if (!PREFS.motion) g.userData.obj.rotation.y += dt * (seen ? 0.15 : 0.5); });
+    /* sphinx */
+    const sc = sphinx.scale.x + (sphinxTarget - sphinx.scale.x) * Math.min(1, dt * (PREFS.motion ? 60 : 2)); sphinx.scale.setScalar(Math.max(0.001, sc)); sphinx.visible = sc > 0.01;
+    if (sphinx.visible && !PREFS.motion) sphinx.position.y = 6.05 + Math.sin(now / 900) * 0.05;
+    if (fragment.visible) { fragment.rotation.y += dt * 1.5; if (fragment.position.y > 2.9) fragment.position.y -= dt * (PREFS.motion ? 99 : 1.6); }
+    /* what's under the crosshair */
+    const useMouse = !locked && mouseX !== null && matchMedia("(pointer:fine)").matches;
+    const h = blocked ? null : (useMouse ? pick(mouseX, mouseY) : pick());
+    hot = h?.o || null; $("#crosshair").classList.toggle("hot", !!hot);
+    const hint = $("#hint");
+    if (hot && !blocked) { const k = hot.userData.kind; hint.hidden = false; hint.textContent = k === "boss" ? "Press E to answer the Sphinx" : k === "frag" ? "Press E to take the fragment" : `Press E to examine: ${(k === "t" ? DATA.props[hot.userData.id]?.label : W[hot.userData.id]?.t) || ""}`; } else hint.hidden = true;
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  function applyPrefs(){ camera.fov = PREFS.fov; camera.updateProjectionMatrix(); renderer.shadowMap.enabled = !!PREFS.shadows; sun.castShadow = !!PREFS.shadows; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+  applyPrefs();
+  World3D = {
+    interact(){ if (hot) activate(hot); else if (!locked) sm("Point the circle at a glowing prop, or open Things in this room (T)."); },
+    releaseLook(){ if (document.pointerLockElement) document.exitPointerLock(); },
+    setLens(on){ housePanels.forEach(p => { p.visible = on; }); scene.fog.color.setHex(on ? 0x9fb9d6 : 0xd9d6cc); hemi.color.setHex(on ? 0xc9dcf5 : 0xdfe8f5); if (on) { yaw = 0; pitch = 0.18; } },
+    revealSphinx(){ sphinxTarget = 2.2; sphinx.visible = true; },
+    hurtSphinx(n){ eyes.forEach(e => e.material.color.setHex(n >= 2 ? 0x6c6458 : 0xe5615a)); sphinxTarget = 2.2 - n * 0.4; },
+    winSequence(){ sphinxTarget = 0; fragment.visible = true; fragment.position.set(0, 7, 4); fragment.userData = {kind: "frag"}; setTimeout(() => { fragment.position.set(0, 2.9, 0); fragment.visible = false; collectFragment(); }, PREFS.motion ? 100 : 2400); },
+    applyPrefs,
+    /* test hook: where each prop appears on screen, and what a click there would pick */
+    _debug(){ return interactables.map(g => { const v = g.position.clone(); v.y = 0.9; v.project(camera); return {id: g.userData.id, x: Math.round((v.x + 1) / 2 * innerWidth), y: Math.round((1 - v.y) / 2 * innerHeight), dist: +camera.position.distanceTo(g.position).toFixed(1)}; }); },
+    _pickAt(x, y){ const h = pick(x, y); return h ? {id: h.o.userData.id, kind: h.o.userData.kind, d: +h.d.toFixed(1)} : null; },
+    _look(y, p, x, z){ yaw = y; pitch = p; if (x !== undefined) { pos.x = x; pos.z = z; } }
+  };
+  if (missionState().bossReady && !G.fragment) World3D.revealSphinx();
+  if (G.fragment) collectFragment();
+  requestAnimationFrame(frame);
+}
+function textMode(reason){
+  $("#view").style.background = "radial-gradient(ellipse at 50% 30%, #3a2b1a, #100f0e 70%)";
+  $("#crosshair").hidden = true; $("#touch").style.display = "none";
+  if (reason) sm(reason);
+  openPanel("list");
+}
+
+/* ---------- start ---------- */
+function begin(mode){
+  $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); renderMissions();
+  if (PREFS.music || PREFS.ambience) Snd.sync(); else $("#soundBtn").textContent = "Sound: off";
+  if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? "Welcome back. The ghost light is lit here. Explore as long as you like." : "This is your Stage Manager. Places, please. You're in the Theatre of Dionysus in Athens, and the ghost light is out here too. Examine the glowing props around the orchestra. Click the view to look around, or drag. Standby to explore… Go."), 600); }
+  else { textMode(); sm("Text mode. Open each prop from this list, write your notes, use the Lens, call your cues, then answer the Sphinx."); }
+}
+if (eraOff || !TH.length) {
+  $("#startMsg").innerHTML = `<p class="banner warn">Your instructor hasn't included Classical Greece in this course, so this room is closed. Head back to the Archive.</p>`;
+  $("#enter3d").disabled = true; $("#enterText").disabled = true;
+} else if (G.fragment) $("#startMsg").innerHTML = `<p class="banner ok">You've already recovered this fragment. Come back in to explore or review.</p>`;
+$("#enter3d").addEventListener("click", () => begin("3d"));
+$("#enterText").addEventListener("click", () => begin("text"));
+$("#startDlg").addEventListener("cancel", e => e.preventDefault());
+$("#startDlg").showModal();
+</script>
+</body>
+</html>

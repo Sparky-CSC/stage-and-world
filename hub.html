@@ -124,8 +124,9 @@ legend{font-size:1.12rem;font-weight:700;margin-bottom:6px;padding:0}
   <p class="status" id="status" aria-live="polite"></p>
   <div class="meter"><label for="frags" class="sr-only">Fragments recovered</label><progress id="frags" max="12" value="0"></progress><span id="fragsTxt"></span></div>
   <p class="def"><b>Blackout (theatre):</b> the moment every stage light goes out at once. In this game, the Blackout stands for forgetting.</p>
-  <div class="top-links"><button class="btn primary" type="button" id="go3d">Walk onto the stage (3D)</button><a class="btn" href="./">Back to the Archive</a></div>
+  <div class="top-links"><button class="btn primary" type="button" id="go3d">Walk onto the stage (3D)</button><button class="btn" type="button" id="soundBtn" aria-pressed="false">Sound: off</button><a class="btn" href="./">Back to the Archive</a></div>
   <p class="def" id="go3dNote"></p>
+  <p class="def" id="sm" aria-live="polite" hidden></p>
 </div></header>
 <main id="main" class="wrap">
   <p id="smLine" class="banner ok" aria-live="polite" hidden></p>
@@ -160,7 +161,7 @@ function readJSON(fn){ try { return fn(); } catch(_) { return null; } }
 const LEVEL_NAMES = {guided:"Guided", standard:"Standard", challenge:"Challenge"};
 
 /* ---------- look (same preferences as the rooms) ---------- */
-const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:matchMedia("(prefers-reduced-motion: reduce)").matches}, readJSON(() => JSON.parse(localStorage.getItem(KEY + ".prefs") || "{}")) || {});
+const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:matchMedia("(prefers-reduced-motion: reduce)").matches, musicVol:0.5, ambVol:0.5, captions:true}, readJSON(() => JSON.parse(localStorage.getItem(KEY + ".prefs") || "{}")) || {});
 (function applyLook(){ const r = document.documentElement; if (PREFS.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", PREFS.theme);
   r.style.fontSize = (16 * PREFS.size) + "px"; r.classList.toggle("plain-display", !!PREFS.plain); })();
 
@@ -203,7 +204,7 @@ function status(){
 
 /* ---------- render the Hub (text mode) ---------- */
 /* 3D stage hooks: no-ops until the stage is opened (text mode needs none of them) */
-const H3D = {finaleStart(){}, roundWon(){}, nudge(){}, win(){}, finaleEnd(){}, refresh(){}};
+const H3D = {finaleStart(){ HUB_LAYERS = 1; Snd.layers(); }, roundWon(n){ HUB_LAYERS = Math.min(3, 1 + n); Snd.layers(); }, nudge(ok){ Snd.sting(ok); }, win(){ HUB_LAYERS = 3; Snd.victory(); }, finaleEnd(){}, refresh(){}};   /* text mode: sound only; the 3D stage replaces these with sound plus light */
 function render(){
   H3D.refresh();
   const st = status(), f = S.game.finale || {};
@@ -456,6 +457,7 @@ $("#endDlg").addEventListener("close", () => { $("[data-fin]")?.focus(); });
     <button class="btn" type="button" id="fin3d">The Blackout</button>
     <button class="btn" type="button" id="leave3d">Text mode</button>
     <a class="btn" href="./">Archive</a>
+    <button class="btn" type="button" id="sound3d" aria-pressed="false">Sound: off</button>
     <span class="st" id="st3d" aria-live="polite"></span>
   </div>
   <div class="prompt3d" id="prompt3d" role="dialog" aria-labelledby="promptTxt" hidden><p id="promptTxt"></p><div class="row"><a class="btn primary" id="promptGo" href="#">Enter</a><button class="btn" type="button" id="promptStay">Stay</button></div></div>
@@ -546,10 +548,10 @@ async function open3D(){
   let dark = 0, darkTarget = 0;
   Object.assign(H3D, {
     refresh(){ if (H) paint(); },
-    finaleStart(){ if (!H) return; darkTarget = 1; doors.forEach(g => g.userData.relit = 0); caption("The dark rolls in from the wings."); },
-    roundWon(n, total){ if (!H) return; const upTo = Math.round(doors.length * n / total); doors.forEach((g, k) => { if (k < upTo) g.userData.relit = 1; }); darkTarget = Math.max(0.2, 1 - n / total); caption("The curtain rushes open."); },
-    nudge(ok){ if (!H) return; darkTarget = Math.max(0, Math.min(1, darkTarget + (ok ? -0.05 : 0.05))); },
-    win(){ if (!H) return; darkTarget = 0; doors.forEach(g => g.userData.relit = 1); caption("The lights come back up on every door."); },
+    finaleStart(){ HUB_LAYERS = 1; Snd.layers(); if (!H) return; darkTarget = 1; doors.forEach(g => g.userData.relit = 0); caption("The dark rolls in from the wings."); },
+    roundWon(n, total){ HUB_LAYERS = Math.min(3, 1 + n); Snd.layers(); if (!H) return; const upTo = Math.round(doors.length * n / total); doors.forEach((g, k) => { if (k < upTo) g.userData.relit = 1; }); darkTarget = Math.max(0.2, 1 - n / total); caption("The curtain rushes open."); },
+    nudge(ok){ Snd.sting(ok); if (!H) return; darkTarget = Math.max(0, Math.min(1, darkTarget + (ok ? -0.05 : 0.05))); },
+    win(){ HUB_LAYERS = 3; Snd.victory(); if (!H) return; darkTarget = 0; doors.forEach(g => g.userData.relit = 1); caption("The lights come back up on every door."); },
     finaleEnd(){ if (!H) return; if (!(S.game.finale || {}).won) { darkTarget = 0; doors.forEach(g => g.userData.relit = 1); } },
     _doors(){ sync(); return doors.map(g => { const v = new THREE.Vector3(); g.userData.hit.getWorldPosition(v); v.project(camera); return {id: g.userData.id, x: Math.round((v.x + 1) / 2 * innerWidth), y: Math.round((1 - v.y) / 2 * innerHeight)}; }); },
     _pickAt(x, y){ const d = pickAt(x, y); return d ? d.userData.id : null; }
@@ -571,7 +573,8 @@ async function open3D(){
     sync(); renderer.render(scene, camera); requestAnimationFrame(frame); }
   requestAnimationFrame(frame);
   addEventListener("resize", () => { if (!H) return; renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
-  $("#leave3d").onclick = () => { H.stop = true; H = null; $("#stage3d").classList.remove("on"); document.body.style.overflow = ""; renderer.dispose(); $("#go3d").focus(); };
+  $("#leave3d").onclick = () => { if (PREFS.music || PREFS.ambience) $("#soundBtn").click();   /* leaving 3D stops the sound (WCAG 1.4.2) */
+    H.stop = true; H = null; $("#stage3d").classList.remove("on"); document.body.style.overflow = ""; renderer.dispose(); $("#go3d").focus(); };
   $("#doors3d").focus();
 }
 $("#go3d").addEventListener("click", open3D);
@@ -579,6 +582,65 @@ $("#go3d").addEventListener("click", open3D);
 $("#doors3d").addEventListener("click", () => { $("#doorsBody").innerHTML = $("#acts").innerHTML; const d = $("#doorsDlg"); d.showModal(); $("#doorsTitle").focus(); });
 $("#doorsDlg").addEventListener("close", () => $("#doors3d").focus());
 $("#fin3d").addEventListener("click", () => startFinale());
+
+/* ---------- sound: the rooms' own engine (copied in at build time), driven by the finale ---------- */
+PREFS.music = false; PREFS.ambience = false;   /* the Hub never starts with sound, whatever a room left on */
+const savePrefs = () => {};                     /* switching sound here doesn't change the rooms' saved choice */
+let HUB_LAYERS = 1, smTimer;
+const CFG = {music: {mode: "dorian", root: 50, bpm: 76, chord: [0, 4], padMoves: true, pad: {type: "sine", g: 0.026, a: 1.2}, drum: [0, 4], lead: {type: "triangle", g: 0.03, a: 0.02}, leadLen: 0.5,
+  bossMode: "aeolian", bossRoot: 45, bossBpm: 96, label: "The ghost light theme (an evocation)", bossLabel: "The ghost light theme", place: "an empty stage after the show", amb: [[60, 0.3, 0.012]]}};
+const examined = () => ({length: HUB_LAYERS >= 3 ? 6 : HUB_LAYERS >= 2 ? 3 : 0}), G = {fragment: false};   /* the engine's layer rule, fed by the finale */
+const Snd = (() => {
+  let ctx, music, amb, noise, timer, step = 0, next = 0, bossOn = false, ambNodes = [];
+  const MODES = {ionian:[0,2,4,5,7,9,11], dorian:[0,2,3,5,7,9,10], phrygian:[0,1,3,5,7,8,10], mixolydian:[0,2,4,5,7,9,10], aeolian:[0,2,3,5,7,8,10], harmonic:[0,2,3,5,7,8,11]};
+  const MU = CFG.music;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init(){ if (ctx) return true; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); music = ctx.createGain(); amb = ctx.createGain(); music.connect(ctx.destination); amb.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return true; } catch(_) { return false; } }
+  function tone(t, m, dur, o = {}){ const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = o.type || "sine"; osc.frequency.value = mtof(m);
+    let out = osc; if (o.cut) { const f = ctx.createBiquadFilter(); f.frequency.value = o.cut; out.connect(f); out = f; } out.connect(g).connect(o.bus || music);
+    const pk = o.g ?? 0.06, a = o.a ?? 0.01; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + a);
+    if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, t + a + dur); else { g.gain.setValueAtTime(pk, t + Math.max(a, dur)); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a, dur) + 0.6); }
+    osc.start(t); osc.stop(t + dur + 0.8); }
+  function thump(t, acc){ tone(t, 38, 0.2, {g: acc ? 0.22 : 0.13, a:0.003, pluck:true}); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.frequency.value = 900; s.connect(f).connect(g).connect(music); g.gain.setValueAtTime(acc ? 0.06 : 0.035, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); s.start(t, Math.random()); s.stop(t + 0.1); }
+  function loopNoise(freq, q, gain){ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain; s.connect(f).connect(g).connect(amb); s.start(); ambNodes.push(s); }
+  const deg = (sc, root, n) => root + sc[((n % 7) + 7) % 7] + 12 * Math.floor(n / 7);
+  function layerCount(){ return 1 + (examined().length >= 3 ? 1 : 0) + (examined().length >= 6 || G.fragment ? 1 : 0); }
+  function sched(){
+    const bpm = bossOn ? MU.bossBpm : MU.bpm, spb = 60 / bpm / 2, sc = MODES[bossOn ? MU.bossMode : MU.mode], root = bossOn ? MU.bossRoot : MU.root;
+    while (next < ctx.currentTime + 0.4) {
+      const s = step % 8, bar = Math.floor(step / 8), prog = [0, 3, 4, 0][bar % 4], L = bossOn ? 3 : layerCount();
+      if (PREFS.music) {
+        if (s === 0) MU.chord.forEach(c => tone(next, deg(sc, root, c + (MU.padMoves ? prog : 0)) - 12, spb * 8, MU.pad));
+        if (L >= 2 && (bossOn ? true : MU.drum.includes(s))) thump(next, s === 0);
+        if (L >= 3 && Math.random() < (bossOn ? 0.75 : 0.55)) tone(next, deg(sc, root, prog + [0, 2, 4, 7][Math.floor(Math.random() * 4)]) + 12, MU.leadLen || 0.4, MU.lead);
+      }
+      next += spb; step++;
+    }
+  }
+  function sync(){
+    const on = PREFS.music || PREFS.ambience;
+    $("#soundBtn").textContent = on ? "Sound: on" : "Sound: off"; $("#soundBtn").setAttribute("aria-pressed", String(on));
+    if (!on) { if (ctx) ctx.suspend(); return; }
+    if (!init()) return; ctx.resume();
+    music.gain.value = PREFS.music ? PREFS.musicVol : 0; amb.gain.value = PREFS.ambience ? PREFS.ambVol * 1.6 : 0;
+    if (!ambNodes.length) MU.amb.forEach(([f, q, g]) => loopNoise(f, q, g));
+    if (!timer) { next = ctx.currentTime + 0.1; timer = setInterval(sched, 120); }
+    caption();
+  }
+  function caption(extra){ if (!(PREFS.music || PREFS.ambience) || !PREFS.captions) return;
+    const what = bossOn ? MU.bossLabel : `${MU.label}, ${layerCount()} of 3 layers`;
+    const el = $("#sm"); if (!el.hidden && !extra) return; el.hidden = false; el.innerHTML = `<span class="who">Sound</span>${esc(extra || "Music: " + what)}<span class="snd">Soundscape: ${esc(MU.place)}</span>`; clearTimeout(smTimer); smTimer = setTimeout(() => { el.hidden = true; }, 5000); }
+  function sting(ok){ if (!ctx || !PREFS.music) return; const t = ctx.currentTime; (ok ? [0, 4, 7] : [0, 1]).forEach((n, i) => tone(t + i * 0.09, 64 + n, 0.35, {type:"triangle", g:0.06, pluck:true})); }
+  function victory(){ if (!ctx || !PREFS.music) return; const t = ctx.currentTime; [0, 4, 7, 12, 16].forEach((n, i) => tone(t + i * 0.12, 60 + n, 1.2, {type:"triangle", g:0.07, pluck:true})); caption("[victory fanfare]"); }
+  document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : (PREFS.music || PREFS.ambience) && ctx.resume(); });
+  return {sync, sting, victory, boss(on){ bossOn = on; caption(); }, layers(){ caption(); }};
+})();
+$("#soundBtn").addEventListener("click", () => { const on = !(PREFS.music || PREFS.ambience); PREFS.music = on; PREFS.ambience = on; savePrefs(); Snd.sync(); });
+
+$("#sound3d").addEventListener("click", () => $("#soundBtn").click());
+$("#soundBtn").addEventListener("click", () => { const on = PREFS.music || PREFS.ambience; $("#sound3d").textContent = on ? "Sound: on" : "Sound: off"; $("#sound3d").setAttribute("aria-pressed", String(on)); });
+addEventListener("pagehide", () => { if (PREFS.music || PREFS.ambience) $("#soundBtn").click(); });
 </script>
 
 </body>

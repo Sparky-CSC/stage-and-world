@@ -72,7 +72,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.75);border-radius:50%;z-index:3;pointer-events:none}
 .crosshair.hot{border-color:#f2b84b;box-shadow:0 0 10px #f2b84b}
 .hint{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:rgba(16,15,14,.82);color:#efe9df;border:1px solid #f2b84b;border-radius:99px;padding:5px 14px;font-size:.88rem;z-index:3;pointer-events:none;white-space:nowrap}
-.sm{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 24px));background:rgba(10,9,8,.86);border:1px solid rgba(255,255,255,.2);border-left:4px solid #e5615a;border-radius:10px;padding:10px 14px;color:#efe9df;z-index:6;font-size:.95rem}
+.sm{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 24px));background:rgba(10,9,8,.86);border:1px solid rgba(255,255,255,.2);border-left:4px solid #e5615a;border-radius:10px;padding:10px 14px;color:#efe9df;z-index:6;font-size:.95rem;padding-right:46px}
+.sm-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(16,15,14,.9);color:#efe9df;font-size:1.1rem;line-height:1;cursor:pointer}
+.smlog{margin:0;padding-left:20px;display:grid;gap:4px;max-height:180px;overflow-y:auto;font-size:.9rem}
 .sm .who{display:block;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;color:#e5615a;text-transform:uppercase}
 .sm .snd{display:block;font-family:var(--font-mono);font-size:.7rem;color:#c9bfb2;margin-top:4px}
 .lens-on .lens-tint{opacity:1}
@@ -122,7 +124,8 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
 .list button{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit}
 .list button:hover{border-color:var(--gold)}
 .list .meta{display:block;font-size:.8rem;color:var(--muted)}
-.tag{font-family:var(--font-mono);font-size:.7rem;color:var(--ok)}
+.tag{font-family:var(--font-mono);font-size:.7rem;color:var(--ok);color:color-mix(in srgb,var(--ok) 80%,var(--ink))}   /* WCAG 1.4.3: plain --ok was 4.3:1 on light themes */
+:root:not([data-theme="contrast"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-color:var(--muted)!important;border-color:color-mix(in srgb,var(--ink) 50%,var(--bg))!important}   /* WCAG 1.4.11 */
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .opt input[type=range]{width:200px;accent-color:var(--gold)}
@@ -199,10 +202,14 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
     <div class="opt"><label for="optSens">Look sensitivity</label><input type="range" id="optSens" min="0.5" max="2" step="0.1"></div>
     <label class="opt"><input type="checkbox" id="optClickMove"> Click the floor to walk there</label>
     <label class="opt"><input type="checkbox" id="optKeys"> Single-key shortcuts (L, J, C, T, P, E)</label>
+    <label class="opt"><input type="checkbox" id="optMotion"> Reduce motion (props stop spinning; the mouse isn't captured)</label>
+    <label class="opt"><input type="checkbox" id="optSmHold"> Keep Stage Manager messages on screen until I close them</label>
     <label class="opt"><input type="checkbox" id="optShadows"> Shadows (turn off on slower computers)</label>
     <label class="opt"><input type="checkbox" id="optCaptions"> Captions for sound and narration</label>
     <label class="opt"><input type="checkbox" id="optVoice"> Stage Manager voice (when sound is on)</label>
   </div>
+  <h3 id="smLogTitle">Stage Manager log</h3>
+  <ol class="smlog" id="smLog" aria-labelledby="smLogTitle" reversed></ol>
   <div class="row"><button class="btn primary" type="button" data-close>Resume</button><a class="btn" href="./">Save and go to the Archive</a></div>
   <p class="muted" style="font-size:.86rem">Your progress saves automatically. Themes, text size and sound volume are set with Customize in the Archive and carry over here.</p>
 </div></dialog>
@@ -544,6 +551,43 @@ const SCENES = {
     };
   },
 
+  /* Postwar & Protest: a black-box studio with a pipe grid and audience risers on three sides; centre stage, a bare
+     country road with a single tree and a moon, after Waiting for Godot (1953). */
+  postwar({THREE, scene, add, M}){
+    const floor = add(new THREE.PlaneGeometry(30, 34), M(0x1c1c1e), 0, 0, 3, false); floor.rotation.x = -Math.PI / 2;
+    const black = M(0x111114), steel = M(0x3c3f46);
+    for (const s of [-1, 1]) add(new THREE.BoxGeometry(1, 13, 36), black, s * 15, 6.5, 3);
+    add(new THREE.BoxGeometry(30, 13, 1), black, 0, 6.5, 21); add(new THREE.BoxGeometry(30, 13, 1), black, 0, 6.5, -15);
+    /* pipe grid */
+    for (let x = -12; x <= 12; x += 4) add(new THREE.BoxGeometry(0.1, 0.1, 34), steel, x, 11, 3);
+    for (let z = -12; z <= 18; z += 5) add(new THREE.BoxGeometry(28, 0.1, 0.1), steel, 0, 11, z);
+    for (let k = 0; k < 10; k++) { const l = add(new THREE.CylinderGeometry(0.2, 0.28, 0.6, 10), M(0x0a0a0a), -9 + k * 2, 10.6, -3 + (k % 2) * 6); l.rotation.x = 0.6; }
+    /* audience risers on three sides */
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(1.4, 0.5 + k * 0.5, 22), M(0x2a2a30), s * (11 + k * 1.1), 0.25 + k * 0.25, 6);
+    for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(20, 0.5 + k * 0.5, 1.4), M(0x2a2a30), 0, 0.25 + k * 0.25, 15.5 + k * 1.1);
+    add(new THREE.BoxGeometry(19, 0.9, 1.6), steel, 0, 0.45, -1);   /* riser for the back row of props */
+    /* the playing area: a low platform, a country road, a tree and a moon */
+    add(new THREE.BoxGeometry(16, 0.6, 8), M(0x2e2a26), 0, 0.3, -9);
+    add(new THREE.BoxGeometry(3, 0.05, 8), M(0x5a4e40), -2, 0.63, -9);
+    const moon = add(new THREE.SphereGeometry(0.9, 20, 16), new THREE.MeshBasicMaterial({color: 0xf2ecd8}), 5, 9, -14, false);
+    /* the Endless Wait: a bare tree that will not bud, and a figure who never comes */
+    const wait = new THREE.Group(), bark = M(0x3b3128);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 4, 8), bark); trunk.position.y = 2; wait.add(trunk);
+    const limbs = [];
+    for (const [a, h, l] of [[0.7, 3, 1.6], [-0.8, 3.4, 1.4], [0.4, 3.9, 1.1], [-0.3, 2.5, 1.2]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, l, 6), bark); b.position.set(Math.sin(a) * l / 2, h + Math.cos(a) * l / 2 - 0.3, 0); b.rotation.z = -a; wait.add(b); limbs.push(b); }
+    const leaves = []; for (let k = 0; k < 4; k++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), M(0x5f8a4a)); lf.position.set(-0.9 + k * 0.6, 3.6 + (k % 2) * 0.5, 0.1); wait.add(lf); leaves.push(lf); }
+    const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45), M(0x6a6460)); stone.position.set(1.6, 0.35, 0.4); wait.add(stone);
+    wait.position.set(-1, 0.6, -8);
+    return {
+      floors: [floor], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
+      clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
+      propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+      houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 9.5 - row * 3.4, z: 20.4, lx: x, lz: 0}; },
+      boss: {group: wait, eyes: [], y: 0.6, size: 1, animate(now){ wait.rotation.y = Math.sin(now / 2600) * 0.08; leaves.forEach((l, k) => l.position.y += Math.sin(now / 700 + k) * 0.0008); moon.position.y = 9 + Math.sin(now / 5000) * 0.2; }}
+    };
+  },
+
   /* Rome: a stone theatre after the Theatre of Pompey (Brockett 1974, pp. 59–62): a semicircular cavea and orchestra,
      a raised stage (pulpitum) whose front lies on the orchestra's diameter, a tall columned scaenae frons,
      a temple of Venus at the top of the seating, and canvas awnings (vela). */
@@ -648,7 +692,7 @@ function recordSession(){ tick(); const m = Math.round(activeMs / 60000); if (m 
 setInterval(recordSession, 30000); addEventListener("pagehide", recordSession);
 
 /* ---------- student preferences (shared with the Archive's Customize) ---------- */
-const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:matchMedia("(prefers-reduced-motion: reduce)").matches, keys:true, stageName:"", music:false, ambience:false, musicVol:0.5, ambVol:0.5, captions:true,
+const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:matchMedia("(prefers-reduced-motion: reduce)").matches, keys:true, smHold:true, stageName:"", music:false, ambience:false, musicVol:0.5, ambVol:0.5, captions:true,
   fov:75, speed:3.5, sens:1, clickMove:false, shadows:false, voice:true}, readJSON(() => JSON.parse(localStorage.getItem(KEY + ".prefs") || "{}")) || {});
 function savePrefs(){ try { localStorage.setItem(KEY + ".prefs", JSON.stringify(PREFS)); } catch(_){} }
 (function applyLook(){ const r = document.documentElement; if (PREFS.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", PREFS.theme);
@@ -677,11 +721,18 @@ function renderMissions(){
 
 /* ---------- Stage Manager (captions + optional voice) ---------- */
 let smTimer;
+const smLog = [];   // every line this visit, so players can reread instructions (GAG "own pace"; XAG 116; APX "Total Recall")
 function sm(text, extra){
   const el = $("#sm"); el.hidden = false;   // Stage Manager lines are instructions, so they always show
-  el.innerHTML = `<span class="who">Stage Manager · on headset</span>${esc(text)}${extra ? `<span class="snd">${esc(extra)}</span>` : ""}`;
-  clearTimeout(smTimer); smTimer = setTimeout(() => { el.hidden = true; }, Math.max(6000, text.length * 70));
+  el.innerHTML = `<span class="who">Stage Manager · on headset</span>${esc(text)}${extra ? `<span class="snd">${esc(extra)}</span>` : ""}<button class="sm-x" type="button" aria-label="Dismiss message">×</button>`;
+  if (smLog[smLog.length - 1] !== text) { smLog.push(text); if (smLog.length > 30) smLog.shift(); }
+  clearTimeout(smTimer);
+  if (!PREFS.smHold) smTimer = setTimeout(() => { el.hidden = true; }, Math.max(6000, text.length * 70));   // smHold: stay until dismissed
   if ((PREFS.music || PREFS.ambience) && PREFS.voice) speak(text);
+}
+$("#sm").addEventListener("click", e => { if (e.target.closest(".sm-x")) { clearTimeout(smTimer); $("#sm").hidden = true; } });
+function renderSmLog(){
+  $("#smLog").innerHTML = smLog.length ? smLog.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("") : `<li class="muted">No messages yet.</li>`;   // newest first
 }
 function speak(text){
   if (SETTINGS.narration === "recorded") return;   // recorded audio files are added by the instructor in a later phase
@@ -862,6 +913,7 @@ function renderPause(){
   $("#pauseSummary").textContent = `${examined().length} props examined · ${notesDone().length} notes · ${G.cues.length} cues · ${m.m4 ? "fragment recovered" : "fragment not yet recovered"}. Everything is saved.`;
   $("#optFov").value = PREFS.fov; $("#fovVal").textContent = PREFS.fov + "°"; $("#optSpeed").value = PREFS.speed; $("#speedVal").textContent = PREFS.speed + " m/s";
   $("#optSens").value = PREFS.sens; $("#optClickMove").checked = PREFS.clickMove; $("#optKeys").checked = PREFS.keys; $("#optShadows").checked = PREFS.shadows; $("#optCaptions").checked = PREFS.captions; $("#optVoice").checked = PREFS.voice;
+  $("#optMotion").checked = !!PREFS.motion; $("#optSmHold").checked = !!PREFS.smHold; renderSmLog();
 }
 $("#pauseDlg").addEventListener("input", e => {
   const t = e.target;
@@ -873,6 +925,8 @@ $("#pauseDlg").addEventListener("input", e => {
   if (t.id === "optShadows") PREFS.shadows = t.checked;
   if (t.id === "optCaptions") PREFS.captions = t.checked;
   if (t.id === "optVoice") PREFS.voice = t.checked;
+  if (t.id === "optMotion") { PREFS.motion = t.checked; document.documentElement.classList.toggle("reduce-motion", PREFS.motion); }   // the 3D loop reads PREFS.motion every frame
+  if (t.id === "optSmHold") PREFS.smHold = t.checked;
   savePrefs(); World3D?.applyPrefs();
 });
 

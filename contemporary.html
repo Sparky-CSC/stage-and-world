@@ -659,11 +659,11 @@ const SCENES = {
     marq.position.set(0, 0, -7);
     let lit = 0;
     return { indoor: true,
-      floors: [stage, house], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
+      floors: [stage, house], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI, lensFrom: {x: 0, z: 8.5}, lensPitch: 0.32,
       clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
         const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } return [x, row ? 3 : -1, row ? 0 : 0.9]; },
-      houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 9.5 - row * 3.4, z: 20.4, lx: x, lz: 0}; },
+      houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 7.6 - row * 2.9, z: 20.4, lx: x, lz: 0}; },
       boss: {group: marq, eyes: [], y: 0, size: 1, animate(now){ bulbs.forEach((bl, k) => bl.material.color.setHex((k / bulbs.length) < lit || Math.sin(now / 300 + k) > 0.97 ? 0xffd87a : 0x3a3320)); },
         hurt(n){ lit = Math.min(1, n / 3); }, win(){ lit = 1; }}
     };
@@ -871,6 +871,7 @@ function linkedWorldHTML(e){ const ws = (DATA.worldLinked || []).filter(w => (e.
 function openCard(id){
   const e = ANY(id); if (!e) return; const isT = !!T[id];
   if (HILITE === id) HILITE = null;
+  if (G.cueMiss && G.cueMiss[id]) { delete G.cueMiss[id]; save(); }
   if (isT && !S.visited[id]) { S.visited[id] = new Date().toISOString(); save(); Snd.layers(); if (examined().length === NEED.examine) sm(CFG.sm.examined); }
   if (!isT) { G.lensSeen[id] = true; save(); }
   $("#cardBody").innerHTML = `<div class="dlg-top"><p class="eyebrow">${esc(e.d)} · ${esc(e.r)} · ${isT ? "On the stage" : "In the world"}</p><button class="x" type="button" data-close aria-label="Close">×</button></div>
@@ -920,12 +921,15 @@ document.addEventListener("click", e => {
   if (e.target.id === "mToggle") { $("#missions").classList.toggle("collapsed"); renderMissions(); return; }
   if (e.target.id === "callCue") {
     const t = $("#cueT").value, w = $("#cueW").value, msg = $("#cueMsg");
+    G.cueMiss ||= {};
+    if ((G.cueMiss[t] || 0) >= 2) { msg.innerHTML = `<p class="banner warn">Open “${esc(T[t].t)}” on the stage and reread “The world around it” before you call another cue for it.</p>`; return; }
     if (T[t].w.includes(w)) {
       if (!G.cues.some(c => c[0] === t && c[1] === w)) G.cues.push([t, w]);
       save(); Snd.sting(true); renderCue(); renderMissions();
-      $("#cueMsg").innerHTML = `<p class="banner ok">Cue lit: ${esc(T[t].t)} and ${esc(W[w].t)}. ${esc(T[t].ctx)}</p>`;
+      $("#cueMsg").innerHTML = `<div class="banner ok"><p><b>Cue lit:</b> ${esc(T[t].t)} (${esc(T[t].d)}) and ${esc(W[w].t)} (${esc(W[w].d)}).</p><p><b>In the world:</b> ${esc(W[w].desc)}</p><p><b>The link:</b> ${esc(T[t].ctx)}</p></div>`;
       if (missionState().bossReady) { sm(CFG.sm.bossReady); World3D?.revealSphinx(); }
-    } else { Snd.sting(false); msg.innerHTML = `<p class="banner warn">That cue doesn't fire. Reread the “world around it” on ${esc(T[t].t)}, then look again in the house.</p>`; }
+    } else { Snd.sting(false); G.cueMiss[t] = (G.cueMiss[t] || 0) + 1; save();
+      msg.innerHTML = G.cueMiss[t] >= 2 ? `<p class="banner warn">That cue doesn't fire either. Open “${esc(T[t].t)}” on the stage and reread “The world around it” before you try it again.</p>` : `<p class="banner warn">That cue doesn't fire. Reread the “world around it” on ${esc(T[t].t)}, then look again in the house.</p>`; }
   }
   const c = e.target.closest("[data-card]"); if (c) { closeAll(); openCard(c.dataset.card); }
   if (e.target.closest("[data-boss]")) { closeAll(); startBoss(); }
@@ -1169,7 +1173,7 @@ async function start3D(){
     const obj = (SHAPES[p.shape] || SHAPES.token)(p.color); obj.position.y = 1.1; g.add(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const glow = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 6, 30), new THREE.MeshBasicMaterial({color:0xf2b84b})); glow.rotation.x = Math.PI / 2; glow.position.y = 1.13; g.add(glow);
     const lab = label(p.label); lab.position.y = 2.55 + y; if (total > 15) lab.scale.set(1.9, 0.36, 1); else if (total > 9) lab.scale.set(2.2, 0.41, 1); g.add(lab);
-    g.userData = {id: t.id, kind: "t", glow, obj}; interactables.push(g); propObjs[t.id] = g;
+    g.userData = {id: t.id, kind: "t", glow, obj, lab}; interactables.push(g); propObjs[t.id] = g;
   });
   /* world panels in the house (visible with the Lens) */
   const housePanels = [];
@@ -1232,6 +1236,10 @@ async function start3D(){
       clampPos(pos);
     }
     camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, "YXZ");
+    /* labels: the three nearest props and the one in the circle; none while the Lens shows the world */
+    const lensOn = housePanels.length && housePanels[0].visible;
+    const near = interactables.map(g => [g, (g.position.x - pos.x) ** 2 + (g.position.z - pos.z) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
+    interactables.forEach(g => { g.userData.lab.visible = !lensOn && (near.includes(g) || g === hot || HILITE === g.userData.id); });
     /* glow on props not yet examined */
     const pulse = PREFS.motion ? 1 : 0.65 + 0.35 * Math.sin(now / 420);
     interactables.forEach(g => { const seen = !!S.visited[g.userData.id], hi = HILITE === g.userData.id; g.userData.glow.material.color.setHex(hi ? 0x6fc3ff : seen ? 0x6c6458 : 0xf2b84b); g.userData.glow.scale.setScalar(hi ? pulse * 0.35 + 1.1 : seen ? 1 : pulse * 0.15 + 0.92); if (!PREFS.motion) g.userData.obj.rotation.y += dt * (seen ? 0.15 : 0.5); });

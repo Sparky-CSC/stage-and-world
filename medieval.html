@@ -79,7 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .lens-tint{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(100,163,220,0) 45%,rgba(100,163,220,.28));box-shadow:inset 0 0 0 3px rgba(100,163,220,.6)}
 .touch{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:110px;z-index:5;display:none;grid-template-columns:repeat(3,52px);gap:6px}
 .touch button{height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(16,15,14,.7);color:#efe9df;font-size:1.2rem}
-@media (pointer:coarse){.touch{display:grid}.crosshair{display:none}}
+@media (pointer:coarse){.touch{display:grid;bottom:auto;top:42%}.crosshair{display:none}}
 @media (max-height:560px),(max-width:640px){.missions{top:58px;font-size:.76rem;padding:6px 10px;max-width:250px}.sm{font-size:.84rem;padding:7px 11px}.brand{font-size:1.05rem}.hbtn{padding:5px 8px;font-size:.78rem}.hbtn kbd{display:none}}
 .missions.collapsed ol{display:none}
 .missions h2 button{all:unset;cursor:pointer;color:inherit}
@@ -847,9 +847,12 @@ function textMode(reason){
   openPanel("list");
 }
 
+/* keep the mission list below the HUD, however much the HUD wraps */
+function placeMissions(){ const h = $("#hud"); if (!h.hidden) $("#missions").style.top = (h.getBoundingClientRect().bottom + 6) + "px"; }
+addEventListener("resize", placeMissions);
 /* ---------- start ---------- */
 function begin(mode){
-  $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); renderMissions();
+  $("#startDlg").close(); $("#hud").hidden = false; $("#missions").hidden = false; paused = false; lastTick = Date.now(); if (innerWidth < 640) $("#missions").classList.add("collapsed"); renderMissions(); placeMissions();
   if (PREFS.music || PREFS.ambience) Snd.sync(); else $("#soundBtn").textContent = "Sound: off";
   if (mode === "3d") { start3D(); setTimeout(() => sm(G.fragment ? CFG.sm.welcomeBack : CFG.sm.intro), 600); }
   else { textMode(); sm(CFG.sm.textMode); }

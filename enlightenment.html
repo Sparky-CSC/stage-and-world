@@ -1321,8 +1321,9 @@ function showControlsOnce(){
 }
 $("#ctrlOk").addEventListener("click", () => { $("#ctrlStrip").hidden = true; try { localStorage.setItem("stageWorldTimeline.controlsSeen", "1"); } catch(_) {} $('[data-open="list"]').focus(); });
 /* another tab (the Archive's reset link, or Replay) cleared this room: start fresh instead of writing the old state back */
-addEventListener("storage", e => { if (e.key !== KEY) return; let nv; try { nv = JSON.parse(e.newValue || "{}"); } catch(_) { return; }
-  if (S.game[CFG.id] && !(nv.game || {})[CFG.id]) { clearTimeout(saveTimer); location.reload(); } });
+addEventListener("storage", e => { if (e.key !== KEY) return; let nv, ov; try { nv = JSON.parse(e.newValue || "{}"); ov = JSON.parse(e.oldValue || "{}"); } catch(_) { return; }
+  /* only a real reset counts: this room's entry was saved before the change and is gone after it */
+  if ((ov.game || {})[CFG.id] && !(nv.game || {})[CFG.id]) { clearTimeout(saveTimer); location.reload(); } });
 $("#touchExamine").addEventListener("click", () => World3D?.interact());
 /* text mode: closing a card returns to the list rather than an empty screen */
 $("#cardDlg").addEventListener("close", () => { if (TEXT_MODE) setTimeout(() => { if (!$$("dialog[open]").length) openPanel("list"); }, 0); });

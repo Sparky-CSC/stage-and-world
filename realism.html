@@ -834,9 +834,14 @@ $("#sm").addEventListener("click", e => { if (e.target.closest(".sm-x")) { clear
 function renderSmLog(){
   $("#smLog").innerHTML = smLog.length ? smLog.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("") : `<li class="muted">No messages yet.</li>`;   // newest first
 }
+/* Pronunciation map for the voice only (captions and on-screen text stay as written). Built from proposals/pronunciation-lexicon.json.
+   Every new spoken proper noun must be sourced (dictionary or native-speaker recording) and added there before it is voiced. */
+const PRON = {"Plessy v. Ferguson": "Plessy versus Ferguson", "Encyclopédie": "onseeklo-paydee", "Arlecchino": "Arleh-keeno", "Dramaturg": "Drama-turg", "dramaturg": "drama-turg", "apartheid": "uh-partayt", "skene": "skee-nee"};
+const PRON_RE = Object.keys(PRON).length ? new RegExp("(?<!\\p{L})(" + Object.keys(PRON).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?!\\p{L})", "gu") : null;
+const sayable = t => PRON_RE ? String(t).replace(PRON_RE, m => PRON[m]) : t;
 function speak(text){
   if (SETTINGS.narration === "recorded") return;   // recorded audio files are added by the instructor in a later phase
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = 0.95; speechSynthesis.speak(u); } catch(_){}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sayable(text)); u.lang = "en-US"; u.rate = 1.02; u.pitch = 0.95; speechSynthesis.speak(u); } catch(_){}
 }
 
 /* ---------- cards ---------- */

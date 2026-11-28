@@ -12,7 +12,7 @@
 /* Ghost Light look: a dark stage lit by a tungsten work light; theatre = spike-tape red, world = spike-tape blue. */
 :root{
   --bg:#100f0e; --surface:#1a1816; --surface-2:#242019; --ink:#efe9df; --muted:#a69c8f; --line:#3a342e;
-  --stage:#e5615a; --stage-soft:#3a1e1c; --stage-ink:#160b0a;
+  --stage:#ea6e67; --stage-soft:#3a1e1c; --stage-ink:#160b0a;
   --world:#64a3dc; --world-soft:#15283a;
   --gold:#f2b84b; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614;
   --focus:#f2b84b; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3);
@@ -28,8 +28,8 @@
     --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
     --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
     --world:#2a68a6; --world-soft:#e1ecf6;
-    --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
-    --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+    --gold:#8a5700; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+    --focus:#8a5700; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
     color-scheme:light;
   }
 }
@@ -37,8 +37,8 @@
   --bg:#eceef1; --surface:#ffffff; --surface-2:#f2f3f5; --ink:#16181b; --muted:#565d67; --line:#d3d7dd;
   --stage:#b4322b; --stage-soft:#f8e3e1; --stage-ink:#ffffff;
   --world:#2a68a6; --world-soft:#e1ecf6;
-  --gold:#9a6100; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
-  --focus:#9a6100; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
+  --gold:#8a5700; --ok:#287e4c; --ok-soft:#e2f1e7; --warn:#9a4b0b; --warn-soft:#fbecdc;
+  --focus:#8a5700; --shadow:0 1px 2px rgba(20,24,30,.06),0 4px 14px rgba(20,24,30,.07);
   color-scheme:light;
 }
 :root[data-theme="velvet"]{--stage-ink:#140a0a; --ok:#58bd80; --ok-soft:#14301f; --warn:#f0a868; --warn-soft:#3a2614; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --color-scheme:dark; --bg:#1a0a0d; --surface:#261117; --surface-2:#32161e; --ink:#f7ebe6; --muted:#c7aaa3; --line:#4d232b; --stage:#ffb37a; --stage-soft:#3e2016; --world:#8fc7ff; --world-soft:#18283c; --gold:#e8c36a; --focus:#e8c36a; --masthead:#12060a; --masthead-ink:#f7ebe6;}
@@ -198,6 +198,7 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
     <div class="opt"><label for="optSpeed">Walking speed</label><input type="range" id="optSpeed" min="1.5" max="6" step="0.5"><span id="speedVal"></span></div>
     <div class="opt"><label for="optSens">Look sensitivity</label><input type="range" id="optSens" min="0.5" max="2" step="0.1"></div>
     <label class="opt"><input type="checkbox" id="optClickMove"> Click the floor to walk there</label>
+    <label class="opt"><input type="checkbox" id="optKeys"> Single-key shortcuts (L, J, C, T, P, E)</label>
     <label class="opt"><input type="checkbox" id="optShadows"> Shadows (turn off on slower computers)</label>
     <label class="opt"><input type="checkbox" id="optCaptions"> Captions for sound and narration</label>
     <label class="opt"><input type="checkbox" id="optVoice"> Stage Manager voice (when sound is on)</label>
@@ -647,7 +648,7 @@ function recordSession(){ tick(); const m = Math.round(activeMs / 60000); if (m 
 setInterval(recordSession, 30000); addEventListener("pagehide", recordSession);
 
 /* ---------- student preferences (shared with the Archive's Customize) ---------- */
-const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:false, stageName:"", music:false, ambience:false, musicVol:0.5, ambVol:0.5, captions:true,
+const PREFS = Object.assign({theme:"dark", size:1, plain:false, motion:matchMedia("(prefers-reduced-motion: reduce)").matches, keys:true, stageName:"", music:false, ambience:false, musicVol:0.5, ambVol:0.5, captions:true,
   fov:75, speed:3.5, sens:1, clickMove:false, shadows:false, voice:true}, readJSON(() => JSON.parse(localStorage.getItem(KEY + ".prefs") || "{}")) || {});
 function savePrefs(){ try { localStorage.setItem(KEY + ".prefs", JSON.stringify(PREFS)); } catch(_){} }
 (function applyLook(){ const r = document.documentElement; if (PREFS.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", PREFS.theme);
@@ -777,6 +778,7 @@ const PHASES = CFG.phases;
 let boss = null;
 function startBoss(){
   if (!missionState().bossReady) { sm(CFG.sm.notYet); return; }
+  if ((G.boss.phase || 0) >= PHASES.length) G.boss.phase = 0;   /* after a win the boss can be replayed from the first riddle; the fragment stays won */
   boss = {phase:G.boss.phase || 0, qi:0, right:0, set:null}; nextPhase(true); Snd.boss(true);
 }
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -789,20 +791,20 @@ function nextPhase(first){
 function renderBoss(intro){
   const P = PHASES[boss.phase], q = boss.set[boss.qi];
   const order = shuffle(q.o.map((t, i) => ({t, i})));
-  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · riddle ${boss.phase + 1} of 3</p><h2 id="bossTitle">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
-    <div class="hp" aria-label="Riddles answered">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "gone" : ""}"></i>`).join("")}</div>
+  $("#bossBody").innerHTML = `<div class="dlg-top"><div><p class="eyebrow">${esc(CFG.boss.name)} · riddle ${boss.phase + 1} of 3</p><h2 id="bossTitle" tabindex="-1">${esc(P.title)}</h2></div><button class="x" type="button" data-close aria-label="Step back">×</button></div>
+    <div class="hp" role="img" aria-label="Riddles passed: ${boss.phase} of ${PHASES.length}">${PHASES.map((_, i) => `<i class="${i < boss.phase ? "gone" : ""}"></i>`).join("")}</div>
     ${intro ? `<p><i>${esc(intro)}</i></p>` : ""}
     <p class="muted">Question ${boss.qi + 1} of 3 · answer 2 of 3 correctly to pass this riddle</p>
     <p style="font-size:1.15rem;font-weight:700">${esc(q.q)}</p>
     <div class="choice">${order.map(x => `<button type="button" data-ans="${x.i}">${esc(x.t)}</button>`).join("")}</div>
     <div id="bossMsg" aria-live="polite"></div>`;
   $$("#bossBody [data-ans]").forEach(b => b.addEventListener("click", () => answer(Number(b.dataset.ans), b)));
-  openDlg("bossDlg");
+  openDlg("bossDlg"); $("#bossTitle").focus();
 }
 function answer(i, btn){
   const q = boss.set[boss.qi], ok = i === q.a;
-  $$("#bossBody [data-ans]").forEach(b => { b.disabled = true; if (Number(b.dataset.ans) === q.a) b.classList.add("right"); });
-  if (!ok) btn.classList.add("wrong");
+  $$("#bossBody [data-ans]").forEach(b => { b.disabled = true; if (Number(b.dataset.ans) === q.a) { b.classList.add("right"); b.prepend("✓ "); b.setAttribute("aria-label", "Correct answer: " + b.textContent.slice(2)); } });
+  if (!ok) { btn.classList.add("wrong"); btn.prepend("✗ "); btn.setAttribute("aria-label", "Your answer, incorrect: " + btn.textContent.slice(2)); }
   if (ok) boss.right++; Snd.sting(ok);
   const hint = !ok && T[q.prop] ? ` Look again at “${esc(DATA.props[q.prop]?.label || T[q.prop].t)}” on the stage.` : "";
   $("#bossMsg").innerHTML = `<p class="banner ${ok ? "ok" : "warn"}">${ok ? "Correct." : "Not quite."} ${esc(q.why)}${hint} <span class="muted">(Source: ${esc(q.src)})</span></p><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="bossNext">Continue</button></div>`;
@@ -819,7 +821,7 @@ function advance(){
   } else {
     sm(CFG.sm.retry);
     $("#bossBody").insertAdjacentHTML("beforeend", `<p class="banner warn">You answered ${boss.right} of 3. Try this riddle again; the questions will shuffle.</p><div class="row"><button class="btn primary" type="button" id="bossRetry">Try again</button><button class="btn" type="button" data-close>Review the props first</button></div>`);
-    $("#bossRetry").addEventListener("click", () => nextPhase(false));
+    $("#bossRetry").addEventListener("click", () => nextPhase(false)); $("#bossRetry").focus();
   }
 }
 function win(){
@@ -849,6 +851,7 @@ $("#lensBtn").addEventListener("click", () => setLens(!document.body.classList.c
 addEventListener("keydown", e => {
   if ($$("dialog[open]").length || /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
+  if (!PREFS.keys && k !== "escape" && !((k === "e" || k === "enter") && e.target.tagName === "CANVAS")) return;
   if (k === "l") setLens(!document.body.classList.contains("lens-on"));
   if (k === "j") openPanel("book"); if (k === "c") openPanel("cue"); if (k === "t") openPanel("list");
   if (k === "p" || k === "escape") openPanel("pause");
@@ -858,7 +861,7 @@ function renderPause(){
   const m = missionState();
   $("#pauseSummary").textContent = `${examined().length} props examined · ${notesDone().length} notes · ${G.cues.length} cues · ${m.m4 ? "fragment recovered" : "fragment not yet recovered"}. Everything is saved.`;
   $("#optFov").value = PREFS.fov; $("#fovVal").textContent = PREFS.fov + "°"; $("#optSpeed").value = PREFS.speed; $("#speedVal").textContent = PREFS.speed + " m/s";
-  $("#optSens").value = PREFS.sens; $("#optClickMove").checked = PREFS.clickMove; $("#optShadows").checked = PREFS.shadows; $("#optCaptions").checked = PREFS.captions; $("#optVoice").checked = PREFS.voice;
+  $("#optSens").value = PREFS.sens; $("#optClickMove").checked = PREFS.clickMove; $("#optKeys").checked = PREFS.keys; $("#optShadows").checked = PREFS.shadows; $("#optCaptions").checked = PREFS.captions; $("#optVoice").checked = PREFS.voice;
 }
 $("#pauseDlg").addEventListener("input", e => {
   const t = e.target;
@@ -866,6 +869,7 @@ $("#pauseDlg").addEventListener("input", e => {
   if (t.id === "optSpeed") { PREFS.speed = Number(t.value); $("#speedVal").textContent = PREFS.speed + " m/s"; }
   if (t.id === "optSens") PREFS.sens = Number(t.value);
   if (t.id === "optClickMove") PREFS.clickMove = t.checked;
+  if (t.id === "optKeys") PREFS.keys = t.checked;
   if (t.id === "optShadows") PREFS.shadows = t.checked;
   if (t.id === "optCaptions") PREFS.captions = t.checked;
   if (t.id === "optVoice") PREFS.voice = t.checked;

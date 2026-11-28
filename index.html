@@ -347,7 +347,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
         <label class="sr-only" for="region">Region</label>
         <select id="region">
           <option value="all">All regions</option>
-          <option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Middle East</option>
+          <option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Middle East</option><option>Global</option>
         </select>
         <label class="toggle"><input type="checkbox" id="showT" checked><span class="swatch sw-t"></span>Theatre</label>
         <label class="toggle"><input type="checkbox" id="showW" checked><span class="swatch sw-w"></span>World</label>
@@ -519,7 +519,7 @@ const ERAS_ALL = [
 
 const THEATRE_ALL = [
   // Ancient
-  {id:"t-ritual", y:-3000, d:"Prehistory", t:"Ritual, Storytelling & the Origins of Performance", r:"Africa", tags:["Ritual","Theory"],
+  {id:"t-ritual", y:-3000, d:"Prehistory", t:"Ritual, Storytelling & the Origins of Performance", r:"Global", tags:["Ritual","Theory"],
    desc:"Long before written plays, humans danced, wore masks, imitated animals and acted out myths. Cave art and burial sites suggest that performance is as old as human culture. Many communities around the world, including Indigenous nations today, keep long-standing performance traditions alive, and those traditions have their own histories and change over time.",
    ctx:"Early communities depended on hunting, harvests and the seasons. Ritual performance helped people feel they could influence those forces, pass on knowledge and bind the group together.",
    w:["w-writing"], q:"Where is the line between a ritual and a theatrical performance? Can you name a ritual in your own life that has theatrical elements?"},
@@ -2116,7 +2116,7 @@ refreshStatus();
 let DRAFT = JSON.parse(JSON.stringify(Object.assign({}, DEFAULT_SETTINGS, SETTINGS)));
 let instUnlocked = !SETTINGS.instructorCode;
 const ALL_TAGS = [...new Set(THEATRE_ALL.flatMap(t => t.tags || []))].sort((a, b) => a.localeCompare(b));
-const REGIONS = ["Africa","Americas","Asia","Europe","Middle East"];
+const REGIONS = ["Africa","Americas","Asia","Europe","Middle East","Global"];
 const isOn = id => !DRAFT.disabledEvents.includes(id);
 function setEvent(id, on){ const s = new Set(DRAFT.disabledEvents); on ? s.delete(id) : s.add(id); DRAFT.disabledEvents = [...s]; }
 function setEra(id, on){ const s = new Set(DRAFT.disabledEras); on ? s.delete(id) : s.add(id); DRAFT.disabledEras = [...s]; }

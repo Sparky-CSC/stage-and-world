@@ -482,10 +482,11 @@ if (SMALL || !MOTION_OK) $("#go3dNote").textContent = "On this device the text H
 const LIGHT_COL = {ancient: 0xff8a3a, greece: 0xfff1d6, rome: 0xffd9a0, medieval: 0xffb060, renaissance: 0xffd27a, golden: 0xfff1d6, enlightenment: 0xffc56b, romantic: 0xffc27a,
   realism: 0xf6f0e0, modern: 0xeef4ff, postwar: 0xffffff, contemporary: 0xdfe8ff};
 let H = null;   /* the running 3D stage */
+const textPage = on => document.querySelectorAll("body > .skip, body > header, body > main").forEach(e => e.inert = !on);
 async function open3D(){
   let THREE; try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"); } catch(_) { $("#go3dNote").textContent = "The 3D stage couldn't load on this network. The text Hub below has everything."; return; }
   const canvas = $("#hubView"); let renderer; try { renderer = new THREE.WebGLRenderer({canvas, antialias: true}); } catch(_) { $("#go3dNote").textContent = "This device can't show 3D graphics. The text Hub below has everything."; return; }
-  $("#stage3d").classList.add("on"); document.body.style.overflow = "hidden";
+  $("#stage3d").classList.add("on"); document.body.style.overflow = "hidden"; textPage(false);   /* the text Hub under the 3D stage is out of the Tab order (WCAG 2.4.3) */
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(innerWidth, innerHeight);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x07070a); scene.fog = new THREE.FogExp2(0x07070a, 0.06);
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 200);
@@ -584,7 +585,7 @@ async function open3D(){
   requestAnimationFrame(frame);
   addEventListener("resize", () => { if (!H) return; renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
   $("#leave3d").onclick = () => { if (PREFS.music || PREFS.ambience) $("#soundBtn").click();   /* leaving 3D stops the sound (WCAG 1.4.2) */
-    H.stop = true; H = null; $("#stage3d").classList.remove("on"); document.body.style.overflow = ""; renderer.dispose(); $("#go3d").focus(); };
+    H.stop = true; H = null; $("#stage3d").classList.remove("on"); document.body.style.overflow = ""; textPage(true); renderer.dispose(); $("#go3d").focus(); };
   $("#doors3d").focus();
 }
 $("#go3d").addEventListener("click", open3D);

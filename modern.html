@@ -822,7 +822,7 @@ function triviaHTML(id){
 /* Dramaturg's research notes: every boss fact tied to this prop, so students never need the books to answer */
 function notesHTML(id){
   const ns = CFG.phases.flatMap(p => p.qs).filter(q => q.prop === id); if (!ns.length) return "";
-  return `<section class="box-trivia"><h3>Dramaturg's research notes</h3><ul>${ns.map(q => `<li>${esc(q.why)} <span class="muted">(${esc(q.src)})</span></li>`).join("")}</ul></section>`;
+  return `<section class="box-trivia"><h3>Dramaturg's research notes</h3><ul>${ns.map(q => `<li>${esc(q.why)}</li>`).join("")}</ul></section>`;
 }
 /* Words & Context: definitions of terms this card uses (the same glossary as the Archive) */
 function wordsHTML(e){ const txt = [e.t, e.desc, e.ctx].join(" "); const gs = (DATA.glossary || []).filter(g => new RegExp(g.re, g.cs ? "" : "i").test(txt)); if (!gs.length) return "";
@@ -902,7 +902,10 @@ function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { con
 function nextPhase(first){
   const P = PHASES[boss.phase]; boss.qi = 0; boss.right = 0;
   const usable = P.qs.filter(q => !q.prop || T[q.prop]);          // skip riddles about props the instructor switched off
-  boss.set = shuffle(usable.length >= 3 ? usable : P.qs).slice(0, 3);
+  const pool = usable.length >= 3 ? usable : P.qs, seen = boss.seen || (boss.seen = new Set());
+  /* on a retry, questions this student hasn't met yet come first, so a missed round brings fresh riddles */
+  boss.set = [...shuffle(pool.filter(q => !seen.has(q.q))), ...shuffle(pool.filter(q => seen.has(q.q)))].slice(0, 3);
+  boss.set.forEach(q => seen.add(q.q));
   renderBoss(first ? CFG.boss.intro : "");
 }
 function renderBoss(intro){
@@ -924,7 +927,7 @@ function answer(i, btn){
   if (!ok) { btn.classList.add("wrong"); btn.prepend("✗ "); btn.setAttribute("aria-label", "Your answer, incorrect: " + btn.textContent.slice(2)); }
   if (ok) boss.right++; Snd.sting(ok);
   const hint = !ok && T[q.prop] ? ` Look again at “${esc(DATA.props[q.prop]?.label || T[q.prop].t)}” on the stage.` : "";
-  $("#bossMsg").innerHTML = `<p class="banner ${ok ? "ok" : "warn"}">${ok ? "Correct." : "Not quite."} ${esc(q.why)}${hint} <span class="muted">(Source: ${esc(q.src)})</span></p><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="bossNext">Continue</button></div>`;
+  $("#bossMsg").innerHTML = `<p class="banner ${ok ? "ok" : "warn"}">${ok ? "Correct." : "Not quite."} ${esc(q.why)}${hint}</p><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="bossNext">Continue</button></div>`;
   $("#bossNext").addEventListener("click", advance); $("#bossNext").focus();
 }
 function advance(){

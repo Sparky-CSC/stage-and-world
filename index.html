@@ -332,6 +332,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
       <button class="tab" role="tab" id="tab-words" aria-controls="panel-words" aria-selected="false" tabindex="-1">Words &amp; Context</button>
     </div>
     <div class="hbtns">
+      <a class="theme-btn" href="hub.html" style="margin-right:6px;text-decoration:none">Ghost Light Hub</a>
       <button class="theme-btn" id="pauseBtn" type="button">Pause</button>
       <button class="theme-btn" id="soundBtn" type="button" aria-pressed="false" style="margin-left:6px">Sound: off</button>
       <button class="theme-btn" id="themeBtn" type="button" style="margin-left:6px">Customize</button>
@@ -478,7 +479,8 @@ const CONFIG = {
   stage1: { minEvents: 12, minEras: 6, minNotes: 5, noteMinWords: 15 },
   stage2: { cards: 3, minWords: 75 },
   stage3: { passPercent: 70 },
-  stage4: { minWords: 300 }
+  stage4: { minWords: 300 },
+  finale: { unlockAt: 0, rounds: ["order", "cause", "echo"], lockDoorsInOrder: false }   // 0 = every active room must be won first
 };
 const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
 
@@ -1299,7 +1301,7 @@ const EMBEDDED_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, readEmbedded());
 const PREVIEW_SETTINGS = readPreview();
 const SECTION_SETTINGS = readSection();   /* priority: embedded < section/student link < instructor preview */
 const SETTINGS = Object.assign({}, EMBEDDED_SETTINGS, SECTION_SETTINGS || {}, PREVIEW_SETTINGS || {});
-for (const k of ["stage1","stage2","stage3","stage4"]) if (SETTINGS.requirements && SETTINGS.requirements[k]) Object.assign(CONFIG[k], SETTINGS.requirements[k]);
+for (const k of ["stage1","stage2","stage3","stage4","finale"]) if (SETTINGS.requirements && SETTINGS.requirements[k]) Object.assign(CONFIG[k], SETTINGS.requirements[k]);
 if (typeof SETTINGS.lockStages === "boolean") CONFIG.lockStages = SETTINGS.lockStages;
 
 const eraAllOf = y => ERAS_ALL.find(e => y >= e.start && y <= e.end) || ERAS_ALL[ERAS_ALL.length-1];
@@ -1871,7 +1873,7 @@ function buildReport(){
 ${sec("Stage 1: Explore", s1.done, list(s1.items) + `<h3>Theatre events visited (${visited.length})</h3><p>${visited.map(t => esc(t.t)).join(" · ") || "<span class='muted'>(none)</span>"}</p><h3>Field notes (${notes.length})</h3>` + (notes.map(t => `<div class="note"><b>${esc(t.d)}: ${esc(t.t)}</b>${para(S.notes[t.id])}</div>`).join("") || `<p class="muted">(none)</p>`))}
 ${sec("Stage 2: Connect", s2.done, list(s2.items) + S.connections.map((c,i) => `<div class="conn"><h3>Connection ${i+1}</h3><p><b>${c.t ? esc(T[c.t].t) + ` <small>(${esc(T[c.t].d)})</small>` : "(no theatre event)"}</b> <i>${esc(c.rel || "…")}</i> <b>${c.w ? esc(W[c.w].t) + ` <small>(${esc(W[c.w].d)})</small>` : "(no world event)"}</b></p>${para(c.text)}<small>${words(c.text)} words${c.t && c.w ? (T[c.t].w.includes(c.w) ? " · pairing linked on timeline" : " · original pairing (not linked on timeline)") : ""}</small></div>`).join(""))}
 ${sec("Stage 3: Check", s3.done, list(s3.items) + `<p>Best knowledge-check score: <b>${S.quiz.best ?? "-"}%</b> across ${S.quiz.attempts} attempt(s). Sequence: <b>${S.seq.solved ? "solved" : "not solved"}</b> in ${S.seq.attempts} attempt(s).</p>`)}
-${(() => { const g = S.game || {}, ids = Object.keys(ROOMS).filter(id => g[id]); if (!ids.length) return ""; return `<section><h2>Ghost Light rooms</h2><ul>${ids.map(id => { const r = g[id], nm = (ERAS_ALL.find(e => e.id === id) || {name:id}).name; return `<li>${esc(nm)}: ${r.fragment ? `Fragment won on ${esc(LEVEL_NAMES[r.wonLevel] || "Standard")}${r.wonAt ? ", " + esc(r.wonAt.slice(0, 10)) : ""}` : `in progress (playing on ${esc(LEVEL_NAMES[r.level] || "Standard")})`}</li>`; }).join("")}</ul></section>`; })()}
+${(() => { const g = S.game || {}, ids = Object.keys(ROOMS).filter(id => g[id]); if (!ids.length && !(g.finale && g.finale.won)) return ""; return `<section><h2>Ghost Light rooms</h2><ul>${ids.map(id => { const r = g[id], nm = (ERAS_ALL.find(e => e.id === id) || {name:id}).name; return `<li>${esc(nm)}: ${r.fragment ? `Fragment won on ${esc(LEVEL_NAMES[r.wonLevel] || "Standard")}${r.wonAt ? ", " + esc(r.wonAt.slice(0, 10)) : ""}` : `in progress (playing on ${esc(LEVEL_NAMES[r.level] || "Standard")})`}</li>`; }).join("")}${g.finale && g.finale.won ? `<li>Ghost Light finale: the Blackout, won on ${esc(LEVEL_NAMES[g.finale.wonLevel] || "Standard")}${g.finale.wonAt ? ", " + esc(g.finale.wonAt.slice(0, 10)) : ""}</li>` : ""}</ul></section>`; })()}
 ${sec("Stage 4: Synthesize", s4.done, list(s4.items) + `<h3>Era: ${era ? esc(era.name) + " (" + esc(era.range) + ")" : "(none chosen)"}</h3>` + PROMPTS.map(p => `<h3>${esc(p.title)}</h3>${para(S.synth[p.k])}`).join("") + `<p><small>Total: ${words(S.synth.a+" "+S.synth.b+" "+S.synth.c)} words</small></p>`)}
 </body></html>`;
   return {html, txt};
@@ -2249,7 +2251,14 @@ function renderInstructor(){
     <h3>Difficulty in the 3D rooms</h3>
     <p class="hint">Guided: 3 answer choices, and the prop to look at glows after a wrong answer. Standard: today's game. Challenge: 4 questions per round (pass 3 of 4), prop hints only after a failed round, and the boss opens only after every prop is examined. No level has a time limit.</p>
     <div class="inst-grid"><label>All rooms<select data-diff="all">${["guided","standard","challenge"].map(l => `<option value="${l}" ${(DRAFT.difficulty?.all || "standard") === l ? "selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label>
-    ${Object.keys(ROOMS).map(id => `<label>${esc((ERAS_ALL.find(e => e.id === id) || {name:id}).name)}<select data-diff="${id}"><option value="">Same as all rooms</option>${["guided","standard","challenge"].map(l => `<option value="${l}" ${DRAFT.difficulty?.rooms?.[id] === l ? "selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label>`).join("")}</div>
+    ${Object.keys(ROOMS).map(id => `<label>${esc((ERAS_ALL.find(e => e.id === id) || {name:id}).name)}<select data-diff="${id}"><option value="">Same as all rooms</option>${["guided","standard","challenge"].map(l => `<option value="${l}" ${DRAFT.difficulty?.rooms?.[id] === l ? "selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label>`).join("")}
+    <label>The Blackout (finale)<select data-diff="finale"><option value="">Same as all rooms</option>${["guided","standard","challenge"].map(l => `<option value="${l}" ${DRAFT.difficulty?.rooms?.finale === l ? "selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label></div>
+    <h3>Ghost Light finale (the Blackout)</h3>
+    <div class="inst-grid"><label>Fragments needed to open the finale (0 = every room in the course)<input type="number" min="0" max="12" data-req="finale.unlockAt" value="${DRAFT.requirements?.finale?.unlockAt ?? 0}"></label></div>
+    <p class="hint">Fewer fragments lets students reach the finale sooner. Questions still come only from cards they can open in the game.</p>
+    <fieldset class="inst-tools"><legend class="lbl">Rounds (keep at least one)</legend>${[["order","The Century Corridor (order)"],["cause","The Cue Line (cause and effect)"],["echo","Echoes (across eras)"]].map(([k, n]) => `<label class="toggle"><input type="checkbox" data-fin-round="${k}" ${((DRAFT.requirements?.finale?.rounds) || ["order","cause","echo"]).includes(k) ? "checked" : ""}> ${n}</label>`).join("")}</fieldset>
+    <label class="toggle"><input type="checkbox" id="instLockDoors" ${DRAFT.requirements?.finale?.lockDoorsInOrder ? "checked" : ""}> Open Hub doors in history order only</label>
+    <p class="hint">Off lets students choose their own path through the eras.</p>
     <h3>Passcode (optional)</h3>
     <div class="field" style="max-width:320px"><label class="lbl" for="instPass">Passcode for this settings panel</label><input id="instPass" type="text" autocomplete="off" value="${esc(DRAFT.instructorCode || "")}"></div>
     <h3>Save and share</h3>
@@ -2266,7 +2275,7 @@ function renderInstructor(){
     <p class="hint">Use a student link for one student's accommodation or challenge level. Don't type a full name; initials are enough.</p>
     <h3>Reset a room for students</h3>
     <div class="inst-tools"><label class="lbl" for="instResetRoom">Room</label>
-      <select id="instResetRoom"><option value="all">All rooms</option>${Object.keys(ROOMS).map(id => `<option value="${id}">${esc((ERAS_ALL.find(e => e.id === id) || {name:id}).name)}</option>`).join("")}</select>
+      <select id="instResetRoom"><option value="all">All rooms</option><option value="finale">The Blackout (finale) only</option>${Object.keys(ROOMS).map(id => `<option value="${id}">${esc((ERAS_ALL.find(e => e.id === id) || {name:id}).name)}</option>`).join("")}</select>
       <button class="btn" type="button" data-act="make-reset">Make a reset link</button></div>
     <p class="hint">A reset clears the boss, missions, Cue Board and fragment for that room so students can replay it. Notes and written work are never touched. Each link resets once per browser.</p>
     <div class="field prompt"><label class="lbl" for="instPaste">Paste a settings code to load it</label><textarea id="instPaste" rows="3"></textarea></div>
@@ -2289,6 +2298,9 @@ $("#panel-instructor").addEventListener("change", e => {
   else if (t.id === "instVoice") DRAFT.narration = t.value;
   else if (t.id === "instPass") DRAFT.instructorCode = t.value;
   else if (t.id === "instLabel") DRAFT.label = t.value.trim().slice(0, 40);
+  else if (t.dataset.finRound) { DRAFT.requirements ||= {}; const f = (DRAFT.requirements.finale ||= {}); const cur = new Set(f.rounds || ["order","cause","echo"]); t.checked ? cur.add(t.dataset.finRound) : cur.delete(t.dataset.finRound);
+    if (!cur.size) { t.checked = true; cur.add(t.dataset.finRound); toast("Keep at least one finale round."); } f.rounds = ["order","cause","echo"].filter(k => cur.has(k)); }
+  else if (t.id === "instLockDoors") { DRAFT.requirements ||= {}; (DRAFT.requirements.finale ||= {}).lockDoorsInOrder = t.checked; }
   else if (t.dataset.diff) { DRAFT.difficulty = Object.assign({all:"standard", rooms:{}}, DRAFT.difficulty); DRAFT.difficulty.rooms = Object.assign({}, DRAFT.difficulty.rooms);
     if (t.dataset.diff === "all") DRAFT.difficulty.all = t.value; else if (t.value) DRAFT.difficulty.rooms[t.dataset.diff] = t.value; else delete DRAFT.difficulty.rooms[t.dataset.diff]; }
 });
@@ -2356,11 +2368,11 @@ if (SECTION_JUST_SET) setTimeout(() => toast("Your instructor's settings are on.
   const m = location.hash.match(/^#reset=([a-z]+)\.([A-Za-z0-9]+)/); if (!m) return;
   history.replaceState(null, "", location.pathname + location.search);
   const room = m[1], nonce = m[1] + "." + m[2];
-  if (room !== "all" && !ROOMS[room]) return;
+  if (room !== "all" && room !== "finale" && !ROOMS[room]) return;
   if (resetsUsed().includes(nonce)) { setTimeout(() => toast("This reset link has already been used in this browser."), 400); return; }
-  const name = room === "all" ? "all the 3D rooms" : (ERAS_ALL.find(e => e.id === room) || {name: room}).name;
+  const name = room === "all" ? "all the 3D rooms" : room === "finale" ? "the Blackout (finale)" : (ERAS_ALL.find(e => e.id === room) || {name: room}).name;
   $("#resetTitle").textContent = "Replay " + (room === "all" ? "all rooms" : name);
-  $("#resetMsg").innerHTML = `Your instructor sent a reset for <b>${esc(name)}</b>. This clears the boss, missions, Cue Board and the fragment for ${room === "all" ? "every room" : "this room"} so you can replay it. <b>Your notes and written work are kept.</b>`;
+  $("#resetMsg").innerHTML = room === "finale" ? `Your instructor sent a reset for <b>the Blackout (finale)</b>. This clears your finale progress so you can play it again. <b>Your notes, written work and fragments are kept.</b>` : `Your instructor sent a reset for <b>${esc(name)}</b>. This clears the boss, missions, Cue Board and the fragment for ${room === "all" ? "every room" : "this room"} so you can replay it. <b>Your notes and written work are kept.</b>`;
   const dlg = $("#resetDlg"); window.RESET_SHOWN = true;   /* the welcome-back dialog waits */
   dlg.addEventListener("close", () => { const h = $("header h1") || $("h1"); h.setAttribute("tabindex", "-1"); h.focus(); }, {once: true});   /* opened on load, so there is no opener to return focus to */
   $("#resetSaveFirst").onclick = () => { download(`StageWorld_progress_${safeName()}.json`, JSON.stringify(S, null, 1), "application/json"); toast("Progress file saved."); };

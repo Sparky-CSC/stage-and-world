@@ -1389,7 +1389,7 @@ function cardHTML(e, kind){
   const meta = kind === "t" ? `${e.r} · ${(e.tags||[]).slice(0,2).join(", ")}` : e.r;
   return `<button type="button" class="card card-${kind}" data-id="${e.id}" data-kind="${kind}">
     <span class="sr-only">${kind === "t" ? "Theatre event" : "World event"}: </span><span class="card-date">${esc(e.d)}</span><span class="card-title">${esc(e.t)}</span>
-    <span class="card-meta">${esc(meta)}${MEDIA[e.id] && MEDIA[e.id].img ? " · image" : ""}${MEDIA[e.id] && MEDIA[e.id].trivia ? " · trivia" : ""}</span><span class="seen">✓ visited</span></button>`;
+    <span class="card-meta">${esc(meta)}${MEDIA[e.id] && MEDIA[e.id].img ? " · image" : ""}${MEDIA[e.id] && MEDIA[e.id].trivia ? " · trivia" : ""}${e.cn ? " · content note" : ""}</span><span class="seen">✓ visited</span></button>`;
 }
 function renderTimeline(){
   let html = "";
@@ -1484,7 +1484,7 @@ function renderT(id){
   const note = S.notes[id] || "";
   $("#dlgBody").innerHTML = `<div class="dlg kind-t">
     <div class="dlg-top"><p class="eyebrow">${esc(t.d)} · ${esc(t.r)} · ${esc(era.name)}</p><button class="x" data-close aria-label="Close">×</button></div>
-    <h2 id="dlgTitle">${esc(t.t)}</h2>
+    <h2 id="dlgTitle" tabindex="-1">${esc(t.t)}</h2>
     ${t.cn ? `<p class="cn">${esc(t.cn)}</p>` : ""}
     <div class="tagrow">${(t.tags||[]).map(g => `<span class="tag">${esc(g)}</span>`).join("")}</div>
     ${figHTML(id)}
@@ -1514,7 +1514,7 @@ function renderW(id){
   const w = W[id], era = eraOf(w.y), linked = (W_TO_T[id] || []).map(x => T[x]).sort(byYear);
   $("#dlgBody").innerHTML = `<div class="dlg kind-w">
     <div class="dlg-top"><p class="eyebrow">${esc(w.d)} · ${esc(w.r)} · World event</p><button class="x" data-close aria-label="Close">×</button></div>
-    <h2 id="dlgTitle">${esc(w.t)}</h2>
+    <h2 id="dlgTitle" tabindex="-1">${esc(w.t)}</h2>
     ${figHTML(id)}
     <section><p>${esc(w.desc)}</p></section>
     <section class="box-ctx"><h3>Era: ${esc(era.name)}</h3><p>${esc(era.world)}</p></section>
@@ -1526,7 +1526,7 @@ function renderW(id){
 dlg.addEventListener("click", e => {
   if (e.target === dlg || e.target.closest("[data-close]")) { dlg.close(); return; }
   const gl = e.target.closest("[data-gloss]"); if (gl) { const id = gl.dataset.gloss; lastFocus = null; dlg.close(); activateTab("words"); const dt = document.getElementById("g-" + id); if (dt) setTimeout(() => { dt.scrollIntoView({block:"center"}); dt.focus({preventScroll:true}); }, 60); return; }
-  const o = e.target.closest("[data-open]"); if (o) { openEvent(o.dataset.open); return; }
+  const o = e.target.closest("[data-open]"); if (o) { openEvent(o.dataset.open); const h = $("#dlgTitle"); if (h) h.focus(); return; }
   const sh = e.target.closest("[data-show]"); if (sh) showOnTimeline(sh.dataset.show);
 });
 dlg.addEventListener("input", e => {

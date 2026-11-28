@@ -70,7 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :root[data-theme="dark"] .pip{background:rgba(0,0,0,.25)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pip{background:rgba(0,0,0,.25)}}
 .pip.done{background:#f2b84b}
-.tabbar{display:flex;gap:4px;margin-top:16px;align-items:flex-end;flex-wrap:wrap}.tabs{display:flex;gap:4px;overflow-x:auto}.hbtns{display:flex;margin-left:auto;padding-bottom:4px}
+.tabbar{display:flex;gap:4px;margin-top:16px;align-items:flex-end;flex-wrap:wrap;flex:1 1 100%;min-width:0;max-width:100%}.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%;min-width:0}.hbtns{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;padding-bottom:4px;max-width:100%}.hbtns .theme-btn{margin-left:0!important}
 .skip{position:absolute;left:8px;top:-60px;z-index:999;background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;border:2px solid var(--focus)}.skip:focus{top:8px}
 .tab{background:transparent;border:0;color:inherit;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:600;opacity:.85;white-space:nowrap}
 .tab[aria-selected="true"]{background:var(--bg);color:var(--ink);opacity:1}
@@ -185,7 +185,9 @@ label.lbl{display:block;font-weight:700;margin-bottom:4px}
 .checklist{list-style:none;padding:0;margin:10px 0}
 .checklist li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line)}
 .checklist .mark{flex:0 0 22px;height:22px;border-radius:99px;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--surface-2);color:var(--muted)}
-.checklist li.ok .mark{background:var(--ok);color:#fff}
+.checklist li.ok .mark{background:var(--ok);color:var(--mark-ink,#000)}
+:root[data-theme="light"],:root[data-theme="marble"]{--mark-ink:#fff}
+@media (prefers-color-scheme: light){:root:not([data-theme]){--mark-ink:#fff}}
 .checklist .count{margin-left:auto;font-weight:700;color:var(--muted);white-space:nowrap}
 .banner{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:600}
 .banner.ok{background:var(--ok-soft);color:var(--ok)}
@@ -276,7 +278,8 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
 .compact .era{margin:22px 0 6px}
 .player{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.8rem;letter-spacing:.06em;color:#f2b84b;padding-bottom:6px}
 .player svg,.avatar-pick svg{width:30px;height:30px}
-.cust{padding:20px 22px 22px;display:grid;gap:16px}
+.cust{padding:20px 22px 22px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (max-width:400px){.cust{padding:16px 14px 18px}}
 .cust h3{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .swatch-btn{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);cursor:pointer;text-align:left;display:grid;gap:6px;color:var(--ink)}
@@ -287,15 +290,18 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
 .avatar-pick{display:flex;flex-wrap:wrap;gap:8px}
 .avatar-pick button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:.75rem}
 .avatar-pick button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:var(--surface);color:var(--ink);padding:7px 14px;cursor:pointer;font:inherit}
 .seg button[aria-pressed="true"]{background:var(--gold);color:#1a1408}
-.opts{display:grid;gap:8px}
+.opts{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .sound-cap{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:40;max-width:min(560px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:.82rem;color:var(--muted);box-shadow:var(--shadow)}
 .sound-cap b{color:var(--ink);font-weight:700}
 .sound-cap .cue-line{display:block;font-family:var(--font-mono);font-size:.72rem;color:var(--gold)}
 .vol{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vol input[type=range]{width:180px;accent-color:var(--gold)}
+/* WCAG 1.4.11: text fields and drop-downs need a boundary of at least 3:1 against the page.
+   --line stays soft for decorative rules; form controls get a stronger edge. */
+:root:not([data-theme="contrast"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){border-color:var(--muted)!important;border-color:color-mix(in srgb,var(--ink) 50%,var(--bg))!important}
 </style>
 </head>
 <body>
@@ -380,8 +386,8 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
       <p>Progress is saved only in this browser on this device. To keep working somewhere else, save a progress file and load it there.</p>
       <div class="btn-row">
         <button class="btn" id="saveProg" type="button">Save progress file (.json)</button>
-        <label class="btn" for="loadProg" tabindex="0">Load progress file</label>
-        <input type="file" id="loadProg" accept=".json,application/json" class="sr-only">
+        <button class="btn" type="button" id="loadProgBtn">Load progress file</button>
+        <input type="file" id="loadProg" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true">
         <button class="btn" id="resetProg" type="button">Start over</button>
       </div>
     </div>
@@ -856,7 +862,7 @@ const THEATRE_ALL = [
    ctx:"Europe was sliding toward another world war, and Artaud spent the war years in psychiatric hospitals. His ideas exploded in the experimental theatre of the 1960s.",
    w:["w-ww2","w-nazis"], q:"Artaud wanted theatre to affect the body, not just the mind. What performance has affected you physically?"},
   {id:"t-mothercourage", y:1941, d:"1941", t:"Brecht's Mother Courage", r:"Europe", tags:["Epic theatre","Anti-war"],
-   desc:"Written in exile and premiered in neutral Zurich, Mother Courage follows a canteen woman who profits from the Thirty Years' War while losing all three of her children to it. She learns nothing. Brecht wanted the audience to learn instead.",
+   desc:"Brecht wrote Mother Courage in exile (Brockett dates it 1937; Twist lists it under 1941). It follows a canteen woman who profits from the Thirty Years' War while losing all three of her children to it. She learns nothing. Brecht wanted the audience to learn instead.",
    ctx:"World War II was raging and Brecht's work was banned in Nazi Germany. Setting the play in a 17th-century war let Brecht show how ordinary people feed the war machine.",
    w:["w-ww2","w-thirtyyears"], q:"Why set a play about WWII in a war 300 years earlier? What does historical distance let an audience see?"},
   {id:"t-oklahoma", y:1943, d:"1943", t:"Oklahoma!", r:"Americas", tags:["Musical"],
@@ -1234,13 +1240,13 @@ function refreshStatus(){
 }
 
 /* Ghost Light 3D rooms that are open so far */
-const ROOMS = {greece: ["greece.html", "the Theatre of Dionysus"], rome: ["rome.html", "the Theatre of Pompey"], medieval: ["medieval.html", "a York street of pageant wagons"], renaissance: ["renaissance.html", "an Italian court theatre"], golden: ["golden.html", "a London playhouse"], enlightenment: ["enlightenment.html", "a Georgian playhouse"], romantic: ["romantic.html", "a gaslit playhouse"], realism: ["realism.html", "an electric playhouse"], modern: ["modern.html", "a bare modern stage"]};
+const ROOMS = {greece: ["greece.html", "the Theatre of Dionysus"], rome: ["rome.html", "the Theatre of Pompey"], medieval: ["medieval.html", "a York street of pageant wagons"], renaissance: ["renaissance.html", "an Italian court theatre"], golden: ["golden.html", "a London playhouse"], enlightenment: ["enlightenment.html", "a Georgian playhouse"], romantic: ["romantic.html", "a gaslit playhouse"], realism: ["realism.html", "an electric playhouse"], modern: ["modern.html", "a bare modern stage"], postwar: ["postwar.html", "a black-box studio"]};
 
 /* ---------- Timeline ---------- */
 function cardHTML(e, kind){
   const meta = kind === "t" ? `${e.r} · ${(e.tags||[]).slice(0,2).join(", ")}` : e.r;
   return `<button type="button" class="card card-${kind}" data-id="${e.id}" data-kind="${kind}">
-    <span class="card-date">${esc(e.d)}</span><span class="card-title">${esc(e.t)}</span>
+    <span class="sr-only">${kind === "t" ? "Theatre event" : "World event"}: </span><span class="card-date">${esc(e.d)}</span><span class="card-title">${esc(e.t)}</span>
     <span class="card-meta">${esc(meta)}${MEDIA[e.id] && MEDIA[e.id].img ? " · image" : ""}${MEDIA[e.id] && MEDIA[e.id].trivia ? " · trivia" : ""}</span><span class="seen">✓ visited</span></button>`;
 }
 function renderTimeline(){
@@ -1686,7 +1692,7 @@ $("#loadProg").addEventListener("change", e => {
   };
   r.readAsText(f);
 });
-$("label[for=loadProg]").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#loadProg").click(); } });
+$("#loadProgBtn").addEventListener("click", () => $("#loadProg").click());   /* a real button, so screen readers announce it as one */
 $("#resetProg").addEventListener("click", () => {
   if (!confirm("This erases ALL your work in this browser. Save a progress file first if you might want it back. Continue?")) return;
   S = blankState(); try { localStorage.removeItem(KEY); } catch(_){}

@@ -430,7 +430,7 @@ const SCENES = {
       floors: [pit], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-8.8, Math.min(8.8, p.x)); p.z = Math.max(-2.6, Math.min(13, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
-        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } return [x, row ? 3 : -1, row ? 0 : 0.9]; },
       houseSlot(i, n){ const per = Math.ceil(n / 2), row = i < per ? 0 : 1, k = row ? i - per : i, m = row ? n - per : per, x = (k - (m - 1) / 2) * 6.2; return {x, y: row ? 4 : 8.5, z: 19.2, lx: x, lz: 0}; },   /* the back wall, facing the stage */
       riser: add(new THREE.BoxGeometry(19, 0.9, 1.6), M(0x6b4a2e), 0, 0.45, -1),
       boss: {group: lic, eyes: [], y: 1.4, size: 1, animate(now){ quill.rotation.z = -0.35 + Math.sin(now / 500) * 0.12; flames.forEach((f, k) => f.scale.setScalar(0.85 + 0.3 * Math.abs(Math.sin(now / 120 + k)))); }}
@@ -545,7 +545,7 @@ const SCENES = {
       floors: [pit], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-10.5, Math.min(10.5, p.x)); p.z = Math.max(-2.6, Math.min(18, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
-        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } return [x, row ? 3 : -1, row ? 0 : 0.9]; },
       houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 10 - row * 3.4, z: 21, lx: x, lz: 0}; },
       boss: {group: mach, eyes: [eye], y: 1.4, size: 1, animate(now){ gears.forEach((g, k) => g.rotation.z = (k % 2 ? -1 : 1) * now / (700 + k * 150)); wheels.forEach((w, k) => w.rotation.z = now / (1500 + k * 400)); }}
     };
@@ -582,7 +582,7 @@ const SCENES = {
       floors: [floor], ghost: {x: 0, z: -1.8}, spawn: {x: 0, z: 12, yaw: 0}, houseYaw: Math.PI,
       clamp(p){ p.x = Math.max(-9.5, Math.min(9.5, p.x)); p.z = Math.max(-2.6, Math.min(14, p.z)); },
       propSlot(i, n){ const inner = Math.ceil(n / 2), row = i < inner ? 0 : 1, k = row ? i - inner : i, m = row ? n - inner : inner;
-        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17, x = -span / 2 + (k / Math.max(1, m - 1)) * span; return [x, row ? 3 : -1, row ? 0 : 0.9]; },
+        const span = row ? 17 * (m - 1) / Math.max(1, inner - 1) : 17; let x = -span / 2 + (k / Math.max(1, m - 1)) * span; if (row && m === inner && m > 1) { const st = 17 / (inner - 1); x = -8.5 + st / 2 + k * (17 - st) / (m - 1); } return [x, row ? 3 : -1, row ? 0 : 0.9]; },
       houseSlot(i, n){ const per = 4, row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = (k - (m - 1) / 2) * 6; return {x, y: 9.5 - row * 3.4, z: 20.4, lx: x, lz: 0}; },
       boss: {group: wait, eyes: [], y: 0.6, size: 1, animate(now){ wait.rotation.y = Math.sin(now / 2600) * 0.08; leaves.forEach((l, k) => l.position.y += Math.sin(now / 700 + k) * 0.0008); moon.position.y = 9 + Math.sin(now / 5000) * 0.2; }}
     };
@@ -1038,7 +1038,7 @@ async function start3D(){
     const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 12), M(0xeee7d8)); ped.position.y = 0.55; ped.castShadow = ped.receiveShadow = true; g.add(ped);
     const obj = (SHAPES[p.shape] || SHAPES.token)(p.color); obj.position.y = 1.1; g.add(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const glow = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 6, 30), new THREE.MeshBasicMaterial({color:0xf2b84b})); glow.rotation.x = Math.PI / 2; glow.position.y = 1.13; g.add(glow);
-    const lab = label(p.label); lab.position.y = 2.55 + y; if (total > 9) lab.scale.set(2.2, 0.41, 1); g.add(lab);
+    const lab = label(p.label); lab.position.y = 2.55 + y; if (total > 15) lab.scale.set(1.9, 0.36, 1); else if (total > 9) lab.scale.set(2.2, 0.41, 1); g.add(lab);
     g.userData = {id: t.id, kind: "t", glow, obj}; interactables.push(g); propObjs[t.id] = g;
   });
   /* world panels in the house (visible with the Lens) */

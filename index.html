@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage &amp; World Timeline</title>
 <meta name="description" content="An interactive timeline of theatre history set alongside major world events, with a four-stage assignment.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
 <style>
 /* Ghost Light look: a dark stage lit by a tungsten work light; theatre = spike-tape red, world = spike-tape blue. */
 :root{
@@ -368,7 +366,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
   <section class="panel wrap" id="panel-assignment" role="tabpanel" aria-labelledby="tab-assignment" hidden>
     <div class="card-box">
       <h2>The Stage &amp; World Assignment</h2>
-      <p>This assignment has four stages. Each one builds on the last: <strong>explore</strong> the timeline, <strong>connect</strong> theatre to world events, <strong>check</strong> what you know, and <strong>synthesize</strong> an era as a dramaturg would. Your work saves automatically in this browser. Use <em>Submit → Save progress file</em> if you'll switch computers.</p>
+      <p>This assignment has four stages. Each one builds on the last: <strong>explore</strong> the timeline, <strong>connect</strong> theatre to world events, <strong>check</strong> what you know, and <strong>synthesize</strong> an era as a dramaturg would. Your work saves automatically in this browser. Use <em>Submit → Save progress file</em> if you'll switch computers. The file doesn't include pieces you've found in a new 3D room you haven't finished yet, so finish that room first.</p>
       <div class="info-grid">
         <div class="field"><label class="lbl" for="stuName">Your name</label><input id="stuName" autocomplete="name"></div>
         <div class="field"><label class="lbl" for="stuSection">Course section (optional)</label><input id="stuSection"></div>
@@ -392,7 +390,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
     </div>
     <div class="card-box">
       <h2>Move your progress between devices</h2>
-      <p>Progress is saved only in this browser on this device. To keep working somewhere else, save a progress file and load it there.</p>
+      <p>Progress is saved only in this browser on this device. To keep working somewhere else, save a progress file and load it there. The file doesn't include pieces you've found in a new 3D room you haven't finished yet, so finish that room first.</p>
       <div class="btn-row">
         <button class="btn" id="saveProg" type="button">Save progress file (.json)</button>
         <button class="btn" type="button" id="loadProgBtn">Load progress file</button>
@@ -435,7 +433,7 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
     <div class="inst-tools"><label class="sr-only" for="restartPick">Stage to restart</label><select id="restartPick"><option value="1">Stage 1: Explore</option><option value="2">Stage 2: Connect</option><option value="3">Stage 3: Check</option><option value="4">Stage 4: Synthesize</option></select>
     <button class="btn" type="button" id="restartBtn">Restart this stage</button></div>
     <p class="banner warn" id="restartConfirm" hidden>Are you sure? This can't be undone unless you saved a backup file. <button class="btn" type="button" id="restartYes">Yes, restart it</button> <button class="btn" type="button" id="restartNo">Keep my work</button></p></section>
-  <p class="hint">Your work saves automatically in this browser every time you type or click. To switch computers, save a backup file and load it on the Submit tab.</p>
+  <p class="hint">Your work saves automatically in this browser every time you type or click. To switch computers, save a backup file and load it on the Submit tab. The file doesn't include pieces you've found in a new 3D room you haven't finished yet, so finish that room first.</p>
 </div></dialog>
 <dialog id="resetDlg" aria-labelledby="resetTitle"><div class="cust">
   <h2 id="resetTitle" tabindex="-1">Replay a room</h2>
@@ -1450,7 +1448,14 @@ function load(){ try { const raw = localStorage.getItem(KEY); if (raw) return no
 let S = load();
 let saveTimer;
 /* a room in another tab won or reset a fragment: take its game state, so this tab's next save can't write the old one back */
-addEventListener("storage", e => { if (e.key !== KEY || !e.newValue) return; try { S.game = JSON.parse(e.newValue).game || {}; if (typeof renderFrags === "function") renderFrags(); } catch(_){} });
+function takeRooms(raw){ if (!raw) return; try { const n = JSON.parse(raw); S.game = n.game || {}; S.visited = Object.assign({}, n.visited, S.visited);   /* cards opened and minutes worked in a room count here too */
+  (n.sessions || []).forEach(x => { const mine = S.sessions.find(y => y.start === x.start); if (!mine) S.sessions.push(x); else if (x.minutes > mine.minutes) mine.minutes = x.minutes; });
+  for (const id in n.mastery || {}) { S.mastery ||= {}; if (!S.mastery[id] || (n.mastery[id].t || "") > (S.mastery[id].t || "")) S.mastery[id] = n.mastery[id]; }   /* riddle mastery: the newer record wins */
+  if (typeof renderFrags === "function") renderFrags(); markCards(); refreshStatus(); } catch(_){} }
+addEventListener("storage", e => { if (e.key === KEY) takeRooms(e.newValue); });
+addEventListener("pageshow", e => { if (e.persisted) try { takeRooms(localStorage.getItem(KEY)); } catch(_){} });   /* Back button: the browser may bring back this page as it was before the room was played */
+/* the new 3D rooms keep their own save; a reset clears their progress and keeps the player's settings (mode, quality, reticle) */
+function clearV2(ids){ ids.forEach(id => { const k = `ghostlight-${id}-v2`; try { const v = JSON.parse(localStorage.getItem(k) || "null"); if (v) localStorage.setItem(k, JSON.stringify({set: v.set || {}})); } catch(_){} }); }
 function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }, 200);
@@ -1987,7 +1992,7 @@ $("#loadProg").addEventListener("change", e => {
 $("#loadProgBtn").addEventListener("click", () => $("#loadProg").click());   /* a real button, so screen readers announce it as one */
 $("#resetProg").addEventListener("click", () => {
   if (!confirm("This erases ALL your work in this browser. Save a progress file first if you might want it back. Continue?")) return;
-  S = blankState(); try { localStorage.removeItem(KEY); } catch(_){}
+  S = blankState(); clearV2(Object.keys(ROOMS)); try { localStorage.removeItem(KEY); } catch(_){}
   $("#stuName").value = ""; $("#stuSection").value = ""; markCards(); applyFilters(); refreshStatus(); renderSubmit(); toast("Progress reset.");
 });
 
@@ -2453,7 +2458,7 @@ if (SECTION_JUST_SET) setTimeout(() => toast("Your instructor's settings are on.
   dlg.addEventListener("close", () => { const h = $("header h1") || $("h1"); h.setAttribute("tabindex", "-1"); h.focus(); }, {once: true});   /* opened on load, so there is no opener to return focus to */
   $("#resetSaveFirst").onclick = () => { download(`StageWorld_progress_${safeName()}.json`, JSON.stringify(S, null, 1), "application/json"); toast("Progress file saved."); };
   $("#resetCancel").onclick = () => dlg.close();
-  $("#resetGo").onclick = () => { if (S.game) { if (room === "all") S.game = {}; else delete S.game[room]; } save(); markResetUsed(nonce); dlg.close(); toast("Reset done. The room is ready to replay."); };
+  $("#resetGo").onclick = () => { if (S.game) { if (room === "all") S.game = {}; else delete S.game[room]; } if (room !== "finale") clearV2(room === "all" ? Object.keys(ROOMS) : [room]); save(); markResetUsed(nonce); dlg.close(); toast("Reset done. The room is ready to replay."); };
   setTimeout(() => { dlg.showModal(); $("#resetTitle").focus(); }, 300);
 })();
 

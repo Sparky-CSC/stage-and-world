@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<script>/* Spanish page: back to the English twin when the shared pref says English (or ?lang=en). the English twin is one folder up. */
+window.langGo = () => { const K = "stageWorldTimeline.v1.prefs"; let p = {}; try { p = JSON.parse(localStorage.getItem(K) || "{}"); } catch (_) {}
+  const q = new URLSearchParams(location.search).get("lang"); if (q === "es" || q === "en") { p.lang = q; try { localStorage.setItem(K, JSON.stringify(p)); } catch (_) {} }
+  const pg = (location.pathname.split("/").pop() || "index.html") + location.search.replace(/[?&]lang=[^&]*/, "") + location.hash;
+  if (p.lang === "es") { const want = ({"es-ES": "es-es"})[p.esVariant] || "es", here = location.pathname.split("/").slice(-2)[0];
+    if (want !== here) location.replace("../" + want + "/" + pg); return; }   /* regional draft folder from the shared pref; unknown or unbuilt variants fall back to es/ */
+  location.replace("../" + pg); };
+(() => { const K = "stageWorldTimeline.v1.prefs"; let p = {}; try { p = JSON.parse(localStorage.getItem(K) || "{}"); } catch (_) {}
+  if (!p.lang && new URLSearchParams(location.search).get("lang") !== "en") { p.lang = "es"; try { localStorage.setItem(K, JSON.stringify(p)); } catch (_) {} } })();  /* opening an es/ page directly means Spanish */
+langGo();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Light: Mundos antiguos</title>
+<meta name="robots" content="noindex">
+<script>window.ASSET_V = {"assets/ancient/ancient-set.glb": "71256ec515"};</script>
+<script type="importmap">{"imports": {"three": "../assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "../assets/vendor/three@0.160.0/examples/jsm/", "../v2-engine.js": "../v2-engine.es.js?v=7158fe1e89", "../ancient-v2.scene.js": "../ancient-v2.scene.es.js?v=44125f58ec"}}</script>
+<link rel="stylesheet" href="../assets/vendor/fonts/fonts.css">
+<style>
+:root{--bg:#07080b;--ink:#ece6d8;--dim:#b8b0a0;--amber:#f2b45a;--ok:#8fd19e;--bad:#f2a09a;--panel:#111318;--line:#3a3d46;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;--sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+a{color:var(--amber)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--panel);padding:8px 12px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,select{font:inherit;color:var(--ink);background:#1b1e25;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button[disabled]{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--amber);color:#1a1206;border-color:var(--amber);font-weight:600}
+/* HUD */
+header.hud{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:14px 18px;
+  background:linear-gradient(#07080bf2,#07080b00);pointer-events:none}
+header.hud > *{pointer-events:auto}
+.title{font:600 13px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0}
+#objective{font:400 clamp(17px,1.6vw,21px)/1.35 var(--serif);margin:4px 0 0;max-width:62ch;outline:none}
+.hud-text{overflow-y:auto;background:#07080be0;border:1px solid var(--line);border-radius:10px;padding:8px 14px;max-width:min(66ch,calc(100vw - 260px))}  /* solid backing: text stays readable over the moonbeam and firelight */
+.gauges{display:flex;flex-direction:column;gap:8px;min-width:190px;background:#0d0f14e6;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gauge{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center;font-size:14px}
+.bar{height:6px;background:#2a2d35;border-radius:3px;overflow:hidden;margin-top:3px}
+.bar > i{display:block;height:100%;background:var(--amber);transition:width .4s}
+.reduce .bar > i{transition:none}
+nav.tools{position:fixed;left:18px;bottom:16px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 36px)}
+nav.tools kbd{font:12px var(--sans);color:var(--dim);margin-left:6px}
+#captions{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:6;max-width:min(760px,92vw);text-align:center;
+  background:#000000d9;border-radius:8px;padding:8px 14px;font-size:clamp(17px,1.6vw,21px)}  /* never smaller than the HUD body (#objective) */
+#captions:empty{display:none}
+.hud-text:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#captions.inhud{position:static;transform:none;max-width:none;margin:6px 0 2px;padding:0;background:none;text-align:left}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+#crosshair{--rs:1;--rc:#f4ecd8;position:fixed;left:50%;top:50%;width:calc(2rem*var(--rs));height:calc(2rem*var(--rs));transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:width .15s,height .15s}#crosshair svg{width:100%;height:100%;overflow:visible}#crosshair .o{fill:none;stroke:#000;stroke-opacity:.8;stroke-width:6;stroke-linejoin:round}#crosshair path.o{fill:#000;fill-opacity:.8}#crosshair .i{fill:none;stroke:var(--rc);stroke-width:2.5}#crosshair path.i{fill:var(--rc);stroke-width:1}#crosshair .c{fill:var(--rc);stroke:#000;stroke-width:1.5}#crosshair.on{width:calc(2.75rem*var(--rs));height:calc(2.75rem*var(--rs));--rc:#ffc24a}#crosshair.hc{--rc:#ffe94a}#crosshair.hc.on{--rc:#fff}#crosshair.r-l{--rs:1.4}#crosshair.r-xl{--rs:1.8}.reduce #crosshair{transition:none}
+#peek{position:fixed;left:50%;top:calc(50% + 18px);transform:translateX(-50%);z-index:4;font-size:14px;color:var(--ink);background:#000000b3;padding:3px 10px;border-radius:12px;pointer-events:none}
+#peek:empty{display:none}
+#tip{position:fixed;left:18px;top:calc(var(--hudb,96px) + 12px);z-index:6;max-width:min(560px,92vw);background:#000000e0;border:1px solid var(--amber);border-radius:8px;padding:10px 14px;font-size:17px;display:flex;gap:12px;align-items:center}
+#tip p{margin:0}
+#tip[hidden]{display:none}
+body.mode-text #tip{display:none}
+/* text mode */
+#textmode{max-width:860px;margin:0 auto;padding:150px 18px 120px}
+#textmode h2{font:400 26px var(--serif)}
+.zone{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--panel)}
+.zone h3{margin:0 0 6px;font-size:17px}
+.zone ul{margin:6px 0 0;padding-left:20px}
+body.mode-text #stage,body.mode-text #crosshair,body.mode-text #peek{display:none}
+body.mode-3d #textmode{display:none}
+/* dialogs */
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:min(880px,94vw);max-height:88vh;overflow:auto;box-shadow:0 30px 80px #000c}
+dialog::backdrop{background:#000000b3}
+dialog h2{font:400 26px/1.2 var(--serif);margin:0 0 10px}
+.close{position:absolute;top:12px;right:12px}
+.clue{font:400 20px/1.5 var(--serif);border-left:3px solid var(--amber);padding:4px 0 4px 14px;margin:12px 0}
+.tag{display:inline-block;font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:12px;padding:1px 9px;margin-right:6px}
+.help{background:#1a1810;border:1px solid #5a4a28;border-radius:10px;padding:10px 14px;margin:8px 0 12px}
+.help p{margin:0 0 8px}
+.qbtn{font-size:14px;padding:4px 10px;margin:0 0 6px}
+.goal{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.goal h3{margin:0;font-size:17px}
+.goal .st{font-size:14px;color:var(--dim)}
+.goal.done{border-color:#4f7a58}
+.intro-steps li{margin:4px 0}
+.cn{background:#2a1d10;border:1px solid #6b4a22;border-radius:8px;padding:8px 10px;font-size:15px}
+#turntable{width:260px;height:200px;float:right;margin:0 0 10px 16px;border-radius:10px;background:#000}
+.book-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.book-card.done{border-color:#6b5a33;background:#17140d}
+.book-card h3{font:400 19px var(--serif);margin:0}
+.pieces{font-size:14px;color:var(--dim)}
+.board{position:relative;display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:18px}
+.pins{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;padding-right:6px}
+.pin{background:#e9dfc8;color:#1d1a14;border-radius:4px;padding:8px 10px;font:15px/1.4 var(--serif);box-shadow:0 2px 0 #0006}
+.pin.linked{outline:3px solid var(--amber)}
+.slot{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.slot.ok{border-style:solid;border-color:var(--ok)}
+.slot label{display:block;font-weight:600;margin-bottom:4px}
+.slot select{width:100%;margin-bottom:6px}
+.slot .ans{font:15px/1.4 var(--serif);color:var(--ok)}
+#strings{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#strings path{fill:none;stroke:var(--amber);stroke-width:2.5;filter:drop-shadow(0 0 4px #f2b45a)}
+.msg{min-height:1.5em;margin:8px 0}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left}
+.opts button.right{border-color:var(--ok);background:#14281a}
+.opts button.wrong{border-color:var(--bad);background:#2a1616}
+.emergency{font:italic 18px var(--serif);color:var(--amber);margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:center}
+@media (max-width:700px){.board{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}#turntable{float:none;width:100%}}
+.book-card h4{margin:12px 0 0;font-size:1rem}.gloss dt{font-weight:700;margin-top:8px}.gloss dd{margin:2px 0 0 0}
+</style>
+</head>
+<body class="mode-3d"><p role="note" style="margin:0;padding:.4rem;text-align:center;background:#5a3b00;color:#fff">Borrador en español, pendiente de revisión · <span lang="en">Spanish draft, not yet reviewed</span></p>
+<a class="skip" href="#objective">Saltar al objetivo actual</a>
+<header class="hud">
+  <div class="hud-text">
+    <p class="title">Ghost Light · Prólogo · Mundos antiguos</p>
+    <h1 id="objective" tabindex="-1">Cargando…</h1>
+  </div>
+  <div class="gauges" aria-label="Indicadores">
+    <div class="gauge"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2b45a" d="M9 2h6v2H9zM8 5h8l1 3v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V8zm4 5c-1.5 2-2 3-2 4a2 2 0 0 0 4 0c0-1-.5-2-2-4z"/></svg>
+      <div><span id="oilText">Aceite del farol: 100 %</span> <button class="qbtn" data-open="oilhelp" aria-label="¿Qué es el aceite del farol?">?</button><div class="bar"><i id="oilBar" style="width:100%"></i></div></div></div>
+    <div class="gauge" id="audGauge" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ece6d8" d="M3 20h18v-2H3zm2-4h3V9H5zm5 0h4V5h-4zm6 0h3v-5h-3z"/></svg>
+      <div><span id="audText">Público: 40 %</span><div class="bar"><i id="audBar" style="width:40%"></i></div></div></div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="stage" aria-hidden="false"></div>
+  <div id="crosshair" aria-hidden="true"><svg viewBox="-16 -16 32 32"><path class="o" d="M0-16c-2.4 2.9-3.4 4.8 0 7.4 3.4-2.6 2.4-4.5 0-7.4z"/><circle class="o" r="8"/><path class="i" d="M0-16c-2.4 2.9-3.4 4.8 0 7.4 3.4-2.6 2.4-4.5 0-7.4z"/><circle class="i" r="8"/><circle class="c" r="3"/></svg></div>
+  <div id="peek" aria-hidden="true"></div>
+  <div id="tip" role="status" hidden><p></p><button>Entendido</button></div>
+  <section id="textmode" aria-labelledby="tmh">
+    <h2 id="tmh">Un terreno ritual iluminado por el fuego, de noche</h2>
+    <p>Tu farol es la única luz. Busca en cada parte del terreno ritual. Algunos trozos están escondidos y solo aparecen cuando miras más de cerca.</p>
+    <div id="zones"></div>
+  </section>
+</main>
+
+<nav class="tools" aria-label="Herramientas">
+  <button data-open="goals">Objetivos<kbd>G</kbd></button>
+  <button id="bSearch" data-open="search">Lista de búsqueda<kbd>T</kbd></button>
+  <button data-open="book">Libreto de regiduría<kbd>J</kbd></button>
+  <button data-open="board">Tablero de pruebas<kbd>B</kbd></button>
+  <span id="taskBtns" style="display:contents"></span>
+  <button id="bPerf" data-open="perf" hidden>La función<kbd>P</kbd></button>
+  <button id="bHint">Pista (la primera es gratis)<kbd>H</kbd></button>
+  <button data-open="settings">Configuración</button>
+  <a href="hub.html" style="align-self:center">Volver al Vestíbulo</a>
+</nav>
+<div id="captions" role="status" aria-live="polite"></div>
+
+<dialog id="d-intro" aria-labelledby="h-intro">
+  <h2 id="h-intro">La estela rota de Abidos</h2>
+  <p><strong>Regiduría:</strong> «Dramaturgista, la luz fantasma se apagó. <span id="caseBrief"></span> Cada prueba está en algún lugar del terreno ritual. Tu farol es la única luz, así que busca en la oscuridad».</p>
+  <h3 style="margin:12px 0 4px;font-size:17px">Cómo funciona esta sala</h3>
+  <ol class="intro-steps">
+    <li><strong>Busca.</strong> Pasa el farol por la oscuridad. Los trozos de páginas rotas solo aparecen cuando la luz los encuentra.</li>
+    <li><strong>Reconstruye páginas.</strong> Cada trozo va a tu <strong>Libreto de regiduría</strong>, tu cuaderno. Encuentra todos los trozos de una página y la página entera vuelve.</li>
+    <li><strong>Une las pruebas.</strong> En el <strong>tablero de pruebas</strong>, relaciona los trozos con cinco preguntas sobre el caso: quién, qué, cuándo, por qué y qué pasaba en el mundo.</li>
+    <li><strong>Salva la función.</strong> Resolver el caso abre <strong>La función</strong>. Da las señales correctas para ganarte al público.</li>
+  </ol>
+  <p>Hay más por hacer: <span id="introTasks"></span> y <strong>páginas perdidas</strong> (trozos escondidos que rellenan tu aceite). Pulsa <strong>Objetivos</strong> (G) en cualquier momento para ver dónde estás.</p>
+  <p><strong>El aceite del farol</strong> se gasta cuando pides una pista (la primera de cada sala es gratis) o cuando te equivocas. Los trozos escondidos lo rellenan. Nunca se acaba del todo, y aquí nada tiene límite de tiempo.</p>
+  <p class="pieces">3D: las flechas giran y caminan. R y F, o Page Up y Page Down (Re Pág y Av Pág), miran hacia arriba y hacia abajo, y V nivela la vista. C o Shift+C (Mayús+C) te arrodilla para ver debajo de las cosas. E o un clic examina lo que encuentra la luz, y abre o cierra la puerta o la tapa que tienes delante. También puedes arrastrar para mirar, y W A S D te mueven después de hacer clic en la vista. El modo texto enumera todos los lugares donde buscar.</p>
+  <p><button class="primary" id="begin">Empezar en 3D</button> <button id="beginText">Empezar en modo texto</button></p>
+</dialog>
+
+<dialog id="d-examine" aria-labelledby="h-ex">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-ex">Una página rota</h2>
+  <canvas id="turntable" aria-hidden="true"></canvas>
+  <p><span class="tag" id="exTag"></span><span class="tag" id="exDate"></span></p>
+  <p class="cn" id="exCn" hidden></p>
+  <p class="clue" id="exText"></p>
+  <p id="exNote" class="pieces"></p>
+  <p><button class="primary" data-close>Clavarlo y seguir buscando</button></p>
+</dialog>
+
+<dialog id="d-search" aria-labelledby="h-search">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-search">Lista de búsqueda</h2>
+  <p>Todos los lugares del terreno ritual, para jugar con teclado o lector de pantalla. Buscar aquí funciona igual que encontrar un trozo con el farol.</p>
+  <div id="zones2"></div>
+</dialog>
+
+<dialog id="d-book" aria-labelledby="h-book">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-book">Libreto de regiduría</h2>
+  <p id="bookSum" class="pieces"></p>
+  <div id="bookList"></div>
+</dialog>
+
+<dialog id="d-board" aria-labelledby="h-board">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-board">Tablero de pruebas</h2>
+  <p id="boardBrief"></p>
+  <p class="pieces">Elige el trozo que responde cada pregunta y únelo. Una unión equivocada cuesta aceite del farol.</p>
+  <div class="board" id="boardWrap">
+    <div><h3 style="margin:0 0 6px;font-size:16px">Pruebas clavadas</h3><div class="pins" id="pins" tabindex="0" role="region" aria-label="Pruebas clavadas"></div></div>
+    <div id="slots"></div>
+    <svg id="strings" aria-hidden="true"></svg>
+  </div>
+  <p class="msg" id="boardMsg" role="status"></p>
+</dialog>
+
+<dialog id="d-task" aria-labelledby="h-task">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-task">Desafío</h2>
+  <p id="taskIntro"></p>
+  <div id="taskSteps"></div>
+  <p><button class="primary" id="taskCheck">Comprobar</button></p>
+  <p class="msg" id="taskMsg" role="status"></p>
+</dialog>
+
+<dialog id="d-perf" aria-labelledby="h-perf">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-perf">La función</h2>
+  <p class="pieces" id="perfStatus"></p>
+  <p class="emergency" id="perfEm"></p>
+  <p id="perfQ" style="font-size:19px;margin:6px 0 0"></p>
+  <div class="opts" id="perfOpts" role="group" aria-labelledby="perfQ"></div>
+  <p class="msg" id="perfMsg" role="status"></p>
+  <p><button class="primary" id="perfNext" hidden>Siguiente señal</button></p>
+</dialog>
+
+<dialog id="d-goals" aria-labelledby="h-goals">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-goals">Objetivos</h2>
+  <div id="goalList"></div>
+</dialog>
+
+<dialog id="d-oilhelp" aria-labelledby="h-oil">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-oil">El aceite del farol</h2>
+</dialog>
+
+<dialog id="d-settings" aria-labelledby="h-set">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <h2 id="h-set">Configuración</h2>
+  <div class="grid2">
+    <label for="sMode">Vista</label><select id="sMode"><option value="3d">Vista 3D</option><option value="text">Modo texto</option></select>
+    <label for="sQual">Calidad</label><select id="sQual"><option value="high">Alta (efectos de luz, sombras)</option><option value="low">Baja (para Chromebooks)</option></select>
+    <label for="sRet">Tamaño de la mira</label><select id="sRet"><option value="n">Normal</option><option value="l">Grande</option><option value="xl">Muy grande</option></select>
+    <label for="sLang"><span lang="en">Language</span> · <span lang="es">Idioma</span></label><select id="sLang"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
+    <label for="sRetC">Color de la mira</label><select id="sRetC"><option value="cream">Crema</option><option value="hc">Alto contraste (amarillo)</option></select>
+    <label for="sMotion">Reducir el movimiento</label><input type="checkbox" id="sMotion">
+    <label for="sSound">Efectos de sonido</label><input type="checkbox" id="sSound">
+    <label for="sKeys">Atajos de una sola tecla (G, J, B, T, P, H, y R, F, C, V en 3D)</label><input type="checkbox" id="sKeys">
+  </div>
+  <p class="pieces">Reducir el movimiento apaga el polvo, el parpadeo de las antorchas, el balanceo de la cámara y la plataforma giratoria. La calidad baja apaga el posprocesado y las sombras. Todos los sonidos tienen subtítulos.</p>
+  <p><button id="sReset">Empezar esta sala de nuevo</button></p>
+</dialog>
+
+<script type="module">
+const D = {"room": "ancient", "title": "Mundos antiguos", "place": "el terreno ritual", "emergencies": ["¡El fuego se está apagando!", "¡Quien toca el tambor perdió el ritmo!", "¡Se cayó una máscara!", "¡Los ancianos fruncen el ceño!", "¡El canto se detuvo!", "¡El círculo se está deshaciendo!"], "tasks": [{"id": "circle", "kind": "signature", "title": "Reconstruir el círculo ritual", "needs": "t-ritualuses", "intro": "El círculo ritual se quedó a oscuras. Vuelve a encenderlo: elige cada elemento que comparten el ritual y el teatro, y luego sienta al público.", "what": "Elige los elementos que comparten el ritual y el teatro, y luego coloca al público.", "lock": "un trozo sobre para qué servían los rituales", "clue": "Una respuesta está escondida: mira más de cerca junto al camino de la procesión.", "steps": [{"prompt": "¿Qué elementos comparten el ritual y el teatro? Elige todos los que correspondan.", "multi": true, "options": ["música", "danza", "palabra", "máscaras", "vestuario", "intérpretes", "un público", "un espacio de representación", "un guion escrito", "boletos a la venta"], "answer": ["música", "danza", "palabra", "máscaras", "vestuario", "intérpretes", "un público", "un espacio de representación"]}, {"prompt": "¿Cómo se colocaba al público con más frecuencia?", "options": ["En círculo", "En filas frente a un escenario elevado", "En palcos privados"], "answer": ["En círculo"]}], "solved": "El círculo vuelve a arder."}, {"id": "witness", "kind": "side", "title": "Testigos en conflicto: ¿era una obra?", "needs": "t-abydos", "intro": "Dos fantasmas de especialistas discuten. En cada pregunta, decide qué respaldan las pruebas de las tarjetas.", "what": "Dos especialistas no están de acuerdo. Decide qué respaldan las pruebas y dilo cuando ya no alcanzan.", "lock": "un trozo de la estela de Abidos", "steps": [{"prompt": "¿El festival de Abidos era una obra?", "options": ["Demostrado: era una obra", "Demostrado: era un funeral real", "Sigue en discusión"], "answer": ["Sigue en discusión"]}, {"prompt": "¿Se representaron alguna vez los Textos de las Pirámides?", "options": ["Sí, el diálogo lo demuestra", "No, nunca se representaron", "Sigue en discusión"], "answer": ["Sigue en discusión"]}, {"prompt": "¿Qué antigüedad tiene el texto de la Piedra de Shabaka?", "options": ["Hacia el 2500 a. C., como lo fechó Brockett en 1974", "Mucho más tarde, aunque los especialistas no se ponen de acuerdo en cuánto", "Exactamente el 710 a. C., la fecha de la piedra"], "answer": ["Mucho más tarde, aunque los especialistas no se ponen de acuerdo en cuánto"]}], "solved": "Bien decidido. Cuando las pruebas no alcanzan, quien hace buena dramaturgia lo dice."}], "cards": [{"id": "t-ritual", "d": "Prehistoria", "t": "El ritual, la narración y los orígenes de la representación", "desc": "Mucho antes de las obras escritas, los seres humanos bailaban, usaban máscaras, imitaban animales y representaban mitos. El arte rupestre y los lugares de entierro sugieren que la representación es tan antigua como la cultura humana. Muchas comunidades del mundo, entre ellas naciones indígenas de hoy, mantienen vivas tradiciones de representación muy antiguas, y esas tradiciones tienen su propia historia y cambian con el tiempo.", "ctx": "Las primeras comunidades dependían de la caza, las cosechas y las estaciones. La representación ritual ayudaba a la gente a sentir que podía influir en esas fuerzas, transmitir conocimientos y mantener unido al grupo.", "kind": "theatre", "gl": ["indigenous"]}, {"id": "t-ritualuses", "d": "Prehistoria", "t": "Para qué sirve el ritual", "desc": "Los rituales han tenido cinco usos: como forma de conocimiento que explica el mundo; como enseñanza, para transmitir tradiciones y conocimientos en sociedades sin escritura; para influir en los acontecimientos o controlarlos, como la lluvia, el regreso de la primavera o el éxito en la batalla; para glorificar a un dios, a un héroe o una victoria; y para entretener y dar placer. Los cinco usos se encuentran todavía en el teatro de hoy.", "ctx": "El ritual y el teatro usan los mismos elementos básicos: música, danza, palabra, máscaras, vestuario, intérpretes, un público y un espacio de representación. Cuando un rito quedaba fijado, los ancianos o los sacerdotes podían controlar la representación, más o menos como lo hace un director o una directora. Los espacios variaban: era común un círculo de espectadores, mientras que algunas ceremonias australianas usan paneles de corteza o tela pintada como fondo, con el público en tres lados.", "kind": "theatre"}, {"id": "t-origintheories", "d": "Prehistoria (un debate moderno)", "t": "¿De dónde vino el teatro? Las teorías", "desc": "Entre 1875 y 1915, aproximadamente, un grupo de antropólogos encabezado por Sir James Frazer sostuvo que el teatro nació del ritual. Otros especialistas lo remontan a la narración de historias, cuando quienes narraban empezaron a representar los papeles de sus relatos, o a la danza y la imitación de animales. Una teoría más reciente señala algunas sociedades africanas en las que los ritos sagrados se celebran de noche y al día siguiente hay una representación más pública. Eso sugiere que el teatro pudo crecer junto al ritual y no a partir de él.", "ctx": "Frazer suponía que toda cultura pasa por las mismas etapas, de modo que las sociedades vivas podían servir de modelo del pasado lejano. Hoy la mayoría de los especialistas rechaza esa idea y ya no mira con desprecio a otras culturas. Muchos aún aceptan que el ritual es una fuente del teatro, aunque probablemente no la única.", "kind": "theatre"}, {"id": "t-coronation", "d": "Desde c. 3000 a. C.", "t": "Textos de coronación: ¿ceremonia u obra?", "desc": "Algunos textos egipcios para funerales y coronaciones se remontan hasta el 3000 a. C., y algunos especialistas los han llamado obras de teatro. Un fragmento se ha leído como una serie de escenas rituales representadas en distintos lugares de Egipto, en las que el nuevo rey, vinculado con el dios Horus, toma posesión simbólica de su reino.", "ctx": "Hartnoll no está de acuerdo: un orden ceremonial en el que un sumo sacerdote corona a un rey es un hecho real y, como resume Hartnoll la idea de Aristóteles, una obra es «una imitación de una acción, y no la acción misma». Brockett señala que otros especialistas piensan que estos textos no son más dramáticos que las coronaciones de hoy. Para que haya teatro, dice Hartnoll, hacen falta tres cosas: actores que hablen o canten con independencia de un coro, un conflicto expresado en el diálogo y un público que se involucra emocionalmente en la acción pero no participa en ella.", "kind": "theatre"}, {"id": "t-pyramidtexts", "d": "c. 2350 a. C.", "t": "Los Textos de las Pirámides", "desc": "Los Textos de las Pirámides son conjuros tallados en las paredes interiores de las pirámides reales egipcias. Servían para proteger al rey muerto y ayudarlo a seguir viviendo en el más allá. Hoy los egiptólogos fechan los más antiguos en la pirámide de Unas, último rey de la V dinastía (siglo XXIV a. C.). La historia de Brockett de 1974 los fecha antes, y algunos pasajes pueden ser mucho más antiguos que las inscripciones.", "ctx": "Algunos especialistas sostienen que los sacerdotes representaban los textos a intervalos regulares para el faraón muerto, y señalan pasajes de diálogo e indicios de acción. Otros responden que los poemas épicos y la Biblia también contienen diálogo, y que no hay pruebas definitivas de que los textos se representaran alguna vez.", "kind": "theatre"}, {"id": "t-memphite", "d": "c. 710 a. C. (la piedra)", "t": "La Piedra de Shabaka y el «Drama menfita»", "desc": "El llamado Drama menfita cuenta la muerte y resurrección del dios Osiris y la coronación de su hijo Horus. Algunos historiadores lo leen como un drama en el que el faraón hacía el papel de Horus, quizá representado cada año el primer día de la primavera. Se conserva en la Piedra de Shabaka, tallada hacia el 710 a. C. bajo el rey Shabaka, un rey cusita de Kush (en el actual Sudán) que fundó la XXV dinastía de Egipto. La piedra dice que conserva un texto antiguo que se estaba deteriorando (una afirmación que el Museo Británico califica de posible ficción antigua). Mucho después se reutilizó como piedra de molino, lo que borró gran parte de la escritura. Hoy la piedra está en el Museo Británico, en Londres.", "ctx": "Brockett (1974) siguió a especialistas anteriores al fechar el texto hacia el 2500 a. C. Hoy se fecha mucho más tarde: unos lo sitúan en la época del propio Shabaka y otros en la XIX dinastía, en el Imperio Nuevo. La fecha importa: cuanto más antiguo sea el texto, más fuerte es el argumento a favor de un drama egipcio muy temprano.", "kind": "theatre"}, {"id": "t-neareast", "d": "c. 1500–1200 a. C.", "t": "Textos rituales del Oriente Próximo", "desc": "Los textos rituales de cananeos, hititas y babilonios, de los siglos XV al XIII a. C., se registraron en tablillas de arcilla. La mayoría sigue el patrón de las estaciones: nacimiento, crecimiento, madurez, muerte y renacimiento.", "ctx": "Como los mitos egipcios de Osiris, estos textos unen a los dioses con el ciclo de las estaciones. El libro Thespis, de Theodor Gaster, reúne traducciones de estos textos.", "kind": "theatre"}, {"id": "t-vedas", "d": "c. 1500–1200 a. C.", "t": "La recitación ritual védica", "desc": "Los Vedas son colecciones de himnos en sánscrito arcaico, compuestos por pueblos de lengua indoeuropea en el noroeste de la India. La mayoría de los especialistas acepta una fecha de alrededor de 1500–1200 a. C. Sacerdotes especializados recitaban o cantaban los himnos durante los rituales. El hotri («recitador») se basaba en el Rigveda, y el udgatri («cantor») dirigía las recitaciones melódicas reunidas en el Samaveda. Los Vedas se transmitían de boca en boca.", "ctx": "Más tarde, la tradición hindú vinculó el propio drama con los dioses. Según la leyenda, el dios Brahma enseñó el drama al sabio Bharata, que lo dejó por escrito en el Natyashastra entre el 200 a. C. y el 200 d. C. El sánscrito, la lengua de los Vedas, se convirtió en la lengua culta que hablan los dioses y los reyes en las obras sánscritas posteriores.", "kind": "theatre"}, {"id": "t-chinashamans", "d": "hacia c. 1000 a. C.", "t": "Chamanes e intérpretes de la corte en la China antigua", "desc": "Los registros más antiguos de representación en China datan de alrededor del 1000 a. C. Describen a chamanes, hombres y mujeres, con trajes magníficos, que cantaban y bailaban al son de la música para hacer bajar a la tierra a los espíritus celestiales. Brockett remonta la actividad teatral china a los rituales de la dinastía Shang (c. 1500–1027 a. C.). En la dinastía Zhou, que vino después, la pantomima, las bromas y las canciones entraron en los entretenimientos de la corte.", "ctx": "En estos rituales, las máscaras, el vestuario, la música rítmica y los patrones de movimiento repetidos unían a las personas con el mundo espiritual. Por eso la danza, la música y la actuación estuvieron unidas desde el comienzo de la representación china. Britannica fecha la dinastía Zhou en 1046–256 a. C., y Brockett en c. 1027–256 a. C.", "kind": "theatre"}, {"id": "t-abydos", "d": "c. 1868 a. C.", "t": "El drama de la pasión de Abidos", "desc": "Una inscripción en una estela de piedra que dejó el funcionario egipcio Ikhernofret, fechada hacia el 1868 a. C., describe un festival anual en Abidos. El ritual se celebró allí durante unos 2000 años. Algunos historiadores creen que la muerte y resurrección de Osiris se recreaban con procesiones y batallas fingidas, en las que participaba Ikhernofret. Otros ven el ritual como un funeral real y no como una obra. Siglos después, el historiador griego Heródoto visitó Egipto y sugirió que Dioniso, el dios de los festivales de teatro griegos, era otra versión de Osiris.", "ctx": "El Egipto del Imperio Medio era un Estado poderoso y centralizado en el que el faraón se consideraba divino. La representación religiosa reforzaba a la vez la fe y la autoridad real, porque en la muerte el faraón se vinculaba con Osiris.", "cn": "Aviso de contenido: un mito sobre la muerte violenta de un dios.", "kind": "theatre"}, {"id": "w-writing", "d": "c. 3200 a. C.", "t": "Se inventa la escritura en Sumer", "desc": "La escritura cuneiforme se desarrolla en Mesopotamia, primero para llevar la cuenta del grano y los bienes y después para leyes, cartas y literatura como el Poema de Gilgamesh.", "kind": "world"}, {"id": "w-pyramids", "d": "c. 2560 a. C.", "t": "La Gran Pirámide de Guiza", "desc": "El Imperio Antiguo de Egipto termina la Gran Pirámide para el faraón Keops (Jufu). La construcción monumental muestra el poder del Estado para organizar enormes cantidades de trabajo en torno a la creencia en el rey divino.", "kind": "world"}, {"id": "w-hammurabi", "d": "c. 1754 a. C.", "t": "El Código de Hammurabi", "desc": "El rey babilonio Hammurabi manda tallar en piedra 282 leyes («ojo por ojo»), uno de los códigos legales escritos más antiguos, con castigos que variaban según la clase social.", "kind": "world"}], "glossary": [{"id": "indigenous", "term": "Indígena / naciones nativas", "def": "Los pueblos originarios de una tierra y sus descendientes. En Estados Unidos, las naciones nativas son naciones soberanas.", "why": "Se usa para el Rabinal Achí, El Güegüense, Spiderwoman Theater y la historia de Oklahoma."}], "frags": [{"id": "t-ritual#1", "card": "t-ritual", "n": 1, "text": "Mucho antes de las obras escritas, los seres humanos bailaban, usaban máscaras, imitaban animales y representaban mitos.", "zone": "fire", "of": 4}, {"id": "t-ritual#2", "card": "t-ritual", "n": 2, "text": "El arte rupestre y los lugares de entierro sugieren que la representación es tan antigua como la cultura humana.", "zone": "drums", "of": 4}, {"id": "t-ritual#3", "card": "t-ritual", "n": 3, "text": "Muchas comunidades del mundo, entre ellas naciones indígenas de hoy, mantienen vivas tradiciones de representación muy antiguas, y esas tradiciones tienen su propia historia y cambian con el tiempo.", "zone": "ring", "of": 4}, {"id": "t-ritual#4", "card": "t-ritual", "n": 4, "text": "Las primeras comunidades dependían de la caza, las cosechas y las estaciones. La representación ritual ayudaba a la gente a sentir que podía influir en esas fuerzas, transmitir conocimientos y mantener unido al grupo.", "zone": "inMound", "hidden": true, "of": 4}, {"id": "t-ritualuses#1", "card": "t-ritualuses", "n": 1, "text": "Los rituales han tenido cinco usos: como forma de conocimiento que explica el mundo; como enseñanza, para transmitir tradiciones y conocimientos en sociedades sin escritura; para influir en los acontecimientos o controlarlos, como la lluvia, el regreso de la primavera o el éxito en la batalla; para glorificar a un dios, a un héroe o una victoria; y para entretener y dar placer.", "zone": "bark", "of": 4}, {"id": "t-ritualuses#2", "card": "t-ritualuses", "n": 2, "text": "Los cinco usos se encuentran todavía en el teatro de hoy. El ritual y el teatro usan los mismos elementos básicos: música, danza, palabra, máscaras, vestuario, intérpretes, un público y un espacio de representación.", "zone": "elders", "of": 4}, {"id": "t-ritualuses#3", "card": "t-ritualuses", "n": 3, "text": "Cuando un rito quedaba fijado, los ancianos o los sacerdotes podían controlar la representación, más o menos como lo hace un director o una directora.", "zone": "maskpole", "of": 4}, {"id": "t-ritualuses#4", "card": "t-ritualuses", "n": 4, "text": "Los espacios variaban: era común un círculo de espectadores, mientras que algunas ceremonias australianas usan paneles de corteza o tela pintada como fondo, con el público en tres lados.", "zone": "niche", "hidden": true, "of": 4}, {"id": "t-origintheories#1", "card": "t-origintheories", "n": 1, "text": "Entre 1875 y 1915, aproximadamente, un grupo de antropólogos encabezado por Sir James Frazer sostuvo que el teatro nació del ritual. Otros especialistas lo remontan a la narración de historias, cuando quienes narraban empezaron a representar los papeles de sus relatos, o a la danza y la imitación de animales.", "zone": "offering", "of": 4}, {"id": "t-origintheories#2", "card": "t-origintheories", "n": 2, "text": "Una teoría más reciente señala algunas sociedades africanas en las que los ritos sagrados se celebran de noche y al día siguiente hay una representación más pública.", "zone": "cave", "of": 4}, {"id": "t-origintheories#3", "card": "t-origintheories", "n": 3, "text": "Eso sugiere que el teatro pudo crecer junto al ritual y no a partir de él. Frazer suponía que toda cultura pasa por las mismas etapas, de modo que las sociedades vivas podían servir de modelo del pasado lejano.", "zone": "mound", "of": 4}, {"id": "t-origintheories#4", "card": "t-origintheories", "n": 4, "text": "Hoy la mayoría de los especialistas rechaza esa idea y ya no mira con desprecio a otras culturas. Muchos aún aceptan que el ritual es una fuente del teatro, aunque probablemente no la única.", "zone": "crack", "hidden": true, "of": 4}, {"id": "t-coronation#1", "card": "t-coronation", "n": 1, "text": "Algunos textos egipcios para funerales y coronaciones se remontan hasta el 3000 a. C., y algunos especialistas los han llamado obras de teatro.", "zone": "path", "of": 4}, {"id": "t-coronation#2", "card": "t-coronation", "n": 2, "text": "Un fragmento se ha leído como una serie de escenas rituales representadas en distintos lugares de Egipto, en las que el nuevo rey, vinculado con el dios Horus, toma posesión simbólica de su reino.", "zone": "stela", "of": 4}, {"id": "t-coronation#3", "card": "t-coronation", "n": 3, "text": "Hartnoll no está de acuerdo: un orden ceremonial en el que un sumo sacerdote corona a un rey es un hecho real y, como resume Hartnoll la idea de Aristóteles, una obra es «una imitación de una acción, y no la acción misma». Brockett señala que otros especialistas piensan que estos textos no son más dramáticos que las coronaciones de hoy.", "zone": "inChest", "hidden": true, "of": 4}, {"id": "t-coronation#4", "card": "t-coronation", "n": 4, "text": "Para que haya teatro, dice Hartnoll, hacen falta tres cosas: actores que hablen o canten con independencia de un coro, un conflicto expresado en el diálogo y un público que se involucra emocionalmente en la acción pero no participa en ella.", "zone": "underSeat", "hidden": true, "of": 4}, {"id": "t-pyramidtexts#1", "card": "t-pyramidtexts", "n": 1, "text": "Los Textos de las Pirámides son conjuros tallados en las paredes interiores de las pirámides reales egipcias. Servían para proteger al rey muerto y ayudarlo a seguir viviendo en el más allá.", "zone": "tablets", "of": 4}, {"id": "t-pyramidtexts#2", "card": "t-pyramidtexts", "n": 2, "text": "Hoy los egiptólogos fechan los más antiguos en la pirámide de Unas, último rey de la V dinastía (siglo XXIV a. C.). La historia de Brockett de 1974 los fecha antes, y algunos pasajes pueden ser mucho más antiguos que las inscripciones.", "zone": "bronze", "of": 4}, {"id": "t-pyramidtexts#3", "card": "t-pyramidtexts", "n": 3, "text": "Algunos especialistas sostienen que los sacerdotes representaban los textos a intervalos regulares para el faraón muerto, y señalan pasajes de diálogo e indicios de acción.", "zone": "chest", "of": 4}, {"id": "t-pyramidtexts#4", "card": "t-pyramidtexts", "n": 4, "text": "Otros responden que los poemas épicos y la Biblia también contienen diálogo, y que no hay pruebas definitivas de que los textos se representaran alguna vez.", "zone": "ash", "hidden": true, "of": 4}, {"id": "t-memphite#1", "card": "t-memphite", "n": 1, "text": "El llamado Drama menfita cuenta la muerte y resurrección del dios Osiris y la coronación de su hijo Horus. Algunos historiadores lo leen como un drama en el que el faraón hacía el papel de Horus, quizá representado cada año el primer día de la primavera.", "zone": "fire", "of": 4}, {"id": "t-memphite#2", "card": "t-memphite", "n": 2, "text": "Se conserva en la Piedra de Shabaka, tallada hacia el 710 a. C. bajo el rey Shabaka, un rey cusita de Kush (en el actual Sudán) que fundó la XXV dinastía de Egipto. La piedra dice que conserva un texto antiguo que se estaba deteriorando (una afirmación que el Museo Británico califica de posible ficción antigua).", "zone": "drums", "of": 4}, {"id": "t-memphite#3", "card": "t-memphite", "n": 3, "text": "Mucho después se reutilizó como piedra de molino, lo que borró gran parte de la escritura. Hoy la piedra está en el Museo Británico, en Londres. Brockett (1974) siguió a especialistas anteriores al fechar el texto hacia el 2500 a. C.", "zone": "ring", "of": 4}, {"id": "t-memphite#4", "card": "t-memphite", "n": 4, "text": "Hoy se fecha mucho más tarde: unos lo sitúan en la época del propio Shabaka y otros en la XIX dinastía, en el Imperio Nuevo. La fecha importa: cuanto más antiguo sea el texto, más fuerte es el argumento a favor de un drama egipcio muy temprano.", "zone": "underOffering", "hidden": true, "of": 4}, {"id": "t-neareast#1", "card": "t-neareast", "n": 1, "text": "Los textos rituales de cananeos, hititas y babilonios, de los siglos XV al XIII a. C., se registraron en tablillas de arcilla.", "zone": "bark", "of": 4}, {"id": "t-neareast#2", "card": "t-neareast", "n": 2, "text": "La mayoría sigue el patrón de las estaciones: nacimiento, crecimiento, madurez, muerte y renacimiento.", "zone": "elders", "of": 4}, {"id": "t-neareast#3", "card": "t-neareast", "n": 3, "text": "Como los mitos egipcios de Osiris, estos textos unen a los dioses con el ciclo de las estaciones.", "zone": "log", "hidden": true, "of": 4}, {"id": "t-neareast#4", "card": "t-neareast", "n": 4, "text": "El libro Thespis, de Theodor Gaster, reúne traducciones de estos textos.", "zone": "maskpole", "of": 4}, {"id": "t-vedas#1", "card": "t-vedas", "n": 1, "text": "Los Vedas son colecciones de himnos en sánscrito arcaico, compuestos por pueblos de lengua indoeuropea en el noroeste de la India.", "zone": "offering", "of": 4}, {"id": "t-vedas#2", "card": "t-vedas", "n": 2, "text": "La mayoría de los especialistas acepta una fecha de alrededor de 1500–1200 a. C. Sacerdotes especializados recitaban o cantaban los himnos durante los rituales.", "zone": "cave", "of": 4}, {"id": "t-vedas#3", "card": "t-vedas", "n": 3, "text": "El hotri («recitador») se basaba en el Rigveda, y el udgatri («cantor») dirigía las recitaciones melódicas reunidas en el Samaveda. Los Vedas se transmitían de boca en boca. Más tarde, la tradición hindú vinculó el propio drama con los dioses.", "zone": "mound", "of": 4}, {"id": "t-vedas#4", "card": "t-vedas", "n": 4, "text": "Según la leyenda, el dios Brahma enseñó el drama al sabio Bharata, que lo dejó por escrito en el Natyashastra entre el 200 a. C. y el 200 d. C. El sánscrito, la lengua de los Vedas, se convirtió en la lengua culta que hablan los dioses y los reyes en las obras sánscritas posteriores.", "zone": "mat", "hidden": true, "of": 4}, {"id": "t-chinashamans#1", "card": "t-chinashamans", "n": 1, "text": "Los registros más antiguos de representación en China datan de alrededor del 1000 a. C. Describen a chamanes, hombres y mujeres, con trajes magníficos, que cantaban y bailaban al son de la música para hacer bajar a la tierra a los espíritus celestiales.", "zone": "path", "of": 4}, {"id": "t-chinashamans#2", "card": "t-chinashamans", "n": 2, "text": "Brockett remonta la actividad teatral china a los rituales de la dinastía Shang (c. 1500–1027 a. C.). En la dinastía Zhou, que vino después, la pantomima, las bromas y las canciones entraron en los entretenimientos de la corte.", "zone": "stela", "of": 4}, {"id": "t-chinashamans#3", "card": "t-chinashamans", "n": 3, "text": "En estos rituales, las máscaras, el vestuario, la música rítmica y los patrones de movimiento repetidos unían a las personas con el mundo espiritual.", "zone": "tablets", "of": 4}, {"id": "t-chinashamans#4", "card": "t-chinashamans", "n": 4, "text": "Por eso la danza, la música y la actuación estuvieron unidas desde el comienzo de la representación china. Britannica fecha la dinastía Zhou en 1046–256 a. C., y Brockett en c. 1027–256 a. C.", "zone": "behindPole", "hidden": true, "of": 4}, {"id": "t-abydos#1", "card": "t-abydos", "n": 1, "text": "Una inscripción en una estela de piedra que dejó el funcionario egipcio Ikhernofret, fechada hacia el 1868 a. C., describe un festival anual en Abidos. El ritual se celebró allí durante unos 2000 años.", "zone": "bronze", "of": 4}, {"id": "t-abydos#2", "card": "t-abydos", "n": 2, "text": "Algunos historiadores creen que la muerte y resurrección de Osiris se recreaban con procesiones y batallas fingidas, en las que participaba Ikhernofret. Otros ven el ritual como un funeral real y no como una obra.", "zone": "chest", "of": 4}, {"id": "t-abydos#3", "card": "t-abydos", "n": 3, "text": "Siglos después, el historiador griego Heródoto visitó Egipto y sugirió que Dioniso, el dios de los festivales de teatro griegos, era otra versión de Osiris.", "zone": "fire", "of": 4}, {"id": "t-abydos#4", "card": "t-abydos", "n": 4, "text": "El Egipto del Imperio Medio era un Estado poderoso y centralizado en el que el faraón se consideraba divino. La representación religiosa reforzaba a la vez la fe y la autoridad real, porque en la muerte el faraón se vinculaba con Osiris.", "zone": "drums", "of": 4}, {"id": "w-writing#1", "card": "w-writing", "n": 1, "text": "La escritura cuneiforme se desarrolla en Mesopotamia, primero para llevar la cuenta del grano y los bienes y después para leyes, cartas y literatura como el Poema de Gilgamesh.", "zone": "underDrum", "hidden": true, "of": 1}, {"id": "w-pyramids#1", "card": "w-pyramids", "n": 1, "text": "El Imperio Antiguo de Egipto termina la Gran Pirámide para el faraón Keops (Jufu).", "zone": "ring", "of": 2}, {"id": "w-pyramids#2", "card": "w-pyramids", "n": 2, "text": "La construcción monumental muestra el poder del Estado para organizar enormes cantidades de trabajo en torno a la creencia en el rey divino.", "zone": "bark", "of": 2}, {"id": "w-hammurabi#1", "card": "w-hammurabi", "n": 1, "text": "El rey babilonio Hammurabi manda tallar en piedra 282 leyes («ojo por ojo»), uno de los códigos legales escritos más antiguos, con castigos que variaban según la clase social.", "zone": "behindBark", "hidden": true, "of": 1}], "zones": {"fire": "el fuego central", "drums": "las piedras de los tambores", "ring": "el círculo de piedras del público", "bark": "un panel de corteza pintado", "elders": "el asiento de los ancianos", "maskpole": "el poste de las máscaras", "offering": "la piedra de las ofrendas", "cave": "la pared pintada de la cueva", "mound": "el túmulo funerario", "path": "el camino de la procesión", "stela": "una estela sobre su soporte", "tablets": "un estante de tablillas de arcilla", "bronze": "una vasija de bronce sobre su soporte", "chest": "un cofre de rollos", "underDrum": "debajo del tambor más grande", "behindBark": "detrás del panel de corteza", "inMound": "dentro del túmulo funerario", "crack": "en una grieta de la pared de la cueva", "underSeat": "junto al extremo del asiento de los ancianos", "ash": "en las cenizas, al borde del fuego", "underOffering": "debajo de la piedra de las ofrendas", "log": "encima de un tronco caído junto al círculo", "mat": "debajo de una estera de juncos junto a las tablillas", "behindPole": "detrás del poste de las máscaras", "niche": "en un nicho junto al camino de la procesión", "inChest": "dentro del cofre de rollos"}, "open": ["fire", "drums", "ring", "bark", "elders", "maskpole", "offering", "cave", "mound", "path", "stela", "tablets", "bronze", "chest"], "near": {"underDrum": "drums", "behindBark": "bark", "inMound": "mound", "crack": "cave", "underSeat": "elders", "ash": "fire", "underOffering": "offering", "log": "ring", "mat": "tablets", "behindPole": "maskpole", "niche": "path", "inChest": "chest"}, "case": {"title": "La estela rota de Abidos", "brief": "Una estela de piedra de Abidos yace rota en la oscuridad. ¿Quién la dejó, qué describía, cuándo, por qué importaba el festival y cómo era el mundo a su alrededor?", "goal": "Encuentra los trozos de la estela rota y luego únelos en el tablero de pruebas: quién la dejó, qué se recreaba, cuándo, por qué le importaba al Estado y qué pasaba en el mundo.", "solved": "Caso cerrado. La estela de Ikhernofret está completa: un festival anual de Osiris en Abidos, en un Estado en el que el faraón se consideraba divino.", "slots": [{"key": "who", "label": "¿Quién dejó la estela?", "answer": "t-abydos#1"}, {"key": "what", "label": "¿Qué creen algunos historiadores que se recreaba?", "answer": "t-abydos#2"}, {"key": "when", "label": "¿Cuándo?", "kind": "date", "answer": "t-abydos"}, {"key": "why", "label": "¿Por qué le importaba al Estado la representación religiosa?", "answer": "t-abydos#4"}, {"key": "world", "label": "¿Qué acontecimiento del mundo muestra la misma creencia en el rey divino?", "answer": "w-pyramids#1"}]}, "qs": [{"q": "¿Cuál de estos NO es uno de los usos del ritual que se nombran en la tarjeta?", "o": ["Vender boletos", "Enseñar y transmitir tradiciones", "Glorificar a un dios, a un héroe o una victoria", "Entretener y dar placer"], "a": 0, "why": "Los rituales han tenido cinco usos: como conocimiento, como enseñanza, para influir en los acontecimientos, para glorificar y para entretener.", "prop": "t-ritualuses", "k": "Which of these is NOT one of the uses of ritual that Brockett lists?", "phase": "El ritual y sus usos"}, {"q": "En las sociedades sin escritura, el ritual solía servir para…", "o": ["transmitir tradiciones y conocimientos", "dejar las leyes grabadas en piedra", "reemplazar toda narración de historias", "mantener alejados a los extranjeros"], "a": 0, "why": "En las sociedades sin escritura, el ritual puede transmitir tradiciones y conocimientos.", "prop": "t-ritualuses", "phase": "El ritual y sus usos"}, {"q": "Entre 1875 y 1915, aproximadamente, ¿qué antropólogo encabezó la idea de que el teatro nació del ritual?", "o": ["Sir James Frazer", "Heródoto", "Aristóteles", "Theodor Gaster"], "a": 0, "why": "Un grupo de antropólogos encabezado por Sir James Frazer sostuvo que el teatro nació del ritual.", "prop": "t-origintheories", "phase": "El ritual y sus usos"}, {"q": "Además del ritual, los especialistas han remontado el origen del teatro a…", "o": ["la narración de historias", "la imprenta", "la ópera", "los Juegos Olímpicos"], "a": 0, "why": "Otros especialistas remontan el teatro a la narración de historias, cuando quienes narraban empezaron a representar papeles, o a la danza.", "prop": "t-origintheories", "phase": "El ritual y sus usos"}, {"q": "En el ritual védico, ¿de qué Veda sacaba sus recitaciones el hotri («recitador»)?", "o": ["El Rigveda", "El Samaveda", "El Natyashastra", "Los Textos de las Pirámides"], "a": 0, "why": "El hotri se basaba en el Rigveda; el udgatri («cantor») dirigía las recitaciones melódicas del Samaveda.", "prop": "t-vedas", "phase": "El ritual y sus usos"}, {"q": "Los registros de representación más antiguos de China describen a chamanes con trajes que cantaban y bailaban para…", "o": ["hacer bajar a la tierra a los espíritus celestiales", "entretener a embajadores extranjeros", "entrenar soldados para la batalla", "anunciar mercancías en los mercados"], "a": 0, "why": "Los registros más antiguos de representación en China, de alrededor del 1000 a. C., describen a chamanes que cantaban y bailaban para hacer bajar a la tierra a los espíritus celestiales.", "prop": "t-chinashamans", "phase": "El ritual y sus usos"}, {"q": "Algunos rituales intentan influir en los acontecimientos. ¿Cuál es uno de los ejemplos?", "o": ["el éxito en la batalla", "ganar una elección", "aprobar un examen", "vender más mercancías"], "a": 0, "why": "Los rituales representaban el resultado deseado, como el éxito en la batalla o la lluvia.", "prop": "t-ritualuses", "k": "Brockett says some rituals try to influence events. Which is one of his examples?", "phase": "El ritual y sus usos"}, {"q": "Cuando un rito quedaba fijado, ¿quién podía controlar la representación, más o menos como lo hace un director o una directora?", "o": ["los ancianos o los sacerdotes", "los niños más pequeños", "los visitantes extranjeros", "nadie"], "a": 0, "why": "Los ancianos o los sacerdotes podían controlar estrictamente cómo se representaba un rito fijado.", "prop": "t-ritualuses", "phase": "El ritual y sus usos"}, {"q": "¿Cuál de estos NO es uno de los elementos básicos que comparten el ritual y el teatro?", "o": ["un guion escrito", "la música", "las máscaras", "el vestuario"], "a": 0, "why": "El ritual y el teatro comparten música, danza, palabra, máscaras, vestuario, intérpretes, un público y un espacio; no hace falta un guion escrito.", "prop": "t-ritualuses", "phase": "El ritual y sus usos"}, {"q": "Frazer y sus seguidores suponían que…", "o": ["toda cultura pasa por las mismas etapas", "el teatro se inventó solo en Grecia", "el ritual y el teatro no tienen nada en común", "la narración de historias es anterior al habla"], "a": 0, "why": "Suponían que todas las culturas pasan por las mismas etapas, una idea que hoy rechaza la mayoría de los especialistas.", "prop": "t-origintheories", "phase": "El ritual y sus usos"}, {"q": "¿Qué sugiere la teoría más reciente, basada en algunas sociedades africanas, sobre el teatro y el ritual?", "o": ["el teatro pudo crecer junto al ritual, no a partir de él", "el teatro existió mucho antes que el ritual", "el ritual se inventó para reemplazar al teatro", "el teatro empezó solo con la escritura"], "a": 0, "why": "Los ritos sagrados de noche y una representación pública al día siguiente sugieren dos tradiciones paralelas.", "prop": "t-origintheories", "phase": "El ritual y sus usos"}, {"q": "Los especialistas han remontado el origen del teatro a varias fuentes. ¿Cuál de estas NO es una de las teorías de la tarjeta?", "o": ["La invención de la escritura", "El ritual", "La narración de historias", "La danza y la imitación de animales"], "a": 0, "why": "Las teorías señalan el ritual, la narración de historias, y la danza y la imitación de animales; la escritura llegó mucho después de que empezara la representación.", "prop": "t-origintheories", "phase": "El ritual y sus usos"}, {"q": "¿En torno a la muerte y resurrección de qué dios giraba el festival anual de Abidos?", "o": ["Osiris", "Zeus", "Marduk", "Apolo"], "a": 0, "why": "El festival de Abidos trataba de Osiris; los historiadores no se ponen de acuerdo sobre si su historia se recreaba de verdad.", "prop": "t-abydos", "phase": "Egipto"}, {"q": "El funcionario egipcio cuya estela de piedra describe el festival de Abidos era…", "o": ["Ikhernofret", "Shabaka", "Unas", "Hammurabi"], "a": 0, "why": "Una inscripción que dejó el funcionario Ikhernofret, hacia el 1868 a. C., describe el festival.", "prop": "t-abydos", "phase": "Egipto"}, {"q": "¿En la pirámide de qué rey fechan los egiptólogos los Textos de las Pirámides más antiguos?", "o": ["Unas", "Keops", "Tutankamón", "Ramsés II"], "a": 0, "why": "Los Textos de las Pirámides más antiguos están en la pirámide de Unas, último rey de la V dinastía.", "prop": "t-pyramidtexts", "phase": "Egipto"}, {"q": "La Piedra de Shabaka, que conserva el «Drama menfita», está hoy en…", "o": ["el Museo Británico, en Londres", "el Louvre, en París", "el Museo Egipcio de El Cairo", "el Teatro de Dioniso, en Atenas"], "a": 0, "why": "La Piedra de Shabaka está hoy en el Museo Británico, en Londres.", "prop": "t-memphite", "phase": "Egipto"}, {"q": "¿Qué uso posterior borró gran parte de la escritura de la Piedra de Shabaka?", "o": ["Se reutilizó como piedra de molino", "Fue un escalón de entrada", "Fue el ancla de un barco", "Se hundió en el Nilo"], "a": 0, "why": "Mucho después la piedra se reutilizó como piedra de molino, lo que borró gran parte de la escritura.", "prop": "t-memphite", "phase": "Egipto"}, {"q": "Según algunos historiadores, ¿qué dios interpretaba el faraón en el Drama menfita?", "o": ["Horus", "Osiris", "Set", "Anubis"], "a": 0, "why": "En esa lectura, el faraón hacía el papel de Horus, quizá cada año el primer día de la primavera.", "prop": "t-memphite", "phase": "Egipto"}, {"q": "Quienes creen que los Textos de las Pirámides se representaban se basan sobre todo en…", "o": ["pasajes de diálogo e indicios de acción", "vestuario que se conserva", "restos de boletos hallados en las tumbas", "dibujos de un público"], "a": 0, "why": "El argumento a favor de la representación se basa en el diálogo y los indicios de acción de los textos.", "prop": "t-pyramidtexts", "phase": "Egipto"}, {"q": "¿Por qué otros especialistas dudan de que los Textos de las Pirámides se hayan representado alguna vez?", "o": ["el diálogo por sí solo no prueba que hubo representación", "los textos están escritos en griego", "los textos se tallaron después de que cayeran las pirámides", "los textos no mencionan a ningún dios"], "a": 0, "why": "El diálogo por sí solo no prueba que hubo representación, y no se conserva ninguna prueba definitiva.", "prop": "t-pyramidtexts", "phase": "Egipto"}, {"q": "¿Durante cuánto tiempo, aproximadamente, se celebró el ritual anual de Abidos?", "o": ["unos 2000 años", "diez años", "una sola temporada", "unos 50 años"], "a": 0, "why": "Duró desde alrededor del 2500 hasta alrededor del 550 a. C.", "prop": "t-abydos", "phase": "Egipto"}, {"q": "¿Cuál de estas es una de las tres cosas que, según Hartnoll, hacen falta para el teatro?", "o": ["Un público que se involucra emocionalmente pero no participa", "Un templo de piedra", "Un guion impreso", "Un rey entre el público"], "a": 0, "why": "Una postura nombra tres condiciones: actores independientes de un coro, conflicto en el diálogo y un público que se involucra pero no participa.", "prop": "t-coronation", "phase": "¿Ritual o teatro?"}, {"q": "Hartnoll resume la idea de Aristóteles: una obra es…", "o": ["una imitación de una acción, y no la acción misma", "una oración a los dioses", "un registro de hechos reales", "un canto para los muertos"], "a": 0, "why": "Para Aristóteles, una obra es una imitación de una acción, y no la acción misma.", "prop": "t-coronation", "phase": "¿Ritual o teatro?"}, {"q": "Los textos rituales cananeos, hititas y babilonios se registraron en…", "o": ["tablillas de arcilla", "rollos de papiro", "muros de templos de Atenas", "escudos de bronce"], "a": 0, "why": "Estos textos rituales del Oriente Próximo se registraron en tablillas de arcilla.", "prop": "t-neareast", "phase": "¿Ritual o teatro?"}, {"q": "Según Heródoto, ¿de qué dios griego, honrado en los festivales de teatro, era Osiris otra versión?", "o": ["Dioniso", "Zeus", "Hermes", "Poseidón"], "a": 0, "why": "Heródoto sugirió que Dioniso era otra versión de Osiris.", "prop": "t-abydos", "phase": "¿Ritual o teatro?"}, {"q": "¿Qué patrón sigue la mayoría de los textos rituales cananeos, hititas y babilonios?", "o": ["nacimiento, crecimiento, madurez, muerte y renacimiento", "los reinados de los reyes en orden", "una batalla entre dos ejércitos", "un viaje por el mar"], "a": 0, "why": "Como los mitos de Osiris, siguen el patrón de las estaciones: vida, muerte y renacimiento.", "prop": "t-neareast", "phase": "¿Ritual o teatro?"}, {"q": "¿Qué libro de Theodor Gaster reúne traducciones de estos textos rituales del Oriente Próximo?", "o": ["Thespis", "La Poética", "La rama dorada", "El teatro y su doble"], "a": 0, "why": "Thespis, de Gaster, traduce y comenta los textos del Oriente Próximo y de Egipto.", "prop": "t-neareast", "k": "For translations of these Near Eastern ritual texts, Brockett points readers to Theodor Gaster's book…", "phase": "¿Ritual o teatro?"}, {"q": "¿Qué objeción se plantea contra llamar obras de teatro tanto a los textos egipcios de coronación como al ritual de Abidos?", "o": ["Pueden ser ceremonias reales, una coronación o un funeral real, y no imitaciones de una acción", "Estaban escritos en griego, no en egipcio", "Nunca se permitió que los viera un público", "Son demasiado breves para contar como drama"], "a": 0, "why": "Los críticos sostienen que un sacerdote que corona a un rey es un hecho real, no una imitación, y otros ven el ritual de Abidos como un funeral real y no como una obra.", "prop": "t-abydos", "phase": "¿Ritual o teatro?"}, {"q": "Un sumo sacerdote corona de verdad a un nuevo rey mientras la corte mira. Según la prueba que describe la tarjeta de la coronación, ¿por qué esto no es una obra de teatro?", "o": ["Es la acción misma, no una imitación de una acción", "No hay música", "Ocurre bajo techo", "El rey no tiene texto que aprender"], "a": 0, "why": "Una obra es una imitación de una acción, y no la acción misma, y una coronación real es la acción misma.", "prop": "t-coronation", "phase": "¿Ritual o teatro?"}, {"q": "Ordena estos hechos, del más antiguo al más reciente.", "o": ["Se inventa la escritura en Sumer, se termina la Gran Pirámide, se tallan las leyes de Hammurabi, las tablillas rituales del Oriente Próximo", "Se termina la Gran Pirámide, se inventa la escritura en Sumer, las tablillas rituales del Oriente Próximo, se tallan las leyes de Hammurabi", "Se inventa la escritura en Sumer, se tallan las leyes de Hammurabi, se termina la Gran Pirámide, las tablillas rituales del Oriente Próximo", "Se tallan las leyes de Hammurabi, se inventa la escritura en Sumer, se termina la Gran Pirámide, las tablillas rituales del Oriente Próximo"], "a": 0, "why": "La escritura apareció en Sumer hacia el 3200 a. C., la Gran Pirámide hacia el 2560, las leyes de Hammurabi hacia el 1754, y las tablillas rituales del Oriente Próximo son de los siglos XV al XIII a. C.", "prop": "t-neareast", "phase": "¿Ritual o teatro?"}, {"q": "¿Qué tienen en común los textos rituales del Oriente Próximo con los mitos egipcios de Osiris?", "o": ["Los dos unen a los dioses con el ciclo de las estaciones", "Los dos se tallaron dentro de pirámides", "Los dos los escribió Hammurabi", "Los dos se representaban en teatros griegos"], "a": 0, "why": "Como los mitos egipcios de Osiris, los textos cananeos, hititas y babilonios unen a los dioses con el ciclo de las estaciones.", "prop": "t-neareast", "phase": "¿Ritual o teatro?"}], "props": {"t-ritual": {"label": "Ritual Mask", "shape": "token", "color": 11892538}, "t-ritualuses": {"label": "Ritual Drum", "shape": "ring"}, "t-origintheories": {"label": "Storyteller's Staff", "shape": "scroll"}, "t-coronation": {"label": "Crown of Egypt", "shape": "token", "color": 13213770}, "t-pyramidtexts": {"label": "Pyramid Text Fragment", "shape": "scroll"}, "t-memphite": {"label": "The Shabaka Stone", "shape": "cart"}, "t-abydos": {"label": "Ikhernofret's Stela", "shape": "scroll"}, "t-neareast": {"label": "Clay Tablet", "shape": "leaf"}, "t-vedas": {"label": "Rigveda Manuscript", "shape": "scroll"}, "t-chinashamans": {"label": "Shang Ritual Bronze", "shape": "token", "color": 7309914}}};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KEY = "ghostlight-" + D.room + "-v2";
+const CARD = Object.fromEntries(D.cards.map(c => [c.id, c]));
+const FR = Object.fromEntries(D.frags.map(f => [f.id, f]));
+const reduceDefault = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DEFAULTS = {found: [], links: {}, oil: 100, caseDone: false, stageDone: false, perfWon: false,
+  searched: [], set: {mode: "3d", quality: "high", reduce: reduceDefault, sound: true}, seen: false};
+let S = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} if (!v || typeof v !== "object") v = {};
+  return {...structuredClone(DEFAULTS), ...v, set: {...DEFAULTS.set, ...(v.set || {})}}; })();  // an older or partial save gets every missing field filled in
+S.tasks ||= {}; if (S.stageDone) S.tasks.stage = true;  // the Greece preview saved its one side case as stageDone
+let fellBack = false;  // 3D failed this visit: play in text now, but keep the saved choice so the next visit retries 3D
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(fellBack ? { ...S, set: { ...S.set, mode: "3d" } } : S)); } catch (_) {} };  // blocked or full storage: play on without saving
+/* ---------- shared progress: what the Hub, the Archive and the Submit report read ("stageWorldTimeline.v1") ----------
+   build_v2.py and build_greece_v2.py paste this file into each v2 room. Every write reads the shared save fresh, changes only its own part and
+   writes straight away. A save that can't be parsed is never overwritten, and blocked or full storage never stops the game. */
+const MAIN = "stageWorldTimeline.v1", ROOM_ID = KEY.split("-")[1];
+function shared(change) {
+  try {
+    const raw = localStorage.getItem(MAIN), cur = raw ? JSON.parse(raw) : {};
+    if (!cur || typeof cur !== "object" || Array.isArray(cur)) return;
+    if (change(cur) !== false) localStorage.setItem(MAIN, JSON.stringify(cur));
+  } catch (_) {}
+}
+// the same record the original rooms write on a win; a win already there keeps its own level and date
+function recordWin(at) {
+  shared(cur => {
+    const G = (cur.game ||= {})[ROOM_ID] = Object.assign({lensUsed: false, lensSeen: {}, cues: [], boss: {phase: 0}, fragment: false}, cur.game[ROOM_ID]);
+    if (G.fragment) return false;
+    G.fragment = true; G.boss = {...G.boss, phase: 3}; G.wonLevel = "standard"; if (at) G.wonAt = at; else delete G.wonAt;
+  });
+}
+// a theatre card counts as opened (Stage 1) once its whole page has been shown in the Prompt Book
+function recordVisited(ids) {
+  shared(cur => { const v = cur.visited ||= {}, add = ids.filter(id => !v[id]); if (!add.length) return false; add.forEach(id => v[id] = new Date().toISOString()); });
+}
+// active minutes, same format as the Archive and the original rooms
+const sessionStart = new Date().toISOString(); let activeMs = 0, lastTick = Date.now(), savedMin = 0;
+function recordSession() {
+  const n = Date.now(); if (!document.hidden && !$("#d-intro").open) activeMs += Math.min(n - lastTick, 60000); lastTick = n;
+  const m = Math.round(activeMs / 60000); if (m < 1 || m === savedMin) return;
+  shared(cur => { if (!Array.isArray(cur.sessions)) cur.sessions = []; const s = cur.sessions.find(x => x.start === sessionStart); if (s) s.minutes = m; else cur.sessions.push({start: sessionStart, minutes: m}); savedMin = m; });
+}
+setInterval(recordSession, 30000); addEventListener("pagehide", recordSession); document.addEventListener("visibilitychange", recordSession);
+// the room was cleared elsewhere (the instructor's reset link, or "Start over" in another tab): load the cleared save instead of writing the old one back
+addEventListener("storage", e => { if (e.key !== KEY || !(S.found.length || S.perfWon)) return; let v = null; try { v = JSON.parse(e.newValue || "null"); } catch (_) { return; } if (!v?.found?.length) location.reload(); });
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });  // back button: never carry on from a stale copy
+if (S.perfWon) recordWin();  // a win from before wins were shared; its date is unknown, so none is given
+const PKEY = "stageWorldTimeline.v1.prefs";  // shared with the other rooms
+const prefs = () => { try { return JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch (_) { return {}; } };
+const keysOn = () => prefs().keys !== false;
+const has = id => S.found.includes(id);
+const cardDone = cid => D.frags.filter(f => f.card === cid).every(f => has(f.id));
+
+/* ---------- captions, sound ---------- */
+let capT;
+function placeCaption() {  // 1) centred between the HUD and the toolbar (8 px gaps); 2) full width, tighter; 3) still too tall: in the HUD's flow under "Next:", covering nothing. Font size never shrinks.
+  const c = $("#captions"), t = $("nav.tools"), h = $("header.hud"); if (!t || !c.textContent) return;
+  if (c.classList.contains("inhud")) { c.classList.remove("inhud"); document.body.append(c); const ht = $(".hud-text"); ht.style.maxHeight = ""; ht.removeAttribute("tabindex"); ht.removeAttribute("role"); ht.removeAttribute("aria-label"); }
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, T = t.getBoundingClientRect(), H = h && h.offsetWidth ? h.getBoundingClientRect() : null;  // rects are zoomed px; style px get zoomed again
+  Object.assign(c.style, { left: "50%", transform: "translateX(-50%)", maxWidth: "", padding: "", lineHeight: "", bottom: Math.max(72, (innerHeight - T.top) / z + 8) + "px" });
+  if (!H || c.getBoundingClientRect().top >= H.bottom + 8) return;
+  Object.assign(c.style, { maxWidth: (innerWidth - 16) / z + "px", padding: "4px 10px", lineHeight: "1.25" });
+  if (c.getBoundingClientRect().top >= H.bottom + 8) return;
+  c.removeAttribute("style"); c.classList.add("inhud"); $("#objective").after(c);
+  const ht = $(".hud-text"); ht.style.maxHeight = Math.max(80, (T.top - 8 - ht.getBoundingClientRect().top) / z) + "px";  // the panel scrolls rather than run under the toolbar
+  if (ht.scrollHeight > ht.clientHeight + 1) { Object.assign(ht, { tabIndex: 0 }); ht.setAttribute("role", "region"); ht.setAttribute("aria-label", "Estado de la sala"); }  // keyboard can scroll it (WCAG 2.1.1)
+  c.scrollIntoView({ block: "nearest" });
+}
+addEventListener("resize", placeCaption);
+new ResizeObserver(() => { const hb = $("header.hud").getBoundingClientRect().bottom; $("#textmode").style.paddingTop = Math.max(150, hb + 24) + "px"; document.documentElement.style.scrollPaddingTop = (hb + 12) + "px"; document.documentElement.style.setProperty("--hudb", hb + "px"); })
+  .observe($("header.hud"));  // text mode starts below the HUD, and focus or anchor jumps never park a heading under it
+// WCAG 2.2.1: a caption stays at least 6 s + 0.5 s a word, then until the player's next input; the latest one stays in Goals
+let capOld = false, lastCap = "";
+function caption(t) { const c = $("#captions"); c.textContent = lastCap = t; placeCaption(); ageCaption(); }
+function ageCaption() { capOld = false; clearTimeout(capT); capT = setTimeout(() => capOld = !document.querySelector("dialog[open]"), 6000 + 500 * lastCap.split(/\s+/).length); }  // an open card dims the caption, so its time starts again when the card closes
+for (const ev of ["keydown", "pointerdown"]) addEventListener(ev, () => { if (capOld) { $("#captions").textContent = ""; capOld = false; } }, true);
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("debug")) window.__cap = caption;  // QA only
+let AC;
+function tone(kind) {
+  if (!S.set.sound) return;
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  const t = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
+  if (kind === "applause") {  // filtered noise swell: no beat, nothing that pulses
+    const b = AC.createBuffer(1, AC.sampleRate * 3, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .3);
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = .6;
+    s.buffer = b; s.connect(f); f.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .6); g.gain.linearRampToValueAtTime(0, t + 3); s.start(t); return;
+  }
+  const o = AC.createOscillator(); o.connect(g);
+  const [f0, f1, dur, vol, type] = {chime: [880, 1320, 1.2, .12, "sine"], sputter: [180, 90, .5, .1, "sawtooth"], right: [660, 990, .5, .1, "triangle"], wrong: [220, 160, .5, .1, "triangle"]}[kind];
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.start(t); o.stop(t + dur);
+}
+
+/* ---------- oil ---------- */
+function oil(delta, why) {
+  S.oil = Math.max(0, Math.min(100, S.oil + delta)); save(); hud();
+  if (!S.helpOff?.oilhelp && !document.querySelector("dialog[open]")) setTimeout(() => openDlg("oilhelp"), 400);
+  if (delta < 0) { tone("sputter"); caption(`[El farol chisporrotea] ${why} Aceite −${-delta}.` + (S.oil === 0 ? " Al farol solo le queda un brillo débil, pero todavía funciona." : "")); }
+  else if (delta > 0) caption(`[El farol se aviva] ${why} Aceite +${delta}.`);
+}
+
+/* ---------- objective + HUD ---------- */
+const taskOpen = t => D.frags.some(f => f.card === t.needs && has(f.id));
+let curTask = D.tasks[0]?.id;
+const caseFrags = () => D.case.slots.filter(s => s.kind !== "date").map(s => s.answer);
+function objective() {
+  const linked = Object.keys(S.links).length, n = D.case.slots.length;
+  if (!S.caseDone) {
+    if (caseFrags().every(has)) return `Siguiente: une las pruebas en el tablero (B). ${linked} de ${n} unidas.`;
+    return `Siguiente: busca en la oscuridad los trozos del caso. ${caseFrags().filter(has).length} de ${caseFrags().length} trozos del caso encontrados.`;
+  }
+  if (!S.perfWon) return "Siguiente: abre La función (P) y gana una ovación de pie.";
+  const t = D.tasks.find(t => taskOpen(t) && !S.tasks[t.id]);
+  if (t) return `Siguiente (${t.kind === "signature" ? "desafío de la sala" : "objetivo secundario"}): ${t.title}.`;
+  const left = D.frags.length - S.found.length;
+  return left ? `Siguiente (objetivo secundario): encuentra los ${left} trozos que siguen en la oscuridad.` : `Todos los objetivos cumplidos. La luz fantasma arde sobre ${D.place}.`;
+}
+function hud() {
+  $("#objective").textContent = objective();
+  $("#oilText").textContent = `Aceite del farol: ${S.oil} %`; $("#oilBar").style.width = S.oil + "%";
+  $("#bPerf").hidden = !S.caseDone;
+  $("#audGauge").hidden = !$("#d-perf").open;
+  renderTaskBtns();
+  document.body.classList.toggle("reduce", S.set.reduce);
+  window.GL && GL.sync();
+}
+
+/* ---------- dialogs: focus returns to the opener, else the objective ---------- */
+function openDlg(id, opener) {
+  const d = $("#d-" + id); if (d.open) return;
+  d._opener = opener || document.activeElement;
+  ({book: renderBook, board: renderBoard, search: () => renderZones($("#zones2")), task: renderTask, perf: renderPerf, settings: renderSettings, goals: renderGoals}[id] || (() => {}))();
+  const h = $("#help-" + id); if (h) setHelp(id, id === "oilhelp" || !S.helpOff?.[id]);
+  d.showModal(); window.GL && GL.pause(true);
+  if (id === "board") requestAnimationFrame(drawStrings);
+}
+$$("dialog").forEach(d => d.addEventListener("close", () => {
+  if ($("#captions").textContent) ageCaption();
+  window.GL && GL.pause(false);
+  let o = d._opener; if (o && !o.isConnected && o.dataset?.f) o = (document.querySelector("dialog[open]") || document).querySelector(`[data-f="${o.dataset.f}"]`);  // the list was rebuilt; look in the dialog still open first
+  const cv = $("#stage canvas"), home = cv && cv.getClientRects().length ? cv : $("#objective");  // in 3D the walking keys work only on the canvas, which may have loaded behind the intro
+  (o && o.isConnected && o.offsetParent !== null && o !== document.body && o !== $("#objective") ? o : home).focus();
+  hud();
+}));
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { if (o.dataset.task) curTask = o.dataset.task; openDlg(o.dataset.open, o); }
+  if (e.target.closest("[data-close]")) e.target.closest("dialog").close();
+});
+
+/* ---------- finding a piece (shared by 3D and text mode) ---------- */
+function collect(fid, opener) {
+  const f = FR[fid], c = CARD[f.card], first = !has(fid);
+  if (first) { S.found.push(fid); save(); tone("chime"); }
+  $("#exTag").textContent = `Trozo ${f.n} de ${f.of}`;
+  $("#exDate").textContent = c.d;
+  $("#exCn").hidden = !c.cn; $("#exCn").textContent = c.cn || "";
+  $("#exText").textContent = f.text;
+  $("#h-ex").textContent = f.hidden ? "Una página escondida" : "Una página rota";
+  let note = first ? "Clavado en tu tablero de pruebas." : "Ya está clavado.";
+  if (first && cardDone(f.card)) note += ` Encontraste todos los trozos de esta página: «${c.t}» vuelve a estar completa en tu libreto de regiduría.`;
+  $("#exNote").textContent = note;
+  openDlg("examine", opener);
+  window.GL && GL.turntable(fid);
+  if (first) { caption(f.hidden ? "[Campanilla suave] ¡Un trozo escondido!" : "[Campanilla suave] Un trozo de una página rota."); if (f.hidden) oil(25, "Los trozos escondidos rellenan el farol."); }
+  hud(); renderZones($("#zones")); if ($("#d-search").open) renderZones($("#zones2"));
+}
+window.collect = collect;
+
+/* ---------- text mode: places to search ---------- */
+function renderZones(el) {
+  el.innerHTML = "";
+  for (const z of D.open) {
+    const box = document.createElement("div"); box.className = "zone";
+    const fr = D.frags.filter(f => f.zone === z), open = S.searched.includes(z);
+    box.innerHTML = `<h3>${D.zones[z][0].toUpperCase() + D.zones[z].slice(1)}</h3>`;
+    if (!open) { const b = document.createElement("button"); b.textContent = `Buscar: ${D.zones[z]}`; b.onclick = () => { S.searched.push(z); save(); renderZones(el); el.querySelector(`[data-z="${z}"]`)?.focus(); }; box.append(b); }
+    else {
+      const ul = document.createElement("ul"); ul.dataset.z = z; ul.tabIndex = -1;
+      fr.forEach(f => { const li = document.createElement("li"), b = document.createElement("button");
+        b.dataset.f = f.id; b.textContent = has(f.id) ? `Encontrado: trozo ${f.n} de ${f.of} (${CARD[f.card].d}). Volver a leerlo` : "Algo refleja la luz: examínalo";
+        b.onclick = () => collect(f.id, b); li.append(b); ul.append(li); });
+      for (const [h, n] of Object.entries(D.near)) if (n === z) D.frags.filter(f => f.zone === h).forEach(f => {
+        const li = document.createElement("li"), b = document.createElement("button");
+        b.dataset.f = f.id; b.textContent = has(f.id) ? `Encontrado: trozo ${f.n} de ${f.of} (${CARD[f.card].d}), ${D.zones[h]}. Volver a leerlo` : `Mira más de cerca: ${D.zones[h]}`;
+        b.onclick = () => collect(f.id, b);
+        const lid = window.GL?.lids?.().find(l => l.zone === h);  // a shut container: open it first (same lid as in 3D)
+        if (lid && !lid.open && !has(f.id)) { b.textContent = `Abrir: ${lid.name}`; b.onclick = () => { GL.toggleLid(lid.id); renderZones(el); el.querySelector(`[data-f="${f.id}"]`)?.focus(); }; }
+        li.append(b); ul.append(li); });
+      box.append(ul);
+    }
+    el.append(box);
+  }
+}
+
+/* ---------- hints ---------- */
+function lookTip(place) {  // where a hidden spot is and which key helps, never what is there
+  if (window.GL?.lids?.().some(l => l.open && D.zones[l.zone] === place)) return "Acércate y mira hacia abajo (F).";  // the lid is already open
+  return /mound|túmulo/.test(place) ? "Arrodíllate (C) para entrar a gatas." : /inside (a|the) (chest|basket|jar|trunk|box|hamper|cupboard|drawer)|dentro (de una?|de la|del) (cofre|cesta|canasta|tinaja|baúl|caja|armario|cajón)/.test(place) ? "Ponte de frente, pulsa E para abrir la tapa y luego mira adentro." : /^(under|beneath|debajo)/.test(place) ? "Mira hacia abajo (F) o arrodíllate (C)." : /^(inside|dentro)/.test(place) ? "Acércate y mira hacia abajo (F)."
+    : /^(behind|detrás)/.test(place) ? "Rodéalo y luego mira hacia abajo (F)." : "Acércate y mira hacia abajo (F), o arrodíllate (C).";
+}
+function hintLabel() { $("#bHint").firstChild.textContent = S.firstHintUsed ? "Pista (cuesta aceite)" : "Pista (la primera es gratis)"; }
+function tip(t) { const b = $("#tip"); b.querySelector("p").textContent = t; b.hidden = false; }
+$("#tip button").onclick = () => { $("#tip").hidden = true; const c = $("#stage canvas"); c ? c.focus() : $("#objective").focus(); };
+$("#bHint").onclick = () => {
+  const next = D.frags.find(f => !has(f.id) && (S.caseDone || caseFrags().includes(f.id))) || D.frags.find(f => !has(f.id));
+  if (!next) return caption("No queda nada en la oscuridad.");
+  const how = next.hidden ? " " + lookTip(D.zones[next.zone]) : "";
+  if (!S.firstHintUsed) { S.firstHintUsed = true; save(); hintLabel(); caption(`[El farol brilla] Esta primera pista es gratis. Después, las pistas cuestan aceite del farol. El farol te lleva hacia ${D.zones[next.zone]}.${how}`); }
+  else { oil(-10, "Pista usada."); caption(`[El farol chisporrotea] El farol te lleva hacia ${D.zones[next.zone]}.${how} Aceite −10.`); }
+  window.GL && GL.hint(next.id);
+};
+
+/* ---------- Prompt Book: pages rebuild as pieces come in ---------- */
+function renderBook() {
+  const done = D.cards.filter(c => cardDone(c.id)).length;
+  $("#bookSum").textContent = `${done} de ${D.cards.length} páginas completas. ${S.found.length} de ${D.frags.length} trozos encontrados.`;
+  $("#bookList").innerHTML = "";
+  for (const c of D.cards) {
+    const fr = D.frags.filter(f => f.card === c.id), got = fr.filter(f => has(f.id));
+    if (!got.length) continue;
+    const el = document.createElement("article"); el.className = "book-card" + (got.length === fr.length ? " done" : "");
+    if (got.length === fr.length) el.innerHTML = `<h3></h3><p class="pieces"></p>${c.cn ? '<p class="cn"></p>' : ""}<p></p><p></p>`;
+    else el.innerHTML = `<h3>Una página rota</h3><p class="pieces"></p>${c.cn ? '<p class="cn"></p>' : ""}<p></p>`;
+    const p = el.querySelectorAll("p");
+    if (got.length === fr.length) { el.querySelector("h3").textContent = c.t; p[0].textContent = `${c.d} · ${c.kind === "world" ? "El mundo" : "El escenario"} · completa`; let i = 1; if (c.cn) p[i++].textContent = c.cn; p[i].textContent = c.desc; p[i + 1].textContent = c.ctx || ""; }
+    else { p[0].textContent = `${c.d} · ${got.length} de ${fr.length} trozos`; let i = 1; if (c.cn) p[i++].textContent = c.cn; p[i].textContent = fr.map(f => has(f.id) ? f.text : "[ … falta … ]").join(" "); }
+    if (got.length === fr.length && c.gl?.length) {  // Archive glossary terms this page uses (matched at build time)
+      const h = document.createElement("h4"), dl = document.createElement("dl"); h.textContent = "Palabras y contexto"; dl.className = "gloss";
+      for (const g of D.glossary.filter(g => c.gl.includes(g.id))) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = g.term; dd.textContent = g.def + (g.why ? " " + g.why : ""); dl.append(dt, dd); }
+      el.append(h, dl);
+    }
+    $("#bookList").append(el);
+  }
+  recordVisited(D.cards.filter(c => c.id.startsWith("t-") && cardDone(c.id)).map(c => c.id));
+  if (!$("#bookList").children.length) $("#bookList").textContent = "Todavía nada. Busca en la oscuridad con tu farol.";
+}
+
+/* ---------- evidence board ---------- */
+function renderBoard() {
+  $("#boardBrief").textContent = D.case.brief;
+  const pins = $("#pins"); pins.innerHTML = "";
+  S.found.forEach(fid => { const p = document.createElement("div"); p.className = "pin" + (Object.values(S.links).includes(fid) ? " linked" : ""); p.id = "pin-" + fid.replace("#", "_"); p.textContent = FR[fid].text; pins.append(p); });
+  if (!S.found.length) pins.textContent = "Todavía no hay pruebas.";
+  const slots = $("#slots"); slots.innerHTML = "";
+  for (const s of D.case.slots) {
+    const box = document.createElement("div"); box.className = "slot" + (S.links[s.key] ? " ok" : ""); box.id = "slot-" + s.key;
+    const lab = document.createElement("label"); lab.textContent = s.label; lab.htmlFor = "sel-" + s.key; box.append(lab);
+    if (S.links[s.key]) { const a = document.createElement("p"); a.className = "ans"; a.textContent = "Unido: " + (s.kind === "date" ? CARD[s.answer].d : FR[s.answer].text); box.append(a); }
+    else {
+      const sel = document.createElement("select"); sel.id = "sel-" + s.key;
+      sel.innerHTML = '<option value="">Elige una prueba…</option>';
+      if (s.kind === "date") [...new Set(S.found.map(f => FR[f].card))].forEach(cid => sel.add(new Option(CARD[cid].d, cid)));
+      else S.found.filter(f => !Object.values(S.links).includes(f)).forEach(f => sel.add(new Option(FR[f].text.length > 90 ? FR[f].text.slice(0, 88) + "…" : FR[f].text, f)));
+      const b = document.createElement("button"); b.textContent = "Unir"; b.onclick = () => link(s, sel.value, sel);
+      box.append(sel, b);
+    }
+    slots.append(box);
+  }
+  if (S.caseDone) { const m = $("#boardMsg"); m.className = "msg ok"; m.textContent = D.case.solved; }
+}
+function link(s, v, sel) {
+  const m = $("#boardMsg");
+  if (!v) { m.className = "msg bad"; m.textContent = "Primero elige una prueba."; return sel.focus(); }
+  if (v === s.answer) {
+    S.links[s.key] = v; tone("right");
+    const solved = D.case.slots.every(x => S.links[x.key]);
+    if (solved && !S.caseDone) { S.caseDone = true; caption("[Los hilos brillan] " + D.case.solved); }
+    save(); hud(); renderBoard(); drawStrings(true);
+    m.className = "msg ok"; m.textContent = solved ? D.case.solved + " La función está abierta." : `Unido. El hilo aguanta: ${s.label}`;
+    (document.querySelector("#slots select") || $("#h-board")).focus();
+  } else { oil(-15, "Esa unión no aguanta."); m.className = "msg bad"; m.textContent = `Eso no responde «${s.label}». Aceite −15. Vuelve a leer el trozo.`; sel.focus(); }
+}
+function drawStrings(animate) {
+  const svg = $("#strings"), wrap = $("#boardWrap").getBoundingClientRect(); svg.innerHTML = "";
+  svg.setAttribute("width", wrap.width); svg.setAttribute("height", wrap.height);
+  for (const s of D.case.slots) {
+    const v = S.links[s.key]; if (!v || s.kind === "date") continue;
+    const a = $("#pin-" + v.replace("#", "_")), b = $("#slot-" + s.key); if (!a || !b) continue;
+    const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    const x1 = r1.right - wrap.left, y1 = r1.top + r1.height / 2 - wrap.top, x2 = r2.left - wrap.left, y2 = r2.top + 18 - wrap.top;
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", `M${x1},${y1} C${x1 + 40},${y1 + 30} ${x2 - 40},${y2 + 30} ${x2},${y2}`);
+    svg.append(p);
+    if (animate && !S.set.reduce) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset .8s ease-out"; p.style.strokeDashoffset = 0; }
+  }
+}
+$("#pins").addEventListener("scroll", () => drawStrings(false));
+addEventListener("resize", () => $("#d-board").open && drawStrings(false));
+
+/* ---------- challenges: the room's signature mechanic and side goals (data in v2_rooms.py) ---------- */
+function renderTaskBtns() {
+  const el = $("#taskBtns"), want = D.tasks.filter(taskOpen).map(t => t.id).join();
+  if (el.dataset.ids === want) return; el.dataset.ids = want; el.innerHTML = "";
+  D.tasks.filter(taskOpen).forEach(t => { const b = document.createElement("button"); b.dataset.open = "task"; b.dataset.task = t.id; b.textContent = t.title; el.append(b); });
+}
+// Step kinds: choice (radio; multi: checkboxes), order (Move up / Move down), groups (several labelled radio groups checked together).
+// A step with `needs` stays locked until that card is whole (every piece found), so it never grades a fact not yet read; right steps are kept (S.tasks["id:n"]) so later rounds can open.
+const stepOpen = st => !st.needs || D.frags.filter(f => f.card === st.needs).every(f => has(f.id));
+const stepDone = (t, si) => S.tasks[t.id] || S.tasks[`${t.id}:${si}`];
+const cardName = id => (D.cards.find(c => c.id === id) || {}).t || id;
+function radios(fs, name, options, multi, done, answer) {
+  options.forEach((o, oi) => {
+    const lab = document.createElement("label"), inp = document.createElement("input");
+    inp.type = multi ? "checkbox" : "radio"; inp.name = name; inp.value = o; inp.id = `${name}_${oi}`;
+    if (done) { inp.checked = answer.includes(o); inp.disabled = true; }
+    lab.style.display = "block"; lab.append(inp, " " + o); fs.append(lab);
+  });
+}
+function renderTask() {
+  const t = D.tasks.find(x => x.id === curTask), done = S.tasks[t.id], el = $("#taskSteps");
+  $("#h-task").textContent = (t.kind === "signature" ? "Desafío de la sala: " : "Objetivo secundario: ") + t.title;
+  $("#taskIntro").textContent = t.intro; el.innerHTML = "";
+  t.steps.forEach((st, si) => {
+    const fs = document.createElement("fieldset"); fs.className = "goal"; fs.dataset.si = si; fs.innerHTML = "<legend></legend>";
+    fs.querySelector("legend").textContent = st.prompt; const sd = !!stepDone(t, si);
+    if (!stepOpen(st)) { const p = document.createElement("p"); p.textContent = `Cerrado. Se abre cuando reconstruyas la página «${cardName(st.needs)}».`; fs.append(p); }
+    else if (st.kind === "order") {
+      const ol = document.createElement("ol"); ol.className = "order";
+      (sd ? st.answer : st.options).forEach(o => {
+        const li = document.createElement("li"); li.dataset.v = o; li.append(o + " ");
+        if (!sd) for (const [dir, lab] of [[-1, "Subir"], [1, "Bajar"]]) {
+          const b = document.createElement("button"); b.type = "button"; b.textContent = lab; b.setAttribute("aria-label", `${lab}: ${o}`);
+          b.onclick = () => { const sib = dir < 0 ? li.previousElementSibling : li.nextElementSibling; if (!sib) return;
+            dir < 0 ? ol.insertBefore(li, sib) : ol.insertBefore(sib, li); b.focus();
+            const m = $("#taskMsg"); m.className = "msg"; m.textContent = `${o}: posición ${[...ol.children].indexOf(li) + 1} de ${ol.children.length}.`; };
+          li.append(b, " ");
+        }
+        ol.append(li);
+      });
+      fs.append(ol);
+    } else if (st.kind === "groups") st.groups.forEach((g, gi) => {
+      const sub = document.createElement("fieldset"); sub.innerHTML = "<legend></legend>"; sub.querySelector("legend").textContent = g.label;
+      radios(sub, `ts${si}g${gi}`, g.options, false, sd, g.answer); fs.append(sub);
+    });
+    else radios(fs, `ts${si}`, st.options, !!st.multi, sd, st.answer);
+    el.append(fs);
+  });
+  const open = t.steps.some((st, si) => stepOpen(st) && !stepDone(t, si));
+  const m = $("#taskMsg"); m.className = "msg" + (done ? " ok" : ""); m.textContent = done ? t.solved : open ? "" : "La siguiente parte sigue cerrada. Sigue buscando.";
+  $("#taskCheck").disabled = !!done || !open;
+}
+$("#taskCheck").onclick = () => {
+  const t = D.tasks.find(x => x.id === curTask), m = $("#taskMsg"), key = a => [...a].sort().join("|");
+  const picked = n => $$(`#taskSteps input[name="${n}"]:checked`).map(i => i.value);
+  const bad = [], live = t.steps.map((st, si) => si).filter(si => stepOpen(t.steps[si]) && !stepDone(t, si));
+  for (const si of live) {
+    const st = t.steps[si]; let ok;
+    if (st.kind === "order") ok = $$(`#taskSteps fieldset[data-si="${si}"] li`).map(li => li.dataset.v).join("|") === st.answer.join("|");
+    else if (st.kind === "groups") { const g = st.groups.filter((g, gi) => key(picked(`ts${si}g${gi}`)) !== key(g.answer)).map(g => g.label); ok = !g.length; if (!ok) bad.push(g.join(" y ") + ": todavía no"); }
+    else ok = key(picked(`ts${si}`)) === key(st.answer);
+    if (ok) S.tasks[`${t.id}:${si}`] = true; else if (st.kind !== "groups") bad.push(st.prompt);
+  }
+  save();
+  if (t.steps.every((st, si) => stepDone(t, si))) { S.tasks[t.id] = true; save(); hud(); tone("right"); caption((t.cue || "[La tramoya aplaude]") + " " + t.solved); renderTask(); m.focus(); return; }
+  hud();
+  if (!bad.length) { tone("right"); renderTask(); m.className = "msg ok"; m.textContent = "Correcto. La siguiente parte se abre cuando encuentres más trozos."; m.focus(); return; }
+  oil(-10, "No del todo.");
+  m.className = "msg bad"; m.textContent = `${bad.length} de ${live.length} respuestas todavía no están bien (${bad.join("; ")}). Aceite −10. Vuelve a leer las páginas que encontraste` + (t.clue ? `. ${t.clue}` : ".");
+};
+$("#taskMsg").tabIndex = -1;
+
+/* ---------- The Performance: riddles as stage emergencies, audience meter, no timer ---------- */
+const EM = D.emergencies;
+let P = {aud: 40, streak: 0, pool: [], cur: null, answered: false, used: new Set()};
+function deal() {
+  let left = D.qs.map((_, i) => i).filter(i => !P.used.has(i)); if (left.length < 6) { P.used.clear(); left = D.qs.map((_, i) => i); }
+  P.pool = left.sort(() => Math.random() - .5);
+}
+function nextQ() { if (!P.pool.length) deal(); P.cur = P.pool.pop(); P.used.add(P.cur); P.answered = false;
+  P.order = D.qs[P.cur].o.map((_, i) => i).sort(() => Math.random() - .5); }  // most riddles keep the answer first, so shuffle
+function renderPerf() {
+  $("#audGauge").hidden = false;
+  if (S.perfWon && P.cur === null) { $("#perfStatus").textContent = "Ya ganaste una ovación de pie. Vuelve a jugar cuando quieras para practicar."; }
+  if (P.cur === null) { deal(); nextQ(); }
+  const q = D.qs[P.cur];
+  $("#perfStatus").textContent = `Público ${P.aud} %. Racha ${P.streak}. Llega al 100 % para una ovación de pie. Sin reloj: tómate tu tiempo.`;
+  $("#perfEm").textContent = EM[P.cur % EM.length] + " Da la señal:";
+  $("#perfQ").textContent = q.q;
+  const o = $("#perfOpts"); o.innerHTML = "";
+  P.order.forEach(i => { const b = document.createElement("button"); b.textContent = q.o[i]; b.dataset.i = i; b.onclick = () => answer(i, b); o.append(b); });
+  $("#perfMsg").textContent = ""; $("#perfMsg").className = "msg"; $("#perfNext").hidden = true;
+  audHud();
+}
+function audHud() { $("#audText").textContent = `Público: ${P.aud} %`; $("#audBar").style.width = P.aud + "%"; }
+function answer(i, btn) {
+  if (P.answered) return; P.answered = true;
+  const q = D.qs[P.cur], ok = i === q.a, m = $("#perfMsg");
+  [...$("#perfOpts").children].forEach(b => { const k = +b.dataset.i; b.disabled = true; if (k === q.a) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); });
+  if (ok) {
+    P.streak++; const gain = P.streak >= 3 ? 30 : 20; P.aud = Math.min(100, P.aud + gain); tone("right");
+    m.className = "msg ok"; m.textContent = (P.streak >= 3 ? `¡Racha de ${P.streak}! La sala ruge. ` : "Señal correcta. ") + q.why;
+  } else {
+    P.streak = 0; P.aud = Math.max(0, P.aud - 20); tone("wrong"); oil(-10, "Señal equivocada.");
+    m.className = "msg bad"; m.textContent = `Señal equivocada. La correcta: «${q.o[q.a]}». ${q.why}`;
+  }
+  audHud();
+  const nx = $("#perfNext"); nx.hidden = false;
+  if (P.aud >= 100) {
+    S.perfWon = true; save(); recordWin(new Date().toISOString()); tone("applause"); caption("[Aplausos] ¡Una ovación de pie! Se encienden las luces de sala.");
+    m.textContent += " ¡Ovación de pie! Se encienden las luces de sala. El primer fragmento de la luz fantasma es tuyo.";
+    nx.textContent = "Saludar al público"; nx.onclick = () => { P = {aud: 40, streak: 0, pool: [], cur: null, answered: false, used: new Set()}; $("#d-perf").close(); hud(); };
+    window.GL && GL.sync();
+  } else if (P.aud <= 0) {
+    caption("[El público se va] La escena vuelve a empezar con preguntas nuevas.");
+    m.textContent += " El público se va. Reinicio: preguntas nuevas y el público vuelve al 40 %.";
+    nx.textContent = "Reiniciar la escena"; nx.onclick = () => { P.aud = 40; P.streak = 0; deal(); nextQ(); renderPerf(); $("#perfQ").focus(); };
+  } else { nx.textContent = "Siguiente señal"; nx.onclick = () => { nextQ(); renderPerf(); $("#perfQ").focus(); }; }
+  nx.focus();
+}
+$("#perfQ").tabIndex = -1;
+
+/* ---------- settings ---------- */
+function renderSettings() { $("#sMode").value = S.set.mode; $("#sQual").value = S.set.quality; $("#sRet").value = S.set.ret ?? "n"; $("#sRetC").value = S.set.retc ?? "cream"; $("#sMotion").checked = S.set.reduce; $("#sSound").checked = S.set.sound; $("#sKeys").checked = keysOn(); }
+$("#sMode").onchange = e => { S.set.modeChosen = true; setMode(e.target.value); };
+$("#sQual").onchange = e => { S.set.quality = e.target.value; save(); window.GL && GL.quality(); };
+function applyRet() { const c = $("#crosshair"); c.classList.toggle("r-l", S.set.ret === "l"); c.classList.toggle("r-xl", S.set.ret === "xl"); c.classList.toggle("hc", S.set.retc === "hc"); }  // reticle size and colour (user: "this is still difficult to see")
+// the aiming mark is one choice for the Hub and every room: kept in the shared prefs the Hub writes (auditor 2026-12-08)
+const AIM = "stageWorldTimeline.v1.prefs", aimGet = () => { try { return JSON.parse(localStorage.getItem(AIM) || "{}"); } catch (_) { return {}; } };
+{ const p = aimGet(); if (p.ret) S.set.ret = p.ret; if (p.retc) S.set.retc = p.retc; }
+const aimSet = (k, v) => { const p = aimGet(); p[k] = v; try { localStorage.setItem(AIM, JSON.stringify(p)); } catch (_) {} };
+$("#sRet").onchange = e => { S.set.ret = e.target.value; aimSet("ret", S.set.ret); save(); applyRet(); };
+$("#sRetC").onchange = e => { S.set.retc = e.target.value; aimSet("retc", S.set.retc); save(); applyRet(); };
+$("#sLang").value = aimGet().lang === "es" ? "es" : "en"; $("#sLang").onchange = e => { aimSet("lang", e.target.value); langGo(); };  /* shared pref; langGo moves to the other-language page */
+applyRet();
+$("#sMotion").onchange = e => { S.set.reduce = e.target.checked; save(); hud(); };
+$("#sSound").onchange = e => { S.set.sound = e.target.checked; save(); };
+$("#sKeys").onchange = e => { try { localStorage.setItem(PKEY, JSON.stringify({...prefs(), keys: e.target.checked})); } catch (_) {} renderKbd(); };
+function renderKbd() { $$("nav.tools kbd").forEach(k => k.hidden = !keysOn()); }
+$("#sReset").onclick = () => { if (confirm(`¿Empezar ${D.title} de nuevo?` + " Se borrarán los trozos que encontraste y los casos.")) { localStorage.removeItem(KEY); location.reload(); } };
+function setMode(m) {
+  fellBack = false; S.set.mode = m; save();
+  document.body.classList.toggle("mode-3d", m === "3d"); document.body.classList.toggle("mode-text", m === "text");
+  if (m === "3d") start3d(); else { renderZones($("#zones")); window.GL && GL.pause(true); }
+  hud();
+}
+
+
+/* ---------- explainers: shown the first times a tool opens, always behind "?" ---------- */
+const HELP = {
+  goals: "Tu registro de misiones para esta sala. 3D: las flechas giran y caminan. R y F, o Page Up y Page Down (Re Pág y Av Pág), miran hacia arriba y hacia abajo, y V nivela la vista. C o Shift+C (Mayús+C) te arrodilla para ver debajo de las cosas. E o un clic examina lo que encuentra la luz, y abre o cierra la puerta o la tapa que tienes delante. También puedes arrastrar para mirar, y W A S D te mueven después de hacer clic en la vista. El modo texto enumera todos los lugares donde buscar. Los trozos escondidos están debajo, detrás o dentro de las cosas: acércate, mira hacia abajo (F) o arrodíllate (C) y luego pulsa E.",
+  book: "Tu cuaderno. Cada trozo que encuentras se archiva aquí bajo su página. Cuando tienes todos los trozos de una página, la página entera vuelve, con su fecha y lo que pasaba a su alrededor.",
+  board: "Aquí resuelves el caso. Cada pregunta necesita una prueba. Elige el trozo que la responde y pulsa Unir. Una unión correcta tiende un hilo brillante; una equivocada cuesta 15 de aceite.",
+  search: "Todos los lugares de esta sala en una lista, para jugar con teclado o lector de pantalla. Busca en un lugar para ver qué hay. Los escondites aparecen como «Mira más de cerca» debajo del lugar que tienen cerca.",
+  task: "Un desafío para esta sala. Responde cada paso con lo que dicen las páginas que encontraste. Una respuesta equivocada cuesta 10 de aceite, y puedes volver a intentarlo todas las veces que quieras.",
+  perf: "La obra ya empezó y todo sigue saliendo mal. Cada emergencia es una pregunta: da la señal correcta. Las señales correctas suben el medidor del público, y tres seguidas son una racha que vale más. Las equivocadas lo bajan. Llega al 100 % para una ovación de pie. Si baja a 0, el público se va y la escena vuelve a empezar con preguntas nuevas. No hay reloj.",
+  oilhelp: "Tu farol funciona con aceite. Tu primera pista en cada sala es gratis. Después, una pista cuesta 10, una unión equivocada 15, una respuesta equivocada en un desafío 10 y una señal equivocada en la función 10. Cada trozo escondido que encuentras suma 25. En cero, el farol todavía brilla débilmente, así que siempre puedes seguir jugando.",
+};
+S.helpOff = S.helpOff || {};
+for (const [id, text] of Object.entries(HELP)) {
+  const h2 = $("#d-" + id + " h2"), q = document.createElement("button"), box = document.createElement("div");
+  q.className = "qbtn"; q.textContent = "? ¿Qué es esto?"; q.setAttribute("aria-controls", "help-" + id);
+  box.className = "help"; box.id = "help-" + id; box.hidden = true;
+  box.innerHTML = `<p></p><label><input type="checkbox" checked> No volver a abrir esto automáticamente</label> <button>Entendido</button>`;
+  box.querySelector("p").textContent = text;
+  q.onclick = () => { setHelp(id, box.hidden); if (!box.hidden) box.querySelector("p").focus(); };
+  box.querySelector("p").tabIndex = -1;
+  box.querySelector("button").onclick = () => {
+    if (box.querySelector("input").checked) { S.helpOff[id] = true; save(); }
+    if (id === "oilhelp") return $("#d-oilhelp").close();
+    setHelp(id, false); q.focus();
+  };
+  h2.after(q, box); if (id === "oilhelp") q.hidden = true;
+}
+function setHelp(id, show) { const b = $("#help-" + id); b.hidden = !show; b.previousElementSibling.setAttribute("aria-expanded", show); }
+
+/* ---------- Goals: a quest log for both modes ---------- */
+function renderGoals() {
+  const hid = D.frags.filter(f => f.hidden), hidGot = hid.filter(f => has(f.id)).length;
+  const caseGot = caseFrags().filter(has).length, linked = Object.keys(S.links).length;
+  const G = [
+    {t: "Caso principal: " + D.case.title, done: S.caseDone,
+     what: D.case.goal,
+     st: S.caseDone ? "Hecho. El registro está restaurado." : `${caseGot} de ${caseFrags().length} trozos del caso encontrados, ${linked} de ${D.case.slots.length} uniones hechas.`},
+    {t: "La función", done: S.perfWon,
+     what: "Salva la escena dando las señales correctas hasta que el público te dé una ovación de pie. Sin cronómetro.",
+     st: S.perfWon ? "Hecho. Ovación de pie." : S.caseDone ? "Ya está abierta: pulsa La función (P)." : "Cerrado. Se abre cuando resuelvas el caso principal."},
+    ...D.tasks.map(t => ({t: (t.kind === "signature" ? "Desafío de la sala: " : "Objetivo secundario: ") + t.title, done: !!S.tasks[t.id], what: t.what,
+     st: S.tasks[t.id] ? "Hecho." : taskOpen(t) ? `Ya está abierto: pulsa «${t.title}».` + (t.clue ? " " + t.clue : "") : `Cerrado. Se abre cuando encuentres ${t.lock}.`})),
+    {t: "Objetivo secundario: páginas perdidas", done: hidGot === hid.length,
+     what: "Trozos fuera de la vista: debajo de los asientos, detrás de las cosas, dentro de las cosas. Acércate, mira hacia abajo (F) o arrodíllate (C) para ver debajo de las cosas, mira dentro de las vasijas y los cofres abiertos, y luego pulsa E. Cada uno rellena 25 de aceite de tu farol.",
+     st: `${hidGot} de ${hid.length} encontrados.`},
+    {t: "Tu libreto de regiduría", done: D.frags.every(f => has(f.id)),
+     what: "Tu cuaderno, donde se archiva cada trozo. Todos los trozos de una página hacen volver la página entera.",
+     st: `${D.cards.filter(c => cardDone(c.id)).length} de ${D.cards.length} páginas completas, ${S.found.length} de ${D.frags.length} trozos encontrados.`},
+  ];
+  if (lastCap) G.push({t: "Último mensaje", done: false, what: lastCap, st: ""});
+  const el = $("#goalList"); el.innerHTML = "";
+  for (const g of G) {
+    const a = document.createElement("section"); a.className = "goal" + (g.done ? " done" : "");
+    a.innerHTML = "<h3></h3><p></p><p class='st'></p>";
+    a.querySelector("h3").textContent = (g.done ? "✓ " : "") + g.t; a.querySelectorAll("p")[0].textContent = g.what; a.querySelectorAll("p")[1].textContent = g.st;
+    el.append(a);
+  }
+}
+
+/* ---------- keys ---------- */
+addEventListener("keydown", e => {
+  if (document.querySelector("dialog[open]") || e.target.matches("input,select,textarea") || !keysOn() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const map = {j: "book", b: "board", t: "search", g: "goals", p: S.caseDone && "perf"};
+  if (map[k]) { e.preventDefault(); openDlg(map[k], document.activeElement); }
+  else if (k === "h") $("#bHint").click();
+});
+
+/* ---------- 3D (loaded on demand; text mode never needs it) ---------- */
+let loading3d;
+function start3d() {
+  if (window.GL) return GL.pause(false);
+  if (loading3d) return; loading3d = true;
+  import(`../${D.room}-v2.scene.js`).then(m => { window.GL = m.init({D, S, save, collect, caption, hud, tip, lookTip}); hud(); })
+    .catch(err => { console.error(err); setMode("text"); fellBack = true; save(); loading3d = false; caption("El 3D no pudo arrancar esta vez, así que estás en modo texto. Todo funciona igual. Puedes volver a probar el 3D en Configuración."); });
+}
+
+/* ---------- boot ---------- */
+$("#caseBrief").textContent = D.case.brief;
+$("#introTasks").textContent = D.tasks.map(t => t.title.toLowerCase()).join(", ");
+renderZones($("#zones")); renderKbd(); hintLabel();
+if (S.set.mode === "text" && !S.set.modeChosen) S.set.mode = "3d";  // a "text" the player never picked (saves from before the fallback fix) gets 3D again
+setMode(S.set.mode);
+$("#begin").onclick = () => { S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("3d"); caption("Regiduría: Standby para buscar… Go."); };
+$("#beginText").onclick = () => { S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("text"); $("#tmh").focus(); };
+$("#tmh").tabIndex = -1;
+if (!S.seen) openDlg("intro", $("#objective")); else caption("Hola de nuevo, dramaturgista. Tus pruebas están donde las clavaste.");
+hud();
+</script>
+<script>/* draft: words in other languages get their own lang (WCAG 3.1.2) */
+(()=>{const L={"en": ["A Funny Thing Happened on the Way to the Forum", "A Raisin in the Sun", "A Tale of Mystery", "ACT UP", "Abbey Theatre", "Actors Studio", "African Company", "African Grove", "African Grove Theatre", "American Company", "American Indian Movement", "Angels in America", "Angry Young Men", "Apollo Theater", "Astor Place", "Astor Place Opera House", "BIPOC", "Black Arts", "Black Arts Movement", "Black Arts Repertoire Theatre School", "Black Arts Repertory Theatre/School", "Black Lives Matter", "Black Power", "Black and Indigenous Playwrights' Organizing Committee", "Black, Indigenous and People of Color", "Blackface", "Bowery Boys", "British, Irish and Pacific Organizations", "Broadway", "Broadway Independent Producers of Color", "Canvas", "Chestnut Street Theatre", "Commonwealth", "Concert Party", "Covent Garden", "Death and the King's Horseman", "Detained", "Detained: A Writer's Prison Diary", "Dixie", "Dream on Monkey Mountain", "Drury Lane", "Dutchman", "East London Theatre", "East Village", "Emperor Jones", "Everyman", "FTP", "Federal Theatre", "Federal Theatre Project", "Fences", "Ferris State University", "Ghost Light", "Globe", "Go", "Group Theatre", "HUAC", "Hair", "Hamilton", "In Dahomey", "Independent Theatre", "Jim Crow", "Jim Crow Museum", "Jump Jim Crow", "King's Men", "Krigwa Players", "La MaMa", "Lady Gregory", "Little Carib Theatre Workshop", "Little Theatre", "Living Newspaper", "Living Newspapers", "Lord Chamberlain's Men", "Lower East Side", "Lyceum", "Machinal", "Market Theatre", "Miss A. E. F. Horniman", "Monkey Mountain", "Moral Lecture", "Mr. Zero", "Mrs Bracegirdle", "Mrs Fiske", "Negro", "Negro Ensemble Company", "Negro Leagues", "Negro Unit", "Nell Gwynne", "New Deal", "New York Drama Critics' Circle", "New York Theatre Workshop", "Nuyorican Poetry", "Nuyorican Poets Café", "Obie", "Ogunde Concert Party", "Oh! Susanna", "Oklahoma!", "Ol' Man River", "PRTT", "Pantomime", "Park Theatre", "Porgy", "Porgy and Bess", "Princess's", "Provincetown Players", "Public Theater", "Puerto Rican Traveling Theater", "Punch", "Punch and Judy", "Rent", "Royal Court", "Royal Court Theatre", "Savoy", "Savoy Theatre", "Seneca Falls", "Shoreditch", "Short Eyes", "Show Boat", "Sing Sing", "Sizwe Bansi Is Dead", "Spiderwoman Theater", "Stage & World", "Standby", "Stonewall", "Strike and Hunger", "Suicide & Crisis Lifeline", "Sweat", "The Adding Machine", "The American Tribal Love-Rock Musical", "The Contrast", "The Emperor Jones", "The King's Men", "The Normal Heart", "The Observer", "The Oxcart", "The Playboy", "The Playboy of the Western World", "The Rover", "The Stage", "The Theatre", "The Tiger's Empire", "The Times", "The Trial of Dedan Kimathi", "Theatre Guild", "Theatres Act", "Thespis", "Ti-Jean and His Brothers", "Times Square", "Tom shows", "Traveling Theater", "Trinidad Theatre Workshop", "United Farm Workers", "Upper East Side", "Virginia Minstrels", "Voodoo", "Voodoo Macbeth", "WPA", "We See You, White American Theater", "Wikimedia Commons", "World Wide Web", "Yankee Doodle", "Zoom", "Zoot Suit", "blackface", "book musical", "colored", "drag", "for colored girls", "for colored girls who have considered suicide / when the rainbow is enuf", "in these times of humiliation", "kitchen-sink", "mighty line", "minstrels", "off-Broadway", "queer", "storyweaving", "streaming", "thespians", "voodoo"], "grc-Latn": ["Paraskenion", "Peripatos", "Skené", "Theatron", "skené", "theatron", "theorikón"], "la": ["Aulularia", "De spectaculis", "Ludi Romani", "Ordo Virtutum", "Pax Romana", "Quem quaeritis", "Regularis Concordia", "Rudens", "ludi", "ludi Romani"], "sa-Latn": ["mudras", "rasa"], "ja": ["Izumo no Okuni", "Onnagata", "bunraku", "chōnin", "giri", "kabuki", "ninjō", "onnagata", "sewamono", "shamisen", "yūgen"], "jv": ["dalang", "wayang kulit"], "ar-Latn": ["Al-Bakhīl", "Ashura", "al-Balālīn", "khayāl al-ẓill", "muharram", "Ḥakawātī", "ḥakawātī"], "nl": ["Elckerlijc"], "it": ["Architettura", "Arlecchino", "Camerata", "Columbina", "Coviello", "Euridice", "Gelosi", "Il Capitano", "Il Dottore", "L'Orfeo", "La Cassaria", "La bohème", "La traviata", "Pantalone", "Pulcinella", "commedia", "commedia dell'arte", "lazzi", "lazzo"], "quc": ["K'iche' Achí", "Rabinal Achí", "Rabinaleb'", "rabinaleb'"], "zh-Latn": ["di", "erhu", "jingju", "kunqu", "pipa"], "yo": ["Yoruba Ronu", "alarinjo", "egungun"], "fr": ["Académie", "Académie française", "Comédie-Française", "Encyclopédie", "L'Avare", "Le Cid", "Le Menteur", "Merdre", "Mlle Champmeslé", "Mme de Maintenon", "Odéon", "Palais-Royal", "Phèdre", "Père Ubu", "Théâtre Libre", "Ubu Roi", "rue Guénégaud"], "ml-Latn": ["Kerala Kalamandalam", "chutti", "kathakali", "krishnanattam", "kutiyattam", "pacha", "ramanattam"], "de": ["Berliner Ensemble", "Die Räuber", "Festspielhaus", "Freie Bühne", "Gesamtkunstwerk", "Sturm und Drang", "Theater am Schiffbauerdamm", "Theresienstadt", "Verfremdung"], "fa-Latn": ["taʿziyeh", "Ḥusayn"], "qu": ["Kusi Quyllur", "Yuyachkani"], "ta-Latn": ["bharatanatyam"], "ht": ["Vodou", "vodou"], "cs": ["Brundibár"], "pt": ["Anjo negro", "Sortilégio", "Teatro Experimental do Negro", "Vestido de Noiva"], "af": ["Apartheid", "apartheid"], "ki": ["Ngaahika Ndeenda", "gĩkũyũ"]};const pairs=Object.entries(L).flatMap(([l,ws])=>ws.map(w=>[w,l])).sort((a,b)=>b[0].length-a[0].length);const lang=Object.fromEntries(pairs);
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const re=new RegExp("(?<!\\p{L})("+pairs.map(p=>esc(p[0])).join("|")+")(?!\\p{L})","gu");
+const run=root=>{if(!root||root.closest?.("script,style"))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!n.parentElement.closest("script,style,title,[lang]:not(html)")?1:2});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+for(const n of ns){re.lastIndex=0;if(!re.test(n.data))continue;re.lastIndex=0;const f=document.createDocumentFragment();let i=0;for(const m of n.data.matchAll(re)){f.append(n.data.slice(i,m.index));const s=document.createElement("span");s.lang=lang[m[0]];s.textContent=m[0];f.append(s);i=m.index+m[0].length;}f.append(n.data.slice(i));n.replaceWith(f);}};
+run(document.body);const obs=new MutationObserver(ms=>{const roots=new Set();ms.forEach(m=>m.addedNodes.forEach(n=>{const e=n.nodeType===1?n:n.parentElement;if(e)roots.add(e);}));roots.forEach(run);obs.takeRecords();});/* takeRecords drops the mutations run() itself just made */
+obs.observe(document.body,{childList:true,subtree:true});})();
+</script>
+</body>
+</html>

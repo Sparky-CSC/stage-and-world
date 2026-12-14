@@ -245,14 +245,22 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
           const m = new THREE.Mesh(geo, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = true; m.matrixAutoUpdate = false; m.matrix.copy(setRoot.matrixWorld).invert(); m.matrixWorldNeedsUpdate = true; setRoot.add(m);
           list.forEach(o => { o.removeFromParent(); o.geometry.dispose(); }); } }  // free the merged sources' GPU buffers
       for (const d of doors) if (lib[d.lib]) { const c = lib[d.lib].clone(); c.position.sub(d.pivot.position); c.traverse(o => { if (o.isMesh) o.userData.door = d.id; }); d.hi = c; d.pivot.add(c); }
-      joinGroups(setRoot); quality(); Promise.resolve(renderer.compileAsync?.(scene, camera)).catch(() => {}).then(() => { renderer.render(scene, camera); glReady(); });  // build the set's shaders and upload its textures now, behind "Preparing the theatre…", not after Begin
+      joinGroups(setRoot); quality(); Promise.resolve(renderer.compileAsync?.(scene, camera)).catch(() => {}).then(() => { growTrees(Infinity); renderer.render(scene, camera); glReady(); });  // the lamp probe's triangle trees for the set too, so none are built mid-play  // build the set's shaders and upload its textures now, behind "Preparing the theatre…", not after Begin
     }, undefined, err => { console.warn("set failed, keeping primitives", err); glReady(); });
   }
 
   // every piece rests on whatever is under its spot (ground, drum top, shelf, log) in the geometry now showing, so nothing floats;
   // the ray starts just above the place's height, so a piece placed under something lands on the ground beneath it
   const downRay = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0), shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  // settling raycasts every piece against the full scenery: slow on a weak CPU (a 3-4 s freeze when auto-Low switches), so each geometry state is settled once and then replayed
+  const SETTLED = new Map();
   function settle() {
+    const key = (setRoot?.visible ? "set" : "prim") + "|" + [...openDoors].sort().join(), c = SETTLED.get(key);
+    if (c) { for (const [m, y, p, px, py, pz, ry, vis] of c) { m.position.y = y; if (p) { p.position.set(px, py, pz); p.rotation.y = ry; p.visible = vis; } } scene.updateMatrixWorld(true); return; }
+    settleNow();
+    SETTLED.set(key, objs.map(m => { const p = m.children.find(k => k.userData.cardProp); return [m, m.position.y, p, p?.position.x, p?.position.y, p?.position.z, p?.rotation.y, p?.visible]; }));
+  }
+  function settleNow() {
     scene.updateMatrixWorld(true); const own = new Set(); objs.forEach(m => m.traverse(o => own.add(o)));
     const boxOf = new Map(), V3 = new THREE.Vector3();
     const all = []; scene.traverse(o => { if (o.isMesh && shown(o)) all.push(o); });  // other pieces' objects and covers count for overlap
@@ -384,7 +392,9 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
     return true;
   }
   function examine(fid, v = new THREE.Vector2(0, 0)) {
-    const d = doorAt(v, !fid); if (d && !at(v)) return toggleDoor(d);  // a door or lid in the crosshair beats a piece that is only nearby
+    let d = doorAt(v, !fid);
+    if (!d && fid && !at(v)) { const L = doorAt(v, true); if (L?.lid && openDoors.has(L.id) && !objs.some(o => o.visible && o.userData.zone === L.zone)) d = L; }  // an open, emptied lid in the crosshair closes, even with a revealed piece nearby (intro: "opens or closes a door or lid you face")
+    if (d && !at(v)) return toggleDoor(d);  // a door or lid in the crosshair beats a piece that is only nearby
     if (!fid) return caption("Nothing there yet. Sweep the lantern across the dark.");
     keys.clear(); collect(fid, cv);
   }

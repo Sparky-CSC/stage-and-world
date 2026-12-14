@@ -17,7 +17,7 @@ langGo();</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23111%27/%3E%3Ccircle cx=%2716%27 cy=%2711%27 r=%276%27 fill=%27%23ffd27a%27/%3E%3Cpath d=%27M16 17v10M11 27h10%27 stroke=%27%23cbb68a%27 stroke-width=%272%27/%3E%3C/svg%3E">
 <meta name="robots" content="noindex">
 <script>window.ASSET_V = {"assets/ancient/ancient-set.glb": "71256ec515"};</script>
-<script type="importmap">{"imports": {"three": "../assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "../assets/vendor/three@0.160.0/examples/jsm/", "../v2-engine.js": "../v2-engine.es.js?v=7158fe1e89", "../ancient-v2.scene.js": "../ancient-v2.scene.es.js?v=44125f58ec"}}</script>
+<script type="importmap">{"imports": {"three": "../assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "../assets/vendor/three@0.160.0/examples/jsm/", "../v2-engine.js": "../v2-engine.es.js?v=36f017a6cd", "../ancient-v2.scene.js": "../ancient-v2.scene.es.js?v=44125f58ec"}}</script>
 <link rel="stylesheet" href="../assets/vendor/fonts/fonts.css">
 <style>
 :root{--bg:#07080b;--ink:#ece6d8;--dim:#b8b0a0;--amber:#f2b45a;--ok:#8fd19e;--bad:#f2a09a;--panel:#111318;--line:#3a3d46;
@@ -112,6 +112,7 @@ dialog h2{font:400 26px/1.2 var(--serif);margin:0 0 10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:center}
 @media (max-width:700px){.board{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}#turntable{float:none;width:100%}}
 .book-card h4{margin:12px 0 0;font-size:1rem}.gloss dt{font-weight:700;margin-top:8px}.gloss dd{margin:2px 0 0 0}
+#begin[aria-disabled] { opacity: .55; cursor: wait; } .prep { min-height: 1.4em; margin: 4px 0 0; }
 </style>
 </head>
 <body class="mode-3d"><p role="note" style="margin:0;padding:.4rem;text-align:center;background:#5a3b00;color:#fff">Borrador en español, pendiente de revisión · <span lang="en">Spanish draft, not yet reviewed</span></p>
@@ -168,6 +169,7 @@ dialog h2{font:400 26px/1.2 var(--serif);margin:0 0 10px}
   <p><strong>El aceite del farol</strong> se gasta cuando pides una pista (la primera de cada sala es gratis) o cuando te equivocas. Los trozos escondidos lo rellenan. Nunca se acaba del todo, y aquí nada tiene límite de tiempo.</p>
   <p class="pieces">3D: las flechas giran y caminan. R y F, o Page Up y Page Down (Re Pág y Av Pág), miran hacia arriba y hacia abajo, y V nivela la vista. C o Shift+C (Mayús+C) te arrodilla para ver debajo de las cosas. E o un clic examina lo que encuentra la luz, y abre o cierra la puerta o la tapa que tienes delante. También puedes arrastrar para mirar, y W A S D te mueven después de hacer clic en la vista. El modo texto enumera todos los lugares donde buscar.</p>
   <p><button class="primary" id="begin">Empezar en 3D</button> <button id="beginText">Empezar en modo texto</button></p>
+  <p id="prep" role="status" class="prep"></p>
 </dialog>
 
 <dialog id="d-examine" aria-labelledby="h-ex">
@@ -769,7 +771,7 @@ function start3d() {
   if (window.GL) return GL.pause(false);
   if (loading3d) return; loading3d = true;
   import(`../${D.room}-v2.scene.js`).then(m => { window.GL = m.init({D, S, save, collect, caption, hud, tip, lookTip}); hud(); })
-    .catch(err => { console.error(err); setMode("text"); fellBack = true; save(); loading3d = false; caption("El 3D no pudo arrancar esta vez, así que estás en modo texto. Todo funciona igual. Puedes volver a probar el 3D en Configuración."); });
+    .catch(err => { console.error(err); dispatchEvent(new Event("gl-ready")); setMode("text"); fellBack = true; save(); loading3d = false; caption("El 3D no pudo arrancar esta vez, así que estás en modo texto. Todo funciona igual. Puedes volver a probar el 3D en Configuración."); });
 }
 
 /* ---------- boot ---------- */
@@ -778,10 +780,14 @@ $("#introTasks").textContent = D.tasks.map(t => t.title.toLowerCase()).join(", "
 renderZones($("#zones")); renderKbd(); hintLabel();
 if (S.set.mode === "text" && !S.set.modeChosen) S.set.mode = "3d";  // a "text" the player never picked (saves from before the fallback fix) gets 3D again
 setMode(S.set.mode);
-$("#begin").onclick = () => { S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("3d"); caption("Regiduría: Standby para buscar… Go."); };
+// a slow computer can freeze for seconds while the set is built: do it here, behind a status, with Begin held until the theatre is ready
+if (S.set.mode === "3d" && !window.__glReady) { $("#begin").setAttribute("aria-disabled", "true"); $("#prep").textContent = "Preparando el teatro…"; }
+addEventListener("gl-ready", () => { window.__glReady = true; if ($("#begin").hasAttribute("aria-disabled")) { $("#begin").removeAttribute("aria-disabled"); $("#prep").textContent = "El teatro está listo."; if (S.seen) caption("El teatro está listo."); } }, { once: true });
+setTimeout(() => { if (!window.__glReady) dispatchEvent(new Event("gl-ready")); }, 90000);  // never leave Begin dead: after 90 s run as before (auditor 2026-12-14)
+$("#begin").onclick = () => { if ($("#begin").hasAttribute("aria-disabled")) return; S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("3d"); caption("Regiduría: Standby para buscar… Go."); };
 $("#beginText").onclick = () => { S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("text"); $("#tmh").focus(); };
 $("#tmh").tabIndex = -1;
-if (!S.seen) openDlg("intro", $("#objective")); else caption("Hola de nuevo, dramaturgista. Tus pruebas están donde las clavaste.");
+if (!S.seen) openDlg("intro", $("#objective")); else caption(S.set.mode === "3d" && !window.__glReady ? "Preparando el teatro…" : "Hola de nuevo, dramaturgista. Tus pruebas están donde las clavaste.");  // a returning 3D player waits here, play keys held
 hud();
 </script>
 <script>/* draft: words in other languages get their own lang (WCAG 3.1.2) */

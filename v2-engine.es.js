@@ -218,6 +218,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
 
   /* ---- High: the room's Blender set (CC0 Poly Haven textures, meshopt + WebP); Low never downloads it ---- */
   let setRoot = null, setLoading = false;
+  const glReady = () => { if (!window.__glReady) { window.__glReady = true; dispatchEvent(new Event("gl-ready")); } };  // the page enables Begin on this
   function loadSet() {
     if (setLoading || !ROOM.set) return; setLoading = true;
     const v = window.ASSET_V?.[ROOM.set] ? "?v=" + window.ASSET_V[ROOM.set] : "", gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -244,8 +245,8 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
           const m = new THREE.Mesh(geo, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = true; m.matrixAutoUpdate = false; m.matrix.copy(setRoot.matrixWorld).invert(); m.matrixWorldNeedsUpdate = true; setRoot.add(m);
           list.forEach(o => { o.removeFromParent(); o.geometry.dispose(); }); } }  // free the merged sources' GPU buffers
       for (const d of doors) if (lib[d.lib]) { const c = lib[d.lib].clone(); c.position.sub(d.pivot.position); c.traverse(o => { if (o.isMesh) o.userData.door = d.id; }); d.hi = c; d.pivot.add(c); }
-      joinGroups(setRoot); quality(); renderer.compileAsync?.(scene, camera).catch(() => {});  // build the set's shaders now, not on first sight
-    }, undefined, err => { console.warn("set failed, keeping primitives", err); });
+      joinGroups(setRoot); quality(); Promise.resolve(renderer.compileAsync?.(scene, camera)).catch(() => {}).then(() => { renderer.render(scene, camera); glReady(); });  // build the set's shaders and upload its textures now, behind "Preparing the theatre…", not after Begin
+    }, undefined, err => { console.warn("set failed, keeping primitives", err); glReady(); });
   }
 
   // every piece rests on whatever is under its spot (ground, drum top, shelf, log) in the geometry now showing, so nothing floats;
@@ -295,7 +296,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
     renderer.setPixelRatio(hi ? Math.min(devicePixelRatio, 1.75) : 1);
     renderer.shadowMap.enabled = hi; lantern.castShadow = hi;
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
-    if (hi) loadSet();
+    if (hi) loadSet(); if (!hi || !ROOM.set) requestAnimationFrame(glReady);  // Low never downloads the set
     const useSet = !!(hi && setRoot); R.prim.forEach(o => o.visible = !useSet); if (setRoot) setRoot.visible = useSet;
     doors.forEach(d => { if (d.hi) { d.hi.visible = useSet; d.lo.visible = !useSet; } });
     objs.forEach(o => { if (o.userData.hi) { o.userData.hi.visible = useSet; o.userData.lo.forEach(c => c.visible = !useSet); } });
@@ -320,6 +321,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
   /* ---- controls: drag or arrows to look, WASD to move, click or E to examine ---- */
   const keys = new Set(); let drag = null, moved = 0;
   cv.addEventListener("keydown", e => {
+    if (!window.__glReady && e.key !== "Tab") { e.preventDefault(); return; }  // no play while the theatre is still being prepared
     const k = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "q", "pageup", "pagedown"].includes(k)) { keys.add(k); e.preventDefault(); }
@@ -346,7 +348,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
   });
   addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
   cv.addEventListener("blur", () => keys.clear());
-  cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY }; moved = 0; cv.setPointerCapture(e.pointerId); cv.focus(); });
+  cv.addEventListener("pointerdown", e => { if (!window.__glReady) return; drag = { x: e.clientX, y: e.clientY }; moved = 0; cv.setPointerCapture(e.pointerId); cv.focus(); });
   cv.addEventListener("pointermove", e => {
     pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); usePointer = true;
     if (!drag) return;
@@ -437,7 +439,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
   function hint(fid) { hinted = byFrag[fid]; hinted.userData.revealed = true; }
 
   /* ---- loop ---- */
-  let paused = false, last = performance.now(), frames = 0, slow = 0, t = 0;
+  let paused = false, last = performance.now(), t = 0, playT = 0, nextCheck = 0, autoDone = false; const ft = [];
   // lantern dims as the player nears what it lights (about 3% at 0.45 m, full at 4 m+) so close walls don't wash out
   let lampBase = 70, lampK = 1, lampD = 4, lampN = 0, snug = 0; const LAMP_OFF = [[0, 0], [.18, 0], [-.18, 0], [0, .18], [0, -.18], [0, .45], [.45, 0], [-.45, 0]];  // wide rays up and sideways catch a low roof or close wall at the beam's edge (mound passage capstone)
   function sync() {
@@ -452,9 +454,11 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000))  /* rAF time can trail performance.now() just after an unpause */; last = now; t += dt;
-    if (paused || document.hidden) return;
+    if (paused || document.hidden) { frame.prev = undefined; return; }
     // auto-fallback: if High runs under ~25 fps after warm-up, drop to Low once
-    if (S.set.quality === "high" && ++frames > 90 && frames < 300) { if (dt > 0.04) slow++; if (frames === 299 && slow > 120) { S.set.quality = "low"; save(); quality(); caption("La calidad pasó a Baja para que la sala funcione con fluidez en este dispositivo. Puedes cambiarla en Configuración."); } }
+    // auto-fallback (auditor 2026-12-13): only while playing, skip 3 s of warm-up, then if High's median frame time over the last ~5 s of real play time is above 30 ms (under ~33 fps; this PC runs 60), drop to Low once
+    if (started && !autoDone && S.set.quality === "high" && !document.querySelector("dialog[open]")) { /* not while the intro or another dialog is up */ const raw = now - (frame.prev ?? now); playT += Math.min(raw, 1000) / 1000; if (playT > 3 && raw > 0) { ft.push([playT, raw]); while (ft.length && ft[0][0] < playT - 5) ft.shift(); if (playT >= nextCheck && ft.length >= 8 && ft[ft.length - 1][0] - ft[0][0] > 4) { nextCheck = playT + 1; const m = ft.map(f => f[1]).sort((x, y) => x - y)[ft.length >> 1]; if (m > 30) { autoDone = true; S.set.quality = "low"; save(); quality(); const q = document.getElementById("sQual"); if (q) q.value = "low"; caption("La calidad pasó a Baja para que la sala funcione con fluidez en este dispositivo. Puedes cambiarla en Configuración."); } } } }
+    frame.prev = now; if (window.__glDebug) window.__glDebug.auto = { playT, ft, autoDone, q: S.set.quality };  // QA only
     const sp = (keys.has("q") || kneeling ? 1 : 2.4) * dt, turn = 1.8 * dt;
     if (keys.has("arrowleft")) player.yaw += turn; if (keys.has("arrowright")) player.yaw -= turn;
     if (keys.has("pageup") || keys.has("r")) player.pitch = clamp(player.pitch + turn * .6, -1.1, .9); if (keys.has("pagedown") || keys.has("f")) player.pitch = clamp(player.pitch - turn * .6, -1.1, .9);
@@ -497,7 +501,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
   growTrees(Infinity);
   let started = false; quality(); sync(); started = true; requestAnimationFrame(frame); cv.focus();
   const lids = () => doors.filter(d => d.lid).map(d => ({ id: d.id, name: d.lid, zone: d.zone, open: openDoors.has(d.id) }));  // for text mode
-  return { lids, toggleLid: id => { const d = doors.find(k => k.id === id && k.lid); if (d) toggleDoor(d); }, sync, pause: p => { paused = p; if (!p) last = performance.now(); }, quality, turntable, hint };
+  return { lids, toggleLid: id => { const d = doors.find(k => k.id === id && k.lid); if (d) toggleDoor(d); }, sync, pause: p => { paused = p; if (!p) last = frame.prev = performance.now(); }, quality, turntable, hint };
 }
 
 /* ---- helpers ---- */

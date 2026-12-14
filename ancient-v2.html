@@ -13,7 +13,7 @@ langGo();</script><!--/LANGSWITCH-->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23111%27/%3E%3Ccircle cx=%2716%27 cy=%2711%27 r=%276%27 fill=%27%23ffd27a%27/%3E%3Cpath d=%27M16 17v10M11 27h10%27 stroke=%27%23cbb68a%27 stroke-width=%272%27/%3E%3C/svg%3E">
 <meta name="robots" content="noindex">
 <script>window.ASSET_V = {"assets/ancient/ancient-set.glb": "71256ec515"};</script>
-<script type="importmap">{"imports": {"three": "./assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "./assets/vendor/three@0.160.0/examples/jsm/", "./v2-engine.js": "./v2-engine.js?v=a3665ecac0", "./ancient-v2.scene.js": "./ancient-v2.scene.js?v=8c12f57bfb"}}</script>
+<script type="importmap">{"imports": {"three": "./assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "./assets/vendor/three@0.160.0/examples/jsm/", "./v2-engine.js": "./v2-engine.js?v=85b9834188", "./ancient-v2.scene.js": "./ancient-v2.scene.js?v=8c12f57bfb"}}</script>
 <link rel="stylesheet" href="./assets/vendor/fonts/fonts.css">
 <style>
 :root{--bg:#07080b;--ink:#ece6d8;--dim:#b8b0a0;--amber:#f2b45a;--ok:#8fd19e;--bad:#f2a09a;--panel:#111318;--line:#3a3d46;
@@ -108,6 +108,7 @@ dialog h2{font:400 26px/1.2 var(--serif);margin:0 0 10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:center}
 @media (max-width:700px){.board{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}#turntable{float:none;width:100%}}
 .book-card h4{margin:12px 0 0;font-size:1rem}.gloss dt{font-weight:700;margin-top:8px}.gloss dd{margin:2px 0 0 0}
+#begin[aria-disabled] { opacity: .55; cursor: wait; } .prep { min-height: 1.4em; margin: 4px 0 0; }
 </style>
 </head>
 <body class="mode-3d">
@@ -164,6 +165,7 @@ dialog h2{font:400 26px/1.2 var(--serif);margin:0 0 10px}
   <p><strong>Lantern oil</strong> burns when you take a hint (the first one in each room is free) or make a wrong call. Hidden pieces refill it. It never runs out completely, and nothing here is timed.</p>
   <p class="pieces">3D: the arrow keys turn and walk. R and F (or Page Up and Page Down) look up and down, and V levels your view. C (or Shift+C) kneels to see under things. E or a click examines what the light finds, and opens or closes a door or lid you face. You can also drag to look, and W A S D move once you click into the view. Text mode lists every place to search.</p>
   <p><button class="primary" id="begin">Begin in 3D</button> <button id="beginText">Begin in text mode</button></p>
+  <p id="prep" role="status" class="prep"></p>
 </dialog>
 
 <dialog id="d-examine" aria-labelledby="h-ex">
@@ -765,7 +767,7 @@ function start3d() {
   if (window.GL) return GL.pause(false);
   if (loading3d) return; loading3d = true;
   import(`./${D.room}-v2.scene.js`).then(m => { window.GL = m.init({D, S, save, collect, caption, hud, tip, lookTip}); hud(); })
-    .catch(err => { console.error(err); setMode("text"); fellBack = true; save(); loading3d = false; caption("3D couldn't start this time, so you're in text mode. Everything works the same. You can try 3D again in Settings."); });
+    .catch(err => { console.error(err); dispatchEvent(new Event("gl-ready")); setMode("text"); fellBack = true; save(); loading3d = false; caption("3D couldn't start this time, so you're in text mode. Everything works the same. You can try 3D again in Settings."); });
 }
 
 /* ---------- boot ---------- */
@@ -774,10 +776,14 @@ $("#introTasks").textContent = D.tasks.map(t => t.title.toLowerCase()).join(", "
 renderZones($("#zones")); renderKbd(); hintLabel();
 if (S.set.mode === "text" && !S.set.modeChosen) S.set.mode = "3d";  // a "text" the player never picked (saves from before the fallback fix) gets 3D again
 setMode(S.set.mode);
-$("#begin").onclick = () => { S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("3d"); caption("Stage Manager: Standby to search… Go."); };
+// a slow computer can freeze for seconds while the set is built: do it here, behind a status, with Begin held until the theatre is ready
+if (S.set.mode === "3d" && !window.__glReady) { $("#begin").setAttribute("aria-disabled", "true"); $("#prep").textContent = "Preparing the theatre…"; }
+addEventListener("gl-ready", () => { window.__glReady = true; if ($("#begin").hasAttribute("aria-disabled")) { $("#begin").removeAttribute("aria-disabled"); $("#prep").textContent = "The theatre is ready."; if (S.seen) caption("The theatre is ready."); } }, { once: true });
+setTimeout(() => { if (!window.__glReady) dispatchEvent(new Event("gl-ready")); }, 90000);  // never leave Begin dead: after 90 s run as before (auditor 2026-12-14)
+$("#begin").onclick = () => { if ($("#begin").hasAttribute("aria-disabled")) return; S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("3d"); caption("Stage Manager: Standby to search… Go."); };
 $("#beginText").onclick = () => { S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("text"); $("#tmh").focus(); };
 $("#tmh").tabIndex = -1;
-if (!S.seen) openDlg("intro", $("#objective")); else caption("Welcome back, Dramaturg. Your evidence is where you pinned it.");
+if (!S.seen) openDlg("intro", $("#objective")); else caption(S.set.mode === "3d" && !window.__glReady ? "Preparing the theatre…" : "Welcome back, Dramaturg. Your evidence is where you pinned it.");  // a returning 3D player waits here, play keys held
 hud();
 </script>
 </body>

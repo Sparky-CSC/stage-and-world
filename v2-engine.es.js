@@ -88,7 +88,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
     const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
     for (const L of ROOM.labels) { if (S.labels.includes(L.name) || (L.after === "stage" && !S.stageDone)) continue;
       const dx = L.at[0] - player.x, dz = L.at[2] - player.z, d = Math.hypot(dx, dz);
-      if (L.off?.(player.x, player.z)) continue; if (L.on ? L.on(player.x, player.z) : d < L.r && (d < 1.5 || (dx * fx + dz * fz) / d > 0.8)) { S.labels.push(L.name); save(); labelEl.textContent = (window.PART_NAMES || {})[L.name] || L.name; labelEl.lang = (window.PART_LANG || {})[L.name] || ""; labelEl.hidden = false; clearTip(); labelUntil = now + 1200; labelArmed = true; break; } } };
+      if (L.off?.(player.x, player.z)) continue; if (L.on ? L.on(player.x, player.z) : d < L.r && (d < 1.5 || (dx * fx + dz * fz) / d > 0.8)) { S.labels.push(L.name); save(); labelEl.textContent = (window.PART_NAMES || {})[L.name] || L.name; if (window.PART_LANG?.[L.name]) labelEl.lang = window.PART_LANG[L.name]; else labelEl.removeAttribute("lang"); labelEl.hidden = false; clearTip(); labelUntil = now + 1200; labelArmed = true; break; } } };
   const host = document.getElementById("stage");
   const renderer = new THREE.WebGLRenderer({ antialias: S.set.quality === "high", powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
@@ -198,7 +198,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
     const [x, y, z] = sp ?? (k ? [zp[0] + Math.cos(a) * 0.5, zp[1], zp[2] + Math.sin(a) * 0.5] : zp);
     const own = ROOM.shapes?.[f.card] ?? D.props[f.card]?.shape;
     // every piece is a torn scrap of a page (ROOM.page; ROOM.pageFor[card] overrides, e.g. notebook paper for cultures with no writing)
-    const shape = f.n === 1 && own ? own : "scrap", m = makeScrap(ROOM.pageFor?.[f.card] ?? ROOM.page, f.id);
+    const shape = f.n === 1 && own ? own : "scrap", pg = ROOM.pageFor?.[f.card] ?? ROOM.page, m = typeof pg === "function" ? pg(f.id) : makeScrap(pg, f.id);  // a room may build its own kind of scrap (Rome: palm leaf)
     if (shape !== "scrap") { const o = typeof shape === "function" ? shape(THREE) : makeProp(shape, D.props[f.card]?.color); o.position.set(-0.5, 0, 0.15); o.userData.cardProp = true; m.add(o); }  // settle() moves it clear of walls and onto the surface under it
     m.position.set(x, y, z); m.rotation.y = (k * 1.7) % 6.28;
     m.traverse(o => { if (o.isMesh) { o.castShadow = !o.userData.noCast; o.userData.frag = f.id; } });

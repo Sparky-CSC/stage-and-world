@@ -243,11 +243,11 @@ totalEmissiveRadiance += diffuseColor.rgb * vec3(0.42, 0.5, 0.7) * vMoon * ${gai
       peripatos: [Math.sin(0.95) * (PERI1 - 0.6), PY + 0.06, Math.cos(0.95) * (PERI1 - 0.6)],  // on the walkway, against its outer edge
       altar: [0.55, 0.62, 0.1], rim: polar(5.5, 1.2), parodosL: [-7.6, 0.06, -4.2], parodosR: [7.6, 0.06, -4.2],
       skeneIn: [1.2, 0.06, -8.45],  // on the earth floor inside the skene, right of the central door, clear of the leaf that swings in on the left
-      doorC: [0.3, 0.06, -7.15], doorL: [-4.3, 0.06, -7.15], paraskenion: [6.6, 0.06, -6.6],
+      doorC: [0.3, 0.06, -7.15], doorL: [-4.3, 0.06, -7.15], paraskenion: [7.4, 0.06, -6.05],
       rack: [RACK[0], 0.06, RACK[1] + 0.25], statue: [-7.5, 0.86, -3.3],
       thrones: polar(R0 + 0.6, 0.35, true), lampL: [-2.85, 0.06, -6.8], lampR: [2.85, 0.06, -6.8],  // user: "Reword to lamps"; outer side of each clay lamp, clear of the columns and doors
       middle: polar(R0 + TIER * 3.5, 0.9, true), stair: polar(R0 + TIER * 2.75, -0.5, true),
-      back: polar(R0 + TIER * 6.5, -0.4, true), behind: [2.5, 0.06, -10.1], pot: [8.02, 0.06, -3.2],  /* "at the foot of a cracked pot": beside the base, off the lantern hotspot when you face the pot */
+      back: polar(R0 + TIER * 6.5, -0.4, true), behind: [2.5, 0.06, -10.65], pot: [8.02, 0.06, -3.2],  /* "at the foot of a cracked pot": beside the base, off the lantern hotspot when you face the pot */
       step: polar(R0 - 0.25, 0.1), inscr: polar(R0 + TIER * 5.5, 1.25, true), gutter: polar(6.15, -0.6),
       statueB: [-8.15, 0.06, -3.25],  /* behind the base, away from the orchestra */ rackIn: [RACK[0], 0.75, RACK[1]], crack: [-8.47, 0.4, -5.0],
       cloth: [1.9, -0.04, -6.55],  /* below the drape, so settle() keeps the piece on the ground under it */ stairTop: polar(R0 + TIER * 6.2, -0.5, true),
@@ -279,7 +279,9 @@ totalEmissiveRadiance += diffuseColor.rgb * vec3(0.42, 0.5, 0.7) * vMoon * ${gai
         P.setY(k, y); }
       g.computeVertexNormals(); g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); const l = new THREE.Mesh(g, clothMat); l.rotation.y = (i - 1) * 0.06; l.castShadow = l.receiveShadow = true; folded.add(l); }
     return {
-      spots: { parodosL: [[-7.6, 0, -4.2], [-8.22, 0, -4.06], [-7.56, 0, -4.7]],
+      spots: { paraskenion: [[7.4, 0.06, -6.05], [6.23, 0.06, -6.26]],  // both in front of the wing, 1.2 m apart (the first lay inside it: tester 2026-12-17)
+        stair: [zp.stair, [-4.45, 1.185, 8.14]],  // the second piece lies on a lower half-step (top 1.125), 1.3 m from the first; beside the first one, at its height, it started inside the next step and fell to the ground (tester 2026-12-15)
+        parodosL: [[-7.6, 0, -4.2], [-8.22, 0, -4.06], [-7.56, 0, -4.7]],
         rack: [[-5.4, 0.06, -6.0], [-7.4, 0.06, -6.0]], statue: [[-7.5, 0.86, -3.3], [-6.4, 0.06, -2.6]] },  // two open pieces at each place sit 1 m+ apart and 1 m+ from the hidden piece beside them (main-session spread check 2026-12-07)  // the second piece clear of the statue base's corner (it overlapped by 19 x 11 cm)
       prim, zp, torches, doors, covers: [{ zone: "cloth", drape: clothMesh, folded }],
       floor: (x, z) => { const r = Math.hypot(x, z); return inRamp(x, z) ? rampY(x, z) : inEpi(x, z) ? epiY(x, z, r) : inPeri(x, z) && r >= PERI0 ? PY : inSeats(x, z) ? stairY(x, z, r) ?? tierY(r) : 0; },

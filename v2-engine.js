@@ -198,7 +198,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
     const [x, y, z] = sp ?? (k ? [zp[0] + Math.cos(a) * 0.5, zp[1], zp[2] + Math.sin(a) * 0.5] : zp);
     const own = ROOM.shapes?.[f.card] ?? D.props[f.card]?.shape;
     // every piece is a torn scrap of a page (ROOM.page; ROOM.pageFor[card] overrides, e.g. notebook paper for cultures with no writing)
-    const shape = f.n === 1 && own ? own : "scrap", m = makeScrap(ROOM.pageFor?.[f.card] ?? ROOM.page, f.id);
+    const shape = f.n === 1 && own ? own : "scrap", pg = ROOM.pageFor?.[f.card] ?? ROOM.page, m = typeof pg === "function" ? pg(f.id) : makeScrap(pg, f.id);  // a room may build its own kind of scrap (Rome: palm leaf)
     if (shape !== "scrap") { const o = typeof shape === "function" ? shape(THREE) : makeProp(shape, D.props[f.card]?.color); o.position.set(-0.5, 0, 0.15); o.userData.cardProp = true; m.add(o); }  // settle() moves it clear of walls and onto the surface under it
     m.position.set(x, y, z); m.rotation.y = (k * 1.7) % 6.28;
     m.traverse(o => { if (o.isMesh) { o.castShadow = !o.userData.noCast; o.userData.frag = f.id; } });

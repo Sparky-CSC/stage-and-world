@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--LANGSWITCH--><script>/* language: prefs.lang (shared by every page) or ?lang=es|en. English pages go to their es/ twin only if it exists (HEAD check, so no dead link). The Spanish build swaps this block. */
+window.langGo = () => { const K = "stageWorldTimeline.v1.prefs"; let p = {}; try { p = JSON.parse(localStorage.getItem(K) || "{}"); } catch (_) {}
+  const q = new URLSearchParams(location.search).get("lang"); if (q === "es" || q === "en") { p.lang = q; try { localStorage.setItem(K, JSON.stringify(p)); } catch (_) {} }
+  if (p.lang !== "es") return; const t = "es/" + (location.pathname.split("/").pop() || "index.html");
+  fetch(t, { method: "HEAD" }).then(r => { if (r.ok) location.replace(t + location.hash); }).catch(() => {}); };
+langGo();</script><!--/LANGSWITCH-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Light: Rome & Classical India</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23111%27/%3E%3Ccircle cx=%2716%27 cy=%2711%27 r=%276%27 fill=%27%23ffd27a%27/%3E%3Cpath d=%27M16 17v10M11 27h10%27 stroke=%27%23cbb68a%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<meta name="robots" content="noindex">
+<script>window.ASSET_V = {"assets/rome/rome-set.glb": "098b7c5445"};</script>
+<script type="importmap">{"imports": {"three": "./assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "./assets/vendor/three@0.160.0/examples/jsm/", "./v2-engine.js": "./v2-engine.js?v=3a450f7c9d", "./rome-v2.scene.js": "./rome-v2.scene.js?v=80e061c255"}}</script>
+<link rel="stylesheet" href="./assets/vendor/fonts/fonts.css">
+<style>
+:root{--bg:#07080b;--ink:#ece6d8;--dim:#b8b0a0;--amber:#f2b45a;--ok:#8fd19e;--bad:#f2a09a;--panel:#111318;--line:#3a3d46;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;--sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+a{color:var(--amber)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--panel);padding:8px 12px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,select{font:inherit;color:var(--ink);background:#1b1e25;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button[disabled]{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--amber);color:#1a1206;border-color:var(--amber);font-weight:600}
+/* HUD */
+header.hud{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:14px 18px;
+  background:linear-gradient(#07080bf2,#07080b00);pointer-events:none}
+header.hud > *{pointer-events:auto}
+.title{font:600 13px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0}
+#objective{font:400 clamp(17px,1.6vw,21px)/1.35 var(--serif);margin:4px 0 0;max-width:62ch;outline:none}
+.hud-text{overflow-y:auto;background:#07080be0;border:1px solid var(--line);border-radius:10px;padding:8px 14px;max-width:min(66ch,calc(100vw - 260px))}  /* solid backing: text stays readable over the moonbeam and firelight */
+.gauges{display:flex;flex-direction:column;gap:8px;min-width:190px;background:#0d0f14e6;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gauge{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center;font-size:14px}
+.bar{height:6px;background:#2a2d35;border-radius:3px;overflow:hidden;margin-top:3px}
+.bar > i{display:block;height:100%;background:var(--amber);transition:width .4s}
+.reduce .bar > i{transition:none}
+nav.tools{position:fixed;left:18px;bottom:16px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 36px)}
+nav.tools kbd{font:12px var(--sans);color:var(--dim);margin-left:6px}
+#captions{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:6;max-width:min(760px,92vw);text-align:center;
+  background:#000000d9;border-radius:8px;padding:8px 14px;font-size:clamp(17px,1.6vw,21px)}  /* never smaller than the HUD body (#objective) */
+#captions:empty{display:none}
+.hud-text:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#captions.inhud{position:static;transform:none;max-width:none;margin:6px 0 2px;padding:0;background:none;text-align:left}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+#crosshair{--rs:1;--rc:#f4ecd8;position:fixed;left:50%;top:50%;width:calc(2rem*var(--rs));height:calc(2rem*var(--rs));transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:width .15s,height .15s}#crosshair svg{width:100%;height:100%;overflow:visible}#crosshair .o{fill:none;stroke:#000;stroke-opacity:.8;stroke-width:6;stroke-linejoin:round}#crosshair path.o{fill:#000;fill-opacity:.8}#crosshair .i{fill:none;stroke:var(--rc);stroke-width:2.5}#crosshair path.i{fill:var(--rc);stroke-width:1}#crosshair .c{fill:var(--rc);stroke:#000;stroke-width:1.5}#crosshair.on{width:calc(2.75rem*var(--rs));height:calc(2.75rem*var(--rs));--rc:#ffc24a}#crosshair.hc{--rc:#ffe94a}#crosshair.hc.on{--rc:#fff}#crosshair.r-l{--rs:1.4}#crosshair.r-xl{--rs:1.8}.reduce #crosshair{transition:none}
+#peek{position:fixed;left:50%;top:calc(50% + 18px);transform:translateX(-50%);z-index:4;font-size:14px;color:var(--ink);background:#000000b3;padding:3px 10px;border-radius:12px;pointer-events:none}
+#peek:empty{display:none}
+#tip{position:fixed;left:18px;top:calc(var(--hudb,96px) + 12px);z-index:6;max-width:min(560px,92vw);background:#000000e0;border:1px solid var(--amber);border-radius:8px;padding:10px 14px;font-size:17px;display:flex;gap:12px;align-items:center}
+#tip p{margin:0}
+#tip[hidden]{display:none}
+body.mode-text #tip{display:none}
+/* text mode */
+#textmode{max-width:860px;margin:0 auto;padding:150px 18px 120px}
+#textmode h2{font:400 26px var(--serif)}
+.zone{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--panel)}
+.zone h3,.zone h4{margin:0 0 6px;font-size:17px}
+.group{margin:26px 0 4px;font:400 22px var(--serif)}
+.zone ul{margin:6px 0 0;padding-left:20px}
+body.mode-text #stage,body.mode-text #crosshair,body.mode-text #peek{display:none}
+body.mode-3d #textmode{display:none}
+/* dialogs */
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:min(880px,94vw);max-height:88vh;overflow:auto;box-shadow:0 30px 80px #000c}
+dialog::backdrop{background:#000000b3}
+dialog h2{font:400 26px/1.2 var(--serif);margin:0 0 10px}
+.close{position:absolute;top:12px;right:12px}
+.clue{font:400 20px/1.5 var(--serif);border-left:3px solid var(--amber);padding:4px 0 4px 14px;margin:12px 0}
+.tag{display:inline-block;font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:12px;padding:1px 9px;margin-right:6px}
+.help{background:#1a1810;border:1px solid #5a4a28;border-radius:10px;padding:10px 14px;margin:8px 0 12px}
+.help p{margin:0 0 8px}
+.qbtn{font-size:14px;padding:4px 10px;margin:0 0 6px}
+.goal{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.goal h3{margin:0;font-size:17px}
+.goal .st{font-size:14px;color:var(--dim)}
+.goal.done{border-color:#4f7a58}
+.intro-steps li{margin:4px 0}
+.cn{background:#2a1d10;border:1px solid #6b4a22;border-radius:8px;padding:8px 10px;font-size:15px}
+#turntable{width:260px;height:200px;float:right;margin:0 0 10px 16px;border-radius:10px;background:#000}
+.book-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.book-card.done{border-color:#6b5a33;background:#17140d}
+.book-card h3{font:400 19px var(--serif);margin:0}
+.pieces{font-size:14px;color:var(--dim)}
+.board{position:relative;display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:18px}
+.pins{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;padding-right:6px}
+.pin{background:#e9dfc8;color:#1d1a14;border-radius:4px;padding:8px 10px;font:15px/1.4 var(--serif);box-shadow:0 2px 0 #0006}
+.pin.linked{outline:3px solid var(--amber)}
+.slot{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.slot.ok{border-style:solid;border-color:var(--ok)}
+.slot label{display:block;font-weight:600;margin-bottom:4px}
+.slot select{width:100%;margin-bottom:6px}
+.slot .ans{font:15px/1.4 var(--serif);color:var(--ok)}
+#strings{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#strings path{fill:none;stroke:var(--amber);stroke-width:2.5;filter:drop-shadow(0 0 4px #f2b45a)}
+.msg{min-height:1.5em;margin:8px 0}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left}
+.opts button.right{border-color:var(--ok);background:#14281a}
+.opts button.wrong{border-color:var(--bad);background:#2a1616}
+.emergency{font:italic 18px var(--serif);color:var(--amber);margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:center}
+@media (max-width:700px){.board{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}#turntable{float:none;width:100%}}
+.book-card h4{margin:12px 0 0;font-size:1rem}.gloss dt{font-weight:700;margin-top:8px}.gloss dd{margin:2px 0 0 0}
+#begin[aria-disabled] { opacity: .55; cursor: wait; } .prep { min-height: 1.4em; margin: 4px 0 0; }
+</style>
+</head>
+<body class="mode-3d">
+<a class="skip" href="#objective">Skip to the current objective</a>
+<header class="hud">
+  <div class="hud-text">
+    <p class="title">Ghost Light · Act I · Rome & Classical India</p>
+    <h1 id="objective" tabindex="-1">Loading…</h1>
+  </div>
+  <div class="gauges" aria-label="Gauges">
+    <div class="gauge"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2b45a" d="M9 2h6v2H9zM8 5h8l1 3v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V8zm4 5c-1.5 2-2 3-2 4a2 2 0 0 0 4 0c0-1-.5-2-2-4z"/></svg>
+      <div><span id="oilText">Lantern oil: 100%</span> <button class="qbtn" data-open="oilhelp" aria-label="What is lantern oil?">?</button><div class="bar"><i id="oilBar" style="width:100%"></i></div></div></div>
+    <div class="gauge" id="audGauge" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ece6d8" d="M3 20h18v-2H3zm2-4h3V9H5zm5 0h4V5h-4zm6 0h3v-5h-3z"/></svg>
+      <div><span id="audText">Audience: 40%</span><div class="bar"><i id="audBar" style="width:40%"></i></div></div></div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="stage" aria-hidden="false"></div>
+  <div id="crosshair" aria-hidden="true"><svg viewBox="-16 -16 32 32"><path class="o" d="M0-16c-2.4 2.9-3.4 4.8 0 7.4 3.4-2.6 2.4-4.5 0-7.4z"/><circle class="o" r="8"/><path class="i" d="M0-16c-2.4 2.9-3.4 4.8 0 7.4 3.4-2.6 2.4-4.5 0-7.4z"/><circle class="i" r="8"/><circle class="c" r="3"/></svg></div>
+  <div id="peek" aria-hidden="true"></div>
+  <div id="tip" role="status" hidden><p></p><button>Got it</button></div>
+  <section id="textmode" aria-labelledby="tmh">
+    <h2 id="tmh">Three theatres, after dark</h2>
+    <p>Your lantern is the only light. Search each part of the three theatres. Some pieces are hidden and only turn up when you look closer.</p>
+    <div id="zones"></div>
+  </section>
+</main>
+
+<nav class="tools" aria-label="Tools">
+  <button data-open="goals">Goals<kbd>G</kbd></button>
+  <button id="bSearch" data-open="search">Search list<kbd>T</kbd></button>
+  <button data-open="book">Prompt Book<kbd>J</kbd></button>
+  <button data-open="board">Evidence board<kbd>B</kbd></button>
+  <span id="taskBtns" style="display:contents"></span>
+  <button id="bPerf" data-open="perf" hidden>The Performance<kbd>P</kbd></button>
+  <button id="bHint">Hint (first one free)<kbd>H</kbd></button>
+  <button data-open="settings">Settings</button>
+  <a href="hub.html" style="align-self:center;background:var(--panel);padding:6px 10px;border-radius:8px">Back to the Hub</a>
+</nav>
+<div id="captions" role="status" aria-live="polite"></div>
+
+<dialog id="d-intro" aria-labelledby="h-intro">
+  <h2 id="h-intro">The play the crowd walked out on</h2>
+  <p><strong>Stage Manager:</strong> “Dramaturg, the ghost light is out. <span id="caseBrief"></span> Every piece of evidence is somewhere in the three theatres. Your lantern is the only light, so search the dark.”</p>
+  <h3 style="margin:12px 0 4px;font-size:17px">How this room works</h3>
+  <ol class="intro-steps">
+    <li><strong>Search.</strong> Sweep your lantern through the dark. Torn pieces of pages only show up when the light finds them.</li>
+    <li><strong>Rebuild pages.</strong> Every piece goes into your <strong>Prompt Book</strong>, your notebook. Find all the pieces of a page and the whole page comes back.</li>
+    <li><strong>Link the evidence.</strong> On the <strong>evidence board</strong>, match pieces to five questions about the case: who, what, when, why, and what was happening in the world.</li>
+    <li><strong>Save the Performance.</strong> Solving the case opens <strong>The Performance</strong>. Call the right cues to win the audience over.</li>
+  </ol>
+  <p>More to do: <span id="introTasks"></span> and <strong>lost pages</strong> (hidden pieces that refill your oil). Press <strong>Goals</strong> (G) any time to see where you are.</p>
+  <p><strong>Lantern oil</strong> burns when you take a hint (the first one in each room is free) or make a wrong call. Hidden pieces refill it. It never runs out completely, and nothing here is timed.</p>
+  <p class="pieces">3D: the arrow keys turn and walk. R and F (or Page Up and Page Down) look up and down, and V levels your view. C (or Shift+C) kneels to see under things. E or a click examines what the light finds, and opens or closes a door or lid you face. You can also drag to look, and W A S D move once you click into the view. Text mode lists every place to search.</p>
+  <p><button class="primary" id="begin">Begin in 3D</button> <button id="beginText">Begin in text mode</button></p>
+  <p id="prep" role="status" class="prep"></p>
+</dialog>
+
+<dialog id="d-examine" aria-labelledby="h-ex">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-ex">A torn page</h2>
+  <canvas id="turntable" aria-hidden="true"></canvas>
+  <p><span class="tag" id="exTag"></span><span class="tag" id="exDate"></span></p>
+  <p class="cn" id="exCn" hidden></p>
+  <p class="clue" id="exText"></p>
+  <p id="exNote" class="pieces"></p>
+  <p><button class="primary" data-close>Pin it and keep searching</button></p>
+</dialog>
+
+<dialog id="d-search" aria-labelledby="h-search">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-search">Search list</h2>
+  <p>Every place in the three theatres, for keyboard and screen-reader play. Searching here works the same as finding a piece with the lantern.</p>
+  <div id="zones2"></div>
+</dialog>
+
+<dialog id="d-book" aria-labelledby="h-book">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-book">Prompt Book</h2>
+  <p id="bookSum" class="pieces"></p>
+  <div id="bookList"></div>
+</dialog>
+
+<dialog id="d-board" aria-labelledby="h-board">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-board">Evidence board</h2>
+  <p id="boardBrief"></p>
+  <p class="pieces">Choose the piece that answers each question and link it. A wrong link costs lantern oil.</p>
+  <div class="board" id="boardWrap">
+    <div><h3 style="margin:0 0 6px;font-size:16px">Pinned evidence</h3><div class="pins" id="pins" tabindex="0" role="region" aria-label="Pinned evidence"></div></div>
+    <div id="slots"></div>
+    <svg id="strings" aria-hidden="true"></svg>
+  </div>
+  <p class="msg" id="boardMsg" role="status"></p>
+</dialog>
+
+<dialog id="d-task" aria-labelledby="h-task">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-task">Challenge</h2>
+  <p id="taskIntro"></p>
+  <div id="taskSteps"></div>
+  <p><button class="primary" id="taskCheck">Check</button></p>
+  <p class="msg" id="taskMsg" role="status"></p>
+</dialog>
+
+<dialog id="d-perf" aria-labelledby="h-perf">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-perf">The Performance</h2>
+  <p class="pieces" id="perfStatus"></p>
+  <p class="emergency" id="perfEm"></p>
+  <p id="perfQ" style="font-size:19px;margin:6px 0 0"></p>
+  <div class="opts" id="perfOpts" role="group" aria-labelledby="perfQ"></div>
+  <p class="msg" id="perfMsg" role="status"></p>
+  <p><button class="primary" id="perfNext" hidden>Next cue</button></p>
+</dialog>
+
+<dialog id="d-goals" aria-labelledby="h-goals">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-goals">Goals</h2>
+  <div id="goalList"></div>
+</dialog>
+
+<dialog id="d-oilhelp" aria-labelledby="h-oil">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-oil">Lantern oil</h2>
+</dialog>
+
+<dialog id="d-settings" aria-labelledby="h-set">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h2 id="h-set">Settings</h2>
+  <div class="grid2">
+    <label for="sMode">View</label><select id="sMode"><option value="3d">3D view</option><option value="text">Text mode</option></select>
+    <label for="sQual">Quality</label><select id="sQual"><option value="high">High (light effects, shadows)</option><option value="low">Low (for Chromebooks)</option></select>
+    <label for="sRet">Aiming mark size</label><select id="sRet"><option value="n">Normal</option><option value="l">Large</option><option value="xl">Extra large</option></select>
+    <label for="sLang"><span lang="en">Language</span> · <span lang="es">Idioma</span></label><select id="sLang"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
+    <label for="sRetC">Aiming mark colour</label><select id="sRetC"><option value="cream">Cream</option><option value="hc">High contrast (yellow)</option></select>
+    <label for="sMotion">Reduce motion</label><input type="checkbox" id="sMotion">
+    <label for="sSound">Sound effects</label><input type="checkbox" id="sSound">
+    <label for="sKeys">Single-key shortcuts (G, J, B, T, P, H, and R, F, C, V in 3D)</label><input type="checkbox" id="sKeys">
+  </div>
+  <p class="pieces">Reduce motion turns off dust, torch flicker, camera sway and the turntable. Low quality turns off post-processing and shadows. All sounds have captions.</p>
+  <p><button id="sReset">Start this room over</button></p>
+</dialog>
+
+<script type="module">
+const D = {"room": "rome", "title": "Rome & Classical India", "place": "the three theatres", "emergencies": ["The crowd is heading for the exits!", "Someone in the top rows is shouting for the next show!", "An actor has forgotten the next line!", "The prompter's tablet is smudged!", "The front rows have started whistling!", "The stage door is jammed!"], "tasks": [{"id": "crowd", "kind": "signature", "title": "Read the crowd's mood", "needs": "t-livius", "intro": "The Restless Crowd fills the seats. Each round shows a moment in the theatre: say what this Roman audience wanted. A new round opens when you rebuild its page. There is no timer.", "what": "Read what each Roman audience wanted, round by round.", "lock": "a piece about Livius Andronicus", "steps": [{"needs": "t-livius", "prompt": "Round 1. The games are on. What was the play competing with?", "options": ["Races and other entertainment", "Nothing; the play was the only show", "A reading of Seneca's tragedies"], "answer": ["Races and other entertainment"]}, {"needs": "t-terence", "prompt": "Round 2. Terence's The Mother-in-Law was playing for the first time. Where did the audience go?", "options": ["To see a rope dancer", "To the races", "Nowhere; they stayed for the comedy"], "answer": ["To see a rope dancer"]}, {"needs": "t-terence", "prompt": "Round 3. The play was tried a second time. Where did the audience go then?", "options": ["To watch gladiators", "To a mock sea battle", "To a reading of Seneca's tragedies"], "answer": ["To watch gladiators"]}, {"needs": "t-spectacle", "prompt": "Round 4. Literary drama is fading under the emperors. Which shows became the most popular? Choose all that apply.", "multi": true, "options": ["mime", "pantomime", "gladiator fights", "mock sea battles", "a new literary drama"], "answer": ["mime", "pantomime", "gladiator fights", "mock sea battles"]}, {"needs": "t-spectacle", "kind": "groups", "prompt": "Round 5. Match each show to what the crowd saw.", "groups": [{"label": "Mime", "options": ["unmasked actors, including women", "a solo masked dancer"], "answer": ["unmasked actors, including women"]}, {"label": "Pantomime", "options": ["unmasked actors, including women", "a solo masked dancer"], "answer": ["a solo masked dancer"]}]}, {"needs": "t-spectacle", "prompt": "Round 6. Why were the shows free under the emperors?", "options": ["To keep a huge urban population content", "To raise money for the Senate", "Because Rome's Senate had resisted permanent theatres"], "answer": ["To keep a huge urban population content"]}, {"needs": "t-natyashastra", "prompt": "Round 7. Now read a different audience, the one the Natyashastra describes. What does it come to taste?", "options": ["Rasa, the emotional “flavor” an audience tastes", "A gladiator fight", "A mock sea battle"], "answer": ["Rasa, the emotional “flavor” an audience tastes"]}], "cue": "[The crowd settles]", "solved": "You read every audience right, from the Roman games to the rasa of Sanskrit drama."}, {"id": "timeline", "kind": "side", "title": "Timeline: how the shows faded", "needs": "t-church", "intro": "The last painted notice in the room is undated. Put these events in order, earliest first, then answer two questions.", "what": "Put the last events of Roman theatre in order, then say why the shows faded.", "lock": "a piece about the Church and the theatre", "steps": [{"kind": "order", "prompt": "Put these in order, earliest first. Use Move up and Move down.", "options": ["The last Western emperor is deposed", "Constantine legalizes Christianity", "The Trullan Council passes a resolution meant to forbid mimes", "Christianity becomes the official religion of the Roman Empire"], "answer": ["Constantine legalizes Christianity", "Christianity becomes the official religion of the Roman Empire", "The last Western emperor is deposed", "The Trullan Council passes a resolution meant to forbid mimes"]}, {"prompt": "Why did Christian writers call acting dishonest?", "options": ["Acting is pretending to be someone you are not", "Plays were staged next to races", "Pompey called the theatre seats steps up to a temple"], "answer": ["Acting is pretending to be someone you are not"]}, {"prompt": "The cards show more than one thing at work as the shows faded. Which loss removed the wealthy sponsors who had paid for shows?", "options": ["The collapse of the Western Empire", "Civil war followed Caesar's death and the Republic ended", "Octavian took the title Augustus"], "answer": ["The collapse of the Western Empire"]}], "solved": "The painted notice is dated. The shows faded with the Western Empire, under a Church that called acting dishonest."}], "cards": [{"id": "t-livius", "d": "240 BCE", "t": "Livius Andronicus Brings Greek Drama to Rome", "desc": "Livius Andronicus, a Greek from southern Italy who had been brought to Rome as a captive and became a teacher, translated and staged a Greek tragedy and comedy in Latin at the Ludi Romani, a festival held in honor of Jupiter. This marks the official start of Roman literary drama.", "ctx": "Rome had just won the First Punic War against Carthage (264–241 BCE) and was absorbing Greek culture as it expanded. Plays were staged as part of religious games (ludi), next to races and other entertainment.", "kind": "theatre"}, {"id": "t-plautus", "d": "191 BCE", "t": "Plautus' Pseudolus", "desc": "Plautus adapted Greek New Comedy into rowdy Latin farces full of songs, puns and scheming slaves who outwit their masters. His plays later inspired Shakespeare's The Comedy of Errors (from Plautus' Menaechmi) and the musical A Funny Thing Happened on the Way to the Forum.", "ctx": "Rome had just defeated Hannibal (201 BCE). Wealth and huge numbers of enslaved war captives were flooding the city, which gives the onstage fantasy of the clever slave beating the master a sharp edge.", "kind": "theatre", "gl": ["enslaved"]}, {"id": "t-terence", "d": "161 BCE", "t": "Terence's Comedies", "desc": "Terence, who had been enslaved and was probably born in North Africa, wrote six polished comedies that later became standard school texts in medieval and Renaissance Europe. His play The Mother-in-Law failed twice. The first time the audience left to see a rope dancer, and the second time to watch gladiators.", "ctx": "Rome's elite argued over whether Greek culture was refining or corrupting Roman virtue. Terence belonged to the Hellenizing circle around Scipio Aemilianus.", "kind": "theatre", "gl": ["enslaved"]}, {"id": "t-natyashastra", "d": "c. 200 BCE–200 CE", "t": "The Natyashastra", "desc": "This vast Sanskrit treatise, traditionally credited to the sage Bharata, covers everything from theatre architecture to gesture, music, costume and acting. Its theory of rasa (the emotional “flavor” an audience tastes) remains central to Indian classical dance and theatre.", "ctx": "After the Mauryan Empire, India was a hub of Silk Road trade, Buddhist and Hindu thought, and royal courts. The text presents drama as a gift from the gods meant to teach all classes of society.", "kind": "theatre"}, {"id": "t-pompey", "d": "55 BCE", "t": "The Theatre of Pompey", "desc": "Pompey the Great built Rome's first permanent stone theatre. Rome's conservative Senate had resisted permanent theatres as morally dangerous, so Pompey put a temple to Venus at the top of the seating and called the seats steps leading up to it.", "ctx": "In the late Republic, powerful generals competed for public favor. Julius Caesar was assassinated in 44 BCE in a meeting hall that was part of Pompey's theatre complex.", "kind": "theatre"}, {"id": "t-seneca", "d": "c. 50–65 CE", "t": "Seneca's Tragedies", "desc": "The philosopher Seneca wrote bloody, rhetorical tragedies such as Thyestes and Medea, possibly meant for reading or recitation. Their five-act structure, ghosts and revenge plots strongly shaped Elizabethan tragedy, including Hamlet.", "ctx": "Seneca was tutor and adviser to the Emperor Nero, a ruler known for cruelty and for performing onstage himself. Nero ordered Seneca to kill himself in 65 CE. Seneca's tyrants and horrors reflect life at an imperial court.", "cn": "Content note: forced suicide.", "kind": "theatre"}, {"id": "t-spectacle", "d": "80 CE", "t": "The Colosseum & the Age of Spectacle", "desc": "The Flavian Amphitheatre (the Colosseum) opened with 100 days of games. Literary drama faded as mime (bawdy sketches with unmasked actors, including women) and pantomime (a solo masked dancer) became the most popular performance forms, alongside gladiator fights and mock sea battles.", "ctx": "Under the emperors, free shows were a political tool, what the poet Juvenal mocked as “bread and circuses,” used to keep a huge urban population content.", "kind": "theatre"}, {"id": "t-church", "d": "c. 200–550 CE", "t": "The Church Turns Against the Theatre", "desc": "Christian writers such as Tertullian (On the Spectacles, c. 200) condemned theatre as pagan (the early Christians' word for followers of the old Greek and Roman gods), immoral and dishonest, since acting is pretending to be someone you are not. In 692 the Trullan Council passed a resolution meant to forbid mimes and other theatrical spectacles. Organized theatre gradually disappears from Western records.", "ctx": "Christianity went from a persecuted faith to Rome's official religion. Mimes often mocked Christian practices such as baptism onstage, and the collapse of the Western Empire removed the wealthy sponsors who had paid for shows.", "kind": "theatre", "gl": ["pagan"]}, {"id": "t-kalidasa", "d": "c. 4th–5th century CE", "t": "Kalidasa's Shakuntala", "desc": "Kalidasa's The Recognition of Shakuntala tells of a king who forgets his forest bride because of a curse and is reunited with her through a lost ring. It is the masterpiece of Sanskrit drama.", "ctx": "The Gupta Empire is often called India's classical golden age, with flourishing mathematics (including the concept of zero), astronomy, literature and court arts. Its fame later spread to Europe: Goethe praised it after its 1789 translation.", "kind": "theatre"}, {"id": "t-claycart", "d": "c. 4th century CE", "t": "The Little Clay Cart", "desc": "The Little Clay Cart, attributed to King Shudraka, is one of the two most important of the roughly 25 Sanskrit plays that survive. It has been classed as a “social play.” Its plot is invented rather than taken from the epics. In ten acts, it tells of a Brahmin (a member of the priestly class) who loves a courtesan, a woman who entertained wealthy patrons and was often highly trained in music, dance and conversation. Several subplots come together at the end, when the rightful prince wins back his throne and unites the lovers, who have narrowly escaped death at the hands of an evil prince. As in all Sanskrit plays, the ending is happy.", "ctx": "Sanskrit drama mixed two languages on one stage. Gods, kings, Brahmins and generals spoke Sanskrit, the learned language. Women, children, servants and peasants spoke Prakrit, the everyday dialect. A play's language told the audience who each character was.", "kind": "theatre", "gl": ["brahmin", "courtesan"]}, {"id": "w-ashoka", "d": "c. 268–232 BCE", "t": "Ashoka's Maurya Empire", "desc": "After a bloody conquest, the Indian emperor Ashoka turns to Buddhism and promotes nonviolence and tolerance through edicts carved on pillars across the subcontinent.", "kind": "world"}, {"id": "w-punic", "d": "264–146 BCE", "t": "The Punic Wars", "desc": "Rome fights three wars with Carthage, including Hannibal's famous crossing of the Alps, and destroys the city in 146 BCE to dominate the Mediterranean.", "kind": "world"}, {"id": "w-caesar", "d": "44 BCE", "t": "Julius Caesar Is Assassinated", "desc": "Senators stab the dictator Julius Caesar, hoping to save the Republic. Instead, civil war follows and the Republic ends.", "kind": "world"}, {"id": "w-augustus", "d": "27 BCE", "t": "Augustus Becomes the First Roman Emperor", "desc": "Octavian takes the title Augustus and begins two centuries of relative peace, the Pax Romana, under emperors who use public entertainment to win popular loyalty.", "kind": "world"}, {"id": "w-constantine", "d": "313 CE", "t": "The Edict of Milan", "desc": "Emperor Constantine legalizes Christianity. By 380 it is the official religion of the Roman Empire, and Church leaders gain great influence over public life.", "kind": "world"}, {"id": "w-gupta", "d": "c. 320–550 CE", "t": "The Gupta Empire", "desc": "India's classical golden age brings advances in mathematics (including the decimal system and zero), astronomy, medicine, literature and art.", "kind": "world"}, {"id": "w-romefall", "d": "476 CE", "t": "Fall of the Western Roman Empire", "desc": "The Germanic leader Odoacer deposes the last Western emperor. The Eastern (Byzantine) Empire continues for another thousand years.", "kind": "world"}], "glossary": [{"id": "enslaved", "term": "Enslaved person / enslaver", "def": "A person held as property, and the person who held them. This wording keeps the person in view.", "why": "The game uses it in place of “slave” wherever possible."}, {"id": "brahmin", "term": "Brahmin", "def": "A member of the Hindu priestly class.", "why": "It explains character status in Sanskrit drama."}, {"id": "courtesan", "term": "Courtesan", "def": "A woman who entertained wealthy patrons, often highly trained in music, dance and conversation.", "why": "She is a central figure in The Little Clay Cart and in Chikamatsu's plays."}, {"id": "pagan", "term": "Pagan", "def": "The early Christians' word for followers of the old Greek and Roman religions: an outsider's label.", "why": "It explains the Church's attacks on theatre."}], "frags": [{"id": "t-livius#1", "card": "t-livius", "n": 1, "text": "Livius Andronicus, a Greek from southern Italy who had been brought to Rome as a captive and became a teacher, translated and staged a Greek tragedy and comedy in Latin at the Ludi Romani, a festival held in honor of Jupiter.", "zone": "middleDoor", "of": 4}, {"id": "t-livius#2", "card": "t-livius", "n": 2, "text": "This marks the official start of Roman literary drama.", "zone": "planks", "of": 4}, {"id": "t-livius#3", "card": "t-livius", "n": 3, "text": "Rome had just won the First Punic War against Carthage (264–241 BCE) and was absorbing Greek culture as it expanded.", "zone": "benches", "of": 4}, {"id": "t-livius#4", "card": "t-livius", "n": 4, "text": "Plays were staged as part of religious games (ludi), next to races and other entertainment.", "zone": "inAmphora", "hidden": true, "of": 4}, {"id": "t-plautus#1", "card": "t-plautus", "n": 1, "text": "Plautus adapted Greek New Comedy into rowdy Latin farces full of songs, puns and scheming slaves who outwit their masters.", "zone": "leftDoor", "of": 4}, {"id": "t-plautus#2", "card": "t-plautus", "n": 2, "text": "His plays later inspired Shakespeare's The Comedy of Errors (from Plautus' Menaechmi) and the musical A Funny Thing Happened on the Way to the Forum.", "zone": "planks", "of": 4}, {"id": "t-plautus#3", "card": "t-plautus", "n": 3, "text": "Rome had just defeated Hannibal (201 BCE).", "zone": "templeFoot", "of": 4}, {"id": "t-plautus#4", "card": "t-plautus", "n": 4, "text": "Wealth and huge numbers of enslaved war captives were flooding the city, which gives the onstage fantasy of the clever slave beating the master a sharp edge.", "zone": "middleDoor", "of": 4}, {"id": "t-terence#1", "card": "t-terence", "n": 1, "text": "Terence, who had been enslaved and was probably born in North Africa, wrote six polished comedies that later became standard school texts in medieval and Renaissance Europe.", "zone": "rightDoor", "of": 4}, {"id": "t-terence#2", "card": "t-terence", "n": 2, "text": "His play The Mother-in-Law failed twice. The first time the audience left to see a rope dancer, and the second time to watch gladiators.", "zone": "benches", "of": 4}, {"id": "t-terence#3", "card": "t-terence", "n": 3, "text": "Rome's elite argued over whether Greek culture was refining or corrupting Roman virtue.", "zone": "templeFoot", "of": 4}, {"id": "t-terence#4", "card": "t-terence", "n": 4, "text": "Terence belonged to the Hellenizing circle around Scipio Aemilianus.", "zone": "underPlanks", "hidden": true, "of": 4}, {"id": "t-natyashastra#1", "card": "t-natyashastra", "n": 1, "text": "This vast Sanskrit treatise, traditionally credited to the sage Bharata, covers everything from theatre architecture to gesture, music, costume and acting.", "zone": "palmLeaves", "of": 4}, {"id": "t-natyashastra#2", "card": "t-natyashastra", "n": 2, "text": "Its theory of rasa (the emotional “flavor” an audience tastes) remains central to Indian classical dance and theatre.", "zone": "platformLow", "of": 4}, {"id": "t-natyashastra#3", "card": "t-natyashastra", "n": 3, "text": "After the Mauryan Empire, India was a hub of Silk Road trade, Buddhist and Hindu thought, and royal courts.", "zone": "bale", "of": 4}, {"id": "t-natyashastra#4", "card": "t-natyashastra", "n": 4, "text": "The text presents drama as a gift from the gods meant to teach all classes of society.", "zone": "behindBackdrop", "hidden": true, "of": 4}, {"id": "t-pompey#1", "card": "t-pompey", "n": 1, "text": "Pompey the Great built Rome's first permanent stone theatre.", "zone": "templeSteps", "of": 4}, {"id": "t-pompey#2", "card": "t-pompey", "n": 2, "text": "Rome's conservative Senate had resisted permanent theatres as morally dangerous, so Pompey put a temple to Venus at the top of the seating and called the seats steps leading up to it.", "zone": "altar", "of": 4}, {"id": "t-pompey#3", "card": "t-pompey", "n": 3, "text": "In the late Republic, powerful generals competed for public favor.", "zone": "boxL", "of": 4}, {"id": "t-pompey#4", "card": "t-pompey", "n": 4, "text": "Julius Caesar was assassinated in 44 BCE in a meeting hall that was part of Pompey's theatre complex.", "zone": "underCushion", "hidden": true, "of": 4}, {"id": "t-seneca#1", "card": "t-seneca", "n": 1, "text": "The philosopher Seneca wrote bloody, rhetorical tragedies such as Thyestes and Medea, possibly meant for reading or recitation.", "zone": "curtainSlot", "of": 4}, {"id": "t-seneca#2", "card": "t-seneca", "n": 2, "text": "Their five-act structure, ghosts and revenge plots strongly shaped Elizabethan tragedy, including Hamlet.", "zone": "royalDoor", "of": 4}, {"id": "t-seneca#3", "card": "t-seneca", "n": 3, "text": "Seneca was tutor and adviser to the Emperor Nero, a ruler known for cruelty and for performing onstage himself.", "zone": "boxR", "of": 4}, {"id": "t-seneca#4", "card": "t-seneca", "n": 4, "text": "Nero ordered Seneca to kill himself in 65 CE. Seneca's tyrants and horrors reflect life at an imperial court.", "zone": "leftArch", "of": 4}, {"id": "t-spectacle#1", "card": "t-spectacle", "n": 1, "text": "The Flavian Amphitheatre (the Colosseum) opened with 100 days of games.", "zone": "awningMast", "of": 3}, {"id": "t-spectacle#2", "card": "t-spectacle", "n": 2, "text": "Literary drama faded as mime (bawdy sketches with unmasked actors, including women) and pantomime (a solo masked dancer) became the most popular performance forms, alongside gladiator fights and mock sea battles.", "zone": "edge", "of": 3}, {"id": "t-spectacle#3", "card": "t-spectacle", "n": 3, "text": "Under the emperors, free shows were a political tool, what the poet Juvenal mocked as “bread and circuses,” used to keep a huge urban population content.", "zone": "highRows", "of": 3}, {"id": "t-church#1", "card": "t-church", "n": 1, "text": "Christian writers such as Tertullian (On the Spectacles, c. 200) condemned theatre as pagan (the early Christians' word for followers of the old Greek and Roman gods), immoral and dishonest, since acting is pretending to be someone you are not.", "zone": "statueNiche", "of": 4}, {"id": "t-church#2", "card": "t-church", "n": 2, "text": "In 692 the Trullan Council passed a resolution meant to forbid mimes and other theatrical spectacles. Organized theatre gradually disappears from Western records.", "zone": "senatorSeats", "of": 4}, {"id": "t-church#3", "card": "t-church", "n": 3, "text": "Christianity went from a persecuted faith to Rome's official religion.", "zone": "guestR", "of": 4}, {"id": "t-church#4", "card": "t-church", "n": 4, "text": "Mimes often mocked Christian practices such as baptism onstage, and the collapse of the Western Empire removed the wealthy sponsors who had paid for shows.", "zone": "crack", "hidden": true, "of": 4}, {"id": "t-kalidasa#1", "card": "t-kalidasa", "n": 1, "text": "Kalidasa's The Recognition of Shakuntala tells of a king who forgets his forest bride because of a curse and is reunited with her through a lost ring.", "zone": "backdrop", "of": 4}, {"id": "t-kalidasa#2", "card": "t-kalidasa", "n": 2, "text": "It is the masterpiece of Sanskrit drama.", "zone": "platformLow", "of": 4}, {"id": "t-kalidasa#3", "card": "t-kalidasa", "n": 3, "text": "The Gupta Empire is often called India's classical golden age, with flourishing mathematics (including the concept of zero), astronomy, literature and court arts.", "zone": "clayLamps", "of": 4}, {"id": "t-kalidasa#4", "card": "t-kalidasa", "n": 4, "text": "Its fame later spread to Europe: Goethe praised it after its 1789 translation.", "zone": "behindPillar", "hidden": true, "of": 4}, {"id": "t-claycart#1", "card": "t-claycart", "n": 1, "text": "The Little Clay Cart, attributed to King Shudraka, is one of the two most important of the roughly 25 Sanskrit plays that survive. It has been classed as a “social play.” Its plot is invented rather than taken from the epics.", "zone": "clayLamps", "of": 4}, {"id": "t-claycart#2", "card": "t-claycart", "n": 2, "text": "In ten acts, it tells of a Brahmin (a member of the priestly class) who loves a courtesan, a woman who entertained wealthy patrons and was often highly trained in music, dance and conversation.", "zone": "backdrop", "of": 4}, {"id": "t-claycart#3", "card": "t-claycart", "n": 3, "text": "Several subplots come together at the end, when the rightful prince wins back his throne and unites the lovers, who have narrowly escaped death at the hands of an evil prince. As in all Sanskrit plays, the ending is happy.", "zone": "palmLeaves", "of": 4}, {"id": "t-claycart#4", "card": "t-claycart", "n": 4, "text": "Sanskrit drama mixed two languages on one stage. Gods, kings, Brahmins and generals spoke Sanskrit, the learned language. Women, children, servants and peasants spoke Prakrit, the everyday dialect. A play's language told the audience who each character was.", "zone": "underPlatform", "hidden": true, "of": 4}, {"id": "w-ashoka#1", "card": "w-ashoka", "n": 1, "text": "After a bloody conquest, the Indian emperor Ashoka turns to Buddhism and promotes nonviolence and tolerance through edicts carved on pillars across the subcontinent.", "zone": "edictPillar", "of": 1}, {"id": "w-punic#1", "card": "w-punic", "n": 1, "text": "Rome fights three wars with Carthage, including Hannibal's famous crossing of the Alps, and destroys the city in 146 BCE to dominate the Mediterranean.", "zone": "templeTop", "of": 1}, {"id": "w-caesar#1", "card": "w-caesar", "n": 1, "text": "Senators stab the dictator Julius Caesar, hoping to save the Republic.", "zone": "colonnade", "of": 2}, {"id": "w-caesar#2", "card": "w-caesar", "n": 2, "text": "Instead, civil war follows and the Republic ends.", "zone": "underStage", "hidden": true, "of": 2}, {"id": "w-augustus#1", "card": "w-augustus", "n": 1, "text": "Octavian takes the title Augustus and begins two centuries of relative peace, the Pax Romana, under emperors who use public entertainment to win popular loyalty.", "zone": "lowRows", "of": 1}, {"id": "w-constantine#1", "card": "w-constantine", "n": 1, "text": "Emperor Constantine legalizes Christianity.", "zone": "royalDoor", "of": 2}, {"id": "w-constantine#2", "card": "w-constantine", "n": 2, "text": "By 380 it is the official religion of the Roman Empire, and Church leaders gain great influence over public life.", "zone": "ropeCoil", "hidden": true, "of": 2}, {"id": "w-gupta#1", "card": "w-gupta", "n": 1, "text": "India's classical golden age brings advances in mathematics (including the decimal system and zero), astronomy, medicine, literature and art.", "zone": "underBale", "hidden": true, "of": 1}, {"id": "w-romefall#1", "card": "w-romefall", "n": 1, "text": "The Germanic leader Odoacer deposes the last Western emperor.", "zone": "guestL", "of": 2}, {"id": "w-romefall#2", "card": "w-romefall", "n": 2, "text": "The Eastern (Byzantine) Empire continues for another thousand years.", "zone": "awningMast", "of": 2}], "zones": {"middleDoor": "the middle door in the wooden backing wall", "leftDoor": "the left door in the wooden backing wall", "rightDoor": "the right door in the wooden backing wall", "planks": "the plank floor of the temporary wooden stage", "benches": "the wooden benches before the temporary stage", "templeFoot": "the foot of the temple steps facing the wooden stage", "templeTop": "the top of the temple steps facing the wooden stage", "palmLeaves": "the palm-leaf bundles on a reed mat in the playhouse", "platformLow": "the low wooden platform in the playhouse", "bale": "a merchant's bale in the playhouse", "backdrop": "the painted cloth backdrop in the playhouse", "clayLamps": "the clay oil lamps on a stand in the playhouse", "edictPillar": "the sandstone edict pillar in the playhouse yard", "templeSteps": "the steps up to the Temple of Venus", "altar": "the altar of the Temple of Venus", "boxL": "the box above the left side entrance", "boxR": "the box above the right side entrance", "curtainSlot": "the curtain slot along the front of the stage", "edge": "the front edge of the stage", "royalDoor": "the royal door in the middle of the stage front", "guestL": "the left guest door of the stage front", "guestR": "the right guest door of the stage front", "statueNiche": "a statue niche in the stage front", "leftArch": "the left arched side entrance", "awningMast": "the awning mast on the top wall", "highRows": "the highest rows of seats", "lowRows": "the lowest rows of seats", "senatorSeats": "the senators' seats in the orchestra", "colonnade": "the colonnade behind the stage", "inAmphora": "inside an empty amphora beside the wooden stage", "underPlanks": "under the planks of the temporary stage", "behindBackdrop": "behind the painted cloth backdrop", "underCushion": "under a senator's cushion", "crack": "in a crack of the left entrance arch", "ropeCoil": "inside a coil of awning rope by the mast", "behindPillar": "behind a carved pillar of the playhouse", "underPlatform": "under the low wooden platform", "underBale": "under the merchant's bale", "underStage": "under the stone stage"}, "open": ["middleDoor", "leftDoor", "rightDoor", "planks", "benches", "templeFoot", "templeTop", "palmLeaves", "platformLow", "bale", "backdrop", "clayLamps", "edictPillar", "templeSteps", "altar", "boxL", "boxR", "curtainSlot", "edge", "royalDoor", "guestL", "guestR", "statueNiche", "leftArch", "awningMast", "highRows", "lowRows", "senatorSeats", "colonnade"], "near": {"inAmphora": "planks", "underPlanks": "planks", "behindBackdrop": "backdrop", "underCushion": "senatorSeats", "crack": "leftArch", "ropeCoil": "awningMast", "behindPillar": "platformLow", "underPlatform": "platformLow", "underBale": "bale", "underStage": "curtainSlot"}, "groups": [["A festival stage in Rome, about 160 BCE", "Temple of Victory, Temple of the Great Mother, altar, temporary wooden stage, wooden backing wall", ["templeTop", "templeFoot", "benches", "planks", "leftDoor", "middleDoor", "rightDoor"]], ["Pompey's theatre in Rome, about 90 CE", "Temple of Venus, awning masts, seating (cavea), orchestra, side entrances, boxes, curtain slot, stage (pulpitum), stage front (scaenae frons), royal door, guest doors, colonnade (porticus)", ["templeSteps", "altar", "awningMast", "highRows", "lowRows", "senatorSeats", "leftArch", "boxL", "boxR", "curtainSlot", "edge", "royalDoor", "guestL", "guestR", "statueNiche", "colonnade"]], ["A Sanskrit playhouse in India, about 400 CE", "edict pillar, rows of seats, side galleries (mattavarani), stage (rangashirsha), dressing room", ["edictPillar", "palmLeaves", "bale", "platformLow", "clayLamps", "backdrop"]]], "case": {"title": "The play the crowd walked out on", "brief": "A comedy has failed twice, and the prompter's notes on it are torn. Whose play was it, and where did the audience go? Then look later, to the age of the emperors: which shows won the crowds, and why were they free? (These are two moments in Rome's theatre history. The case does not say the later free shows explain Terence's failure.)", "goal": "Find the torn notes, then link them on the evidence board: whose play failed, where the audience went, when, which shows later won the crowds, why they were free, and what was happening in the world.", "solved": "Case closed. Terence's comedy lost its crowd twice, to a rope dancer and to gladiators. Later, under the emperors, free shows of mime, pantomime and spectacle kept a huge city content.", "slots": [{"key": "who", "label": "Whose play failed?", "answer": "t-terence#1"}, {"key": "what", "label": "Where did the audience go, both times?", "answer": "t-terence#2"}, {"key": "when", "label": "When was Terence writing?", "kind": "date", "answer": "t-terence"}, {"key": "later", "label": "Later, under the emperors: what became the most popular shows as literary drama faded?", "answer": "t-spectacle#2"}, {"key": "why", "label": "Why did the emperors make the shows free?", "answer": "t-spectacle#3"}, {"key": "world", "label": "Which world event began the rule of emperors who used public entertainment to win loyalty?", "answer": "w-augustus#1"}]}, "qs": [{"q": "Terence's The Mother-in-Law failed twice. The first time, the audience left to see…", "o": ["a rope dancer", "a chariot race", "a Greek tragedy", "a sermon"], "a": 0, "why": "The first time, the audience left to see a rope dancer, and the second time to watch gladiators.", "prop": "t-terence", "phase": "What the Crowd Wanted"}, {"q": "…and the second time, the audience left to watch…", "o": ["mimes", "gladiators", "a play by Plautus", "a sea battle"], "a": 1, "why": "The second performance lost its audience to gladiators.", "prop": "t-terence", "phase": "What the Crowd Wanted"}, {"q": "The Colosseum opened in 80 CE with about how many days of games?", "o": ["7", "30", "100", "365"], "a": 2, "why": "Titus dedicated the Colosseum with about 100 days of games.", "prop": "t-spectacle", "phase": "What the Crowd Wanted"}, {"q": "Rome's oldest official festival, the ludi Romani, was held in honor of which god?", "o": ["Jupiter", "Dionysus", "Venus", "Mars"], "a": 0, "why": "The ludi Romani honored Jupiter each September.", "prop": "t-livius", "phase": "What the Crowd Wanted"}, {"q": "At Rome's religious games (ludi), the plays competed for attention with…", "o": ["races and other entertainments", "church sermons", "opera performances", "Greek athletes only"], "a": 0, "why": "Plays were only one part of the ludi, staged next to races and other entertainments.", "prop": "t-livius", "phase": "What the Crowd Wanted"}, {"q": "In Rome, the mime was unusual because its performers…", "o": ["included women and wore no masks", "were all priests of Jupiter", "never spoke, sang or moved", "were all young children"], "a": 0, "why": "Mime used unmasked actors, and it was the one Roman form in which women appeared onstage.", "prop": "t-spectacle", "phase": "What the Crowd Wanted"}, {"q": "Roman pantomime was built around…", "o": ["a single masked dancer who played every role", "a chorus of fifty singers", "two clowns improvising", "puppets on strings"], "a": 0, "why": "Pantomime featured one solo dancer who told the story through gesture and movement.", "prop": "t-spectacle", "phase": "What the Crowd Wanted"}, {"q": "Which Christian practice did Roman mimes often mock onstage, angering the Church?", "o": ["Baptism", "Pilgrimage", "Fasting", "Confession booths"], "a": 0, "why": "Mimes ridiculed Christian practices such as baptism, which helped turn the Church against the theatre.", "prop": "t-church", "phase": "What the Crowd Wanted"}, {"q": "Under the emperors, literary drama faded. Which of these was NOT one of the forms that took over?", "o": ["New tragedies written for the stage", "Mime", "Pantomime", "Mock sea battles"], "a": 0, "why": "Mime, pantomime, gladiator fights and mock sea battles became the most popular shows as literary drama faded.", "prop": "t-spectacle", "phase": "What the Crowd Wanted"}, {"q": "Who first adapted Greek plays into Latin, in 240 BCE?", "o": ["Livius Andronicus", "Plautus", "Seneca", "Terence"], "a": 0, "why": "Roman literary drama is usually dated from Livius Andronicus in 240 BCE.", "prop": "t-livius", "phase": "The Writers"}, {"q": "Shakespeare's The Comedy of Errors comes from which play by Plautus?", "o": ["The Menaechmi", "Pseudolus", "The Rope", "The Pot of Gold"], "a": 0, "why": "The Comedy of Errors derives from Plautus' Menaechmi.", "prop": "t-plautus", "phase": "The Writers"}, {"q": "Seneca's tragedies were possibly written…", "o": ["to be read or recited rather than staged", "for the Colosseum", "for Christian festivals", "as comedies"], "a": 0, "why": "Seneca's tragedies were possibly meant for reading or recitation rather than full staging.", "prop": "t-seneca", "phase": "The Writers"}, {"q": "Pompey's theatre had a temple at the top of its seating. Which goddess was it for?", "o": ["Venus", "Minerva", "Juno", "Diana"], "a": 0, "why": "A late-Roman plan of the theatre shows the temple of Venus at the top.", "prop": "t-pompey", "phase": "The Writers"}, {"q": "Livius Andronicus came to Rome as a captive and became a teacher. Where was he from?", "o": ["the Greek territories of southern Italy", "Athens itself", "Carthage", "Egypt"], "a": 0, "why": "Livius was a Greek from southern Italy who came to Rome and became a teacher.", "prop": "t-livius", "phase": "The Writers"}, {"q": "The playwright Terence, who had been enslaved, was probably born in…", "o": ["North Africa", "Athens", "Gaul", "India"], "a": 0, "why": "Terence was probably born in North Africa and brought to Rome enslaved before he was freed.", "prop": "t-terence", "phase": "The Writers"}, {"q": "Which feature of Seneca's tragedies became standard in Renaissance and Elizabethan drama?", "o": ["The five-act structure", "The three-actor rule", "Masks for every role", "A happy ending"], "a": 0, "why": "Seneca's plays fall into five parts, and the five-act form became standard in the Renaissance.", "prop": "t-seneca", "phase": "The Writers"}, {"q": "Seneca wrote about tyrants while serving as tutor and adviser to which emperor?", "o": ["Nero", "Augustus", "Constantine", "Titus"], "a": 0, "why": "Seneca served at the court of the Emperor Nero.", "prop": "t-seneca", "phase": "The Writers"}, {"q": "Why did Pompey put a temple at the top of his theatre's seating?", "o": ["The Senate opposed permanent theatres, so the seats became temple steps", "Roman law required a temple in every theatre", "Priests had to watch every play from the top row", "It gave the general a private box near the gods"], "a": 0, "why": "Rome's Senate resisted permanent theatres as morally dangerous, and the temple was a clever way around that.", "prop": "t-pompey", "phase": "The Writers"}, {"q": "Julius Caesar was assassinated in 44 BCE in a meeting hall that belonged to…", "o": ["Pompey's theatre complex", "the Colosseum", "the Temple of Jupiter", "Caesar's own palace"], "a": 0, "why": "The Senate was meeting in a hall that was part of Pompey's theatre complex when Caesar was killed.", "prop": "t-pompey", "phase": "The Writers"}, {"q": "Put these Roman events in order, earliest first.", "o": ["Livius Andronicus stages Greek plays in Latin, Plautus' Pseudolus, Terence's comedies, the Theatre of Pompey", "Plautus' Pseudolus, Livius Andronicus stages Greek plays in Latin, the Theatre of Pompey, Terence's comedies", "Livius Andronicus stages Greek plays in Latin, Terence's comedies, Plautus' Pseudolus, the Theatre of Pompey", "The Theatre of Pompey, Livius Andronicus stages Greek plays in Latin, Plautus' Pseudolus, Terence's comedies"], "a": 0, "why": "Livius Andronicus staged his Latin versions in 240 BCE, Pseudolus came in 191, Terence's comedies around 161, and Pompey's theatre in 55 BCE.", "prop": "t-livius", "phase": "The Writers"}, {"q": "Plautus and Terence both wrote Roman comedy. Which describes the difference between them?", "o": ["Plautus wrote rowdy farces full of songs and puns; Terence's polished comedies became school texts", "Terence wrote rowdy farces full of songs and puns; Plautus' polished comedies became school texts", "Plautus wrote only tragedies, while Terence wrote only comedies", "Plautus wrote in Greek, while Terence was the first to write in Latin"], "a": 0, "why": "Plautus turned Greek New Comedy into rowdy Latin farces, while Terence wrote six polished comedies that medieval and Renaissance schools later used as standard texts.", "prop": "t-plautus", "phase": "The Writers"}, {"q": "A director wants an ancient model for a revenge play with ghosts and five acts, the kind that later shaped Hamlet. Which script in this room is it?", "o": ["Seneca's Thyestes", "Plautus' Pseudolus", "Kalidasa's Shakuntala", "The Little Clay Cart"], "a": 0, "why": "Seneca's bloody tragedies, with their five-act structure, ghosts and revenge plots, strongly shaped Elizabethan tragedy, including Hamlet.", "prop": "t-seneca", "phase": "The Writers"}, {"q": "Which Sanskrit play has an invented plot about a Brahmin who loves a courtesan?", "o": ["The Little Clay Cart", "Shakuntala", "The Signet Ring of Rakshasa", "Nagananda"], "a": 0, "why": "The Little Clay Cart, attributed to King Shudraka, is a ten-act social play with an invented plot about a Brahmin who loves a courtesan.", "prop": "t-claycart", "phase": "Another Tradition"}, {"q": "Sanskrit drama, as the Natyashastra describes it, is organized around rasas. What are they?", "o": ["fundamental moods the audience experiences", "types of stage machinery", "ticket prices", "rules for masks"], "a": 0, "why": "Sanskrit drama was organized around rasas: the fundamental moods the audience experiences.", "prop": "t-natyashastra", "phase": "Another Tradition"}, {"q": "According to Hindu legend, Brahma taught the art of drama to which sage?", "o": ["Bharata", "Kalidasa", "Ashoka", "Shudraka"], "a": 0, "why": "Legend says Brahma taught drama to the sage Bharata, who recorded it in the Natyashastra.", "prop": "t-natyashastra", "phase": "Another Tradition"}, {"q": "Sir William Jones' 1789 English version of Kalidasa's Sakuntala won the admiration of which writer?", "o": ["Goethe", "Molière", "Shakespeare", "Ibsen"], "a": 0, "why": "Jones' 1789 version evoked Goethe's admiration and introduced the play to European readers.", "prop": "t-kalidasa", "phase": "Another Tradition"}, {"q": "In 692 CE the Trullan Council passed a resolution meant to forbid…", "o": ["mimes and theatrical spectacles", "Latin grammar", "Greek tragedy only", "the Natyashastra"], "a": 0, "why": "The Trullan Council's resolution aimed to forbid mimes and other theatrical spectacles.", "prop": "t-church", "phase": "Another Tradition"}, {"q": "In Sanskrit drama, which characters spoke Prakrit, the everyday dialect?", "o": ["Women, children, servants and peasants", "Gods and kings", "Brahmins and generals", "Only the narrator"], "a": 0, "why": "Gods, kings, Brahmins and generals spoke learned Sanskrit; women, children, servants and peasants spoke Prakrit.", "prop": "t-claycart", "phase": "Another Tradition"}, {"q": "How do Sanskrit plays end?", "o": ["Always happily", "Always with the hero's death", "With the audience voting", "With no ending at all"], "a": 0, "why": "Because the aim is harmony, every Sanskrit play ends happily.", "prop": "t-claycart", "phase": "Another Tradition"}, {"q": "About how many Sanskrit plays survive?", "o": ["About 25", "About 1,500", "Only one", "About 300"], "a": 0, "why": "Only about 25 Sanskrit plays survive.", "prop": "t-claycart", "phase": "Another Tradition"}, {"q": "Which play is generally considered the masterpiece of Sanskrit drama?", "o": ["Kalidasa's Shakuntala", "The Little Clay Cart", "The Natyashastra", "The Menaechmi"], "a": 0, "why": "Kalidasa's The Recognition of Shakuntala is the masterpiece of Sanskrit drama.", "prop": "t-kalidasa", "phase": "Another Tradition"}, {"q": "The Christian writer Tertullian condemned the theatre in a work called…", "o": ["On the Spectacles", "The Poetics", "The Natyashastra", "The Regularis Concordia"], "a": 0, "why": "Tertullian's On the Spectacles (De Spectaculis, c. 200) attacked theatre as pagan and immoral.", "prop": "t-church", "phase": "Another Tradition"}, {"q": "Which two changes together helped push organized theatre out of Western records?", "o": ["Christianity became Rome's official religion, and the fall of the Western Empire removed the wealthy sponsors of shows", "Augustus banned all plays, and Nero closed the theatres", "Hannibal destroyed Rome's theatres, and the Senate refused to rebuild them", "The Gupta Empire stopped trade with Rome, and actors left for India"], "a": 0, "why": "Christianity went from a persecuted faith to Rome's official religion, and the collapse of the Western Empire removed the wealthy sponsors who had paid for shows.", "prop": "t-church", "phase": "Another Tradition"}, {"q": "Put these events in order, earliest first.", "o": ["Christianity is legalized, it becomes the official religion, the Western Empire falls, the Trullan Council acts against mimes", "Christianity is legalized, the Western Empire falls, it becomes the official religion, the Trullan Council acts against mimes", "The Trullan Council acts against mimes, Christianity is legalized, it becomes the official religion, the Western Empire falls", "It becomes the official religion, Christianity is legalized, the Trullan Council acts against mimes, the Western Empire falls"], "a": 0, "why": "Constantine legalized Christianity in 313, it became the official religion by 380, the Western Empire fell in 476, and the Trullan Council acted in 692.", "prop": "t-church", "phase": "Another Tradition"}, {"q": "In The Little Clay Cart, the Brahmin hero talks with the courtesan he loves. Which languages would the audience hear?", "o": ["He speaks Sanskrit; she speaks Prakrit", "Both speak Sanskrit", "Both speak Prakrit", "He speaks Prakrit; she speaks Sanskrit"], "a": 0, "why": "Gods, kings, Brahmins and generals spoke Sanskrit, while women, children, servants and peasants spoke Prakrit, so a character's language told the audience who they were.", "prop": "t-claycart", "phase": "Another Tradition"}], "props": {"t-claycart": {"label": "Clay Toy Cart", "shape": "cart"}, "t-livius": {"label": "Greek Scroll", "shape": "scroll"}, "t-plautus": {"label": "Plautus Script", "shape": "mask", "color": 15254602}, "t-terence": {"label": "Rope Dancer's Rope", "shape": "rope"}, "t-natyashastra": {"label": "Palm-Leaf Treatise", "shape": "leaf"}, "t-pompey": {"label": "Temple of Venus", "shape": "temple"}, "t-seneca": {"label": "Thyestes Manuscript", "shape": "mask", "color": 15262162}, "t-spectacle": {"label": "Gladiator's Helmet", "shape": "helmet"}, "t-church": {"label": "Council Seal", "shape": "token", "color": 10366762}, "t-kalidasa": {"label": "Shakuntala's Ring", "shape": "ring"}}};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KEY = "ghostlight-" + D.room + "-v2";
+const CARD = Object.fromEntries(D.cards.map(c => [c.id, c]));
+const FR = Object.fromEntries(D.frags.map(f => [f.id, f]));
+const reduceDefault = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DEFAULTS = {found: [], links: {}, oil: 100, caseDone: false, stageDone: false, perfWon: false,
+  searched: [], set: {mode: "3d", quality: "high", reduce: reduceDefault, sound: true}, seen: false};
+let S = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} if (!v || typeof v !== "object") v = {};
+  return {...structuredClone(DEFAULTS), ...v, set: {...DEFAULTS.set, ...(v.set || {})}}; })();  // an older or partial save gets every missing field filled in
+S.tasks ||= {}; if (S.stageDone) S.tasks.stage = true;  // the Greece preview saved its one side case as stageDone
+let fellBack = false;  // 3D failed this visit: play in text now, but keep the saved choice so the next visit retries 3D
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(fellBack ? { ...S, set: { ...S.set, mode: "3d" } } : S)); } catch (_) {} };  // blocked or full storage: play on without saving
+/* ---------- shared progress: what the Hub, the Archive and the Submit report read ("stageWorldTimeline.v1") ----------
+   build_v2.py and build_greece_v2.py paste this file into each v2 room. Every write reads the shared save fresh, changes only its own part and
+   writes straight away. A save that can't be parsed is never overwritten, and blocked or full storage never stops the game. */
+const MAIN = "stageWorldTimeline.v1", ROOM_ID = KEY.split("-")[1];
+function shared(change) {
+  try {
+    const raw = localStorage.getItem(MAIN), cur = raw ? JSON.parse(raw) : {};
+    if (!cur || typeof cur !== "object" || Array.isArray(cur)) return;
+    if (change(cur) !== false) localStorage.setItem(MAIN, JSON.stringify(cur));
+  } catch (_) {}
+}
+// the same record the original rooms write on a win; a win already there keeps its own level and date
+function recordWin(at) {
+  shared(cur => {
+    const G = (cur.game ||= {})[ROOM_ID] = Object.assign({lensUsed: false, lensSeen: {}, cues: [], boss: {phase: 0}, fragment: false}, cur.game[ROOM_ID]);
+    if (G.fragment) return false;
+    G.fragment = true; G.boss = {...G.boss, phase: 3}; G.wonLevel = "standard"; if (at) G.wonAt = at; else delete G.wonAt;
+  });
+}
+// a theatre card counts as opened (Stage 1) once its whole page has been shown in the Prompt Book
+function recordVisited(ids) {
+  shared(cur => { const v = cur.visited ||= {}, add = ids.filter(id => !v[id]); if (!add.length) return false; add.forEach(id => v[id] = new Date().toISOString()); });
+}
+// active minutes, same format as the Archive and the original rooms
+const sessionStart = new Date().toISOString(); let activeMs = 0, lastTick = Date.now(), savedMin = 0;
+function recordSession() {
+  const n = Date.now(); if (!document.hidden && !$("#d-intro").open) activeMs += Math.min(n - lastTick, 60000); lastTick = n;
+  const m = Math.round(activeMs / 60000); if (m < 1 || m === savedMin) return;
+  shared(cur => { if (!Array.isArray(cur.sessions)) cur.sessions = []; const s = cur.sessions.find(x => x.start === sessionStart); if (s) s.minutes = m; else cur.sessions.push({start: sessionStart, minutes: m}); savedMin = m; });
+}
+setInterval(recordSession, 30000); addEventListener("pagehide", recordSession); document.addEventListener("visibilitychange", recordSession);
+// the room was cleared elsewhere (the instructor's reset link, or "Start over" in another tab): load the cleared save instead of writing the old one back
+addEventListener("storage", e => { if (e.key !== KEY || !(S.found.length || S.perfWon)) return; let v = null; try { v = JSON.parse(e.newValue || "null"); } catch (_) { return; } if (!v?.found?.length) location.reload(); });
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });  // back button: never carry on from a stale copy
+if (S.perfWon) recordWin();  // a win from before wins were shared; its date is unknown, so none is given
+const PKEY = "stageWorldTimeline.v1.prefs";  // shared with the other rooms
+const prefs = () => { try { return JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch (_) { return {}; } };
+const keysOn = () => prefs().keys !== false;
+const has = id => S.found.includes(id);
+const cardDone = cid => D.frags.filter(f => f.card === cid).every(f => has(f.id));
+
+/* ---------- captions, sound ---------- */
+let capT;
+function placeCaption() {  // 1) centred between the HUD and the toolbar (8 px gaps); 2) full width, tighter; 3) still too tall: in the HUD's flow under "Next:", covering nothing. Font size never shrinks.
+  const c = $("#captions"), t = $("nav.tools"), h = $("header.hud"); if (!t || !c.textContent) return;
+  if (c.classList.contains("inhud")) { c.classList.remove("inhud"); document.body.append(c); const ht = $(".hud-text"); ht.style.maxHeight = ""; ht.removeAttribute("tabindex"); ht.removeAttribute("role"); ht.removeAttribute("aria-label"); }
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, T = t.getBoundingClientRect(), H = h && h.offsetWidth ? h.getBoundingClientRect() : null;  // rects are zoomed px; style px get zoomed again
+  Object.assign(c.style, { left: "50%", transform: "translateX(-50%)", maxWidth: "", padding: "", lineHeight: "", bottom: Math.max(72, (innerHeight - T.top) / z + 8) + "px" });
+  if (!H || c.getBoundingClientRect().top >= H.bottom + 8) return;
+  Object.assign(c.style, { maxWidth: (innerWidth - 16) / z + "px", padding: "4px 10px", lineHeight: "1.25" });
+  if (c.getBoundingClientRect().top >= H.bottom + 8) return;
+  c.removeAttribute("style"); c.classList.add("inhud"); $("#objective").after(c);
+  const ht = $(".hud-text"); ht.style.maxHeight = Math.max(80, (T.top - 8 - ht.getBoundingClientRect().top) / z) + "px";  // the panel scrolls rather than run under the toolbar
+  if (ht.scrollHeight > ht.clientHeight + 1) { Object.assign(ht, { tabIndex: 0 }); ht.setAttribute("role", "region"); ht.setAttribute("aria-label", "Room status"); }  // keyboard can scroll it (WCAG 2.1.1)
+  c.scrollIntoView({ block: "nearest" });
+}
+addEventListener("resize", placeCaption);
+new ResizeObserver(() => { const hb = $("header.hud").getBoundingClientRect().bottom; $("#textmode").style.paddingTop = Math.max(150, hb + 24) + "px"; document.documentElement.style.scrollPaddingTop = (hb + 12) + "px"; document.documentElement.style.setProperty("--hudb", hb + "px"); })
+  .observe($("header.hud"));  // text mode starts below the HUD, and focus or anchor jumps never park a heading under it
+// WCAG 2.2.1: a caption stays at least 6 s + 0.5 s a word, then until the player's next input; the latest one stays in Goals
+let capOld = false, lastCap = "";
+function caption(t) { const c = $("#captions"); c.textContent = lastCap = t; placeCaption(); ageCaption(); }
+function ageCaption() { capOld = false; clearTimeout(capT); capT = setTimeout(() => capOld = !document.querySelector("dialog[open]"), 6000 + 500 * lastCap.split(/\s+/).length); }  // an open card dims the caption, so its time starts again when the card closes
+for (const ev of ["keydown", "pointerdown"]) addEventListener(ev, () => { if (capOld) { $("#captions").textContent = ""; capOld = false; } }, true);
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("debug")) window.__cap = caption;  // QA only
+let AC;
+function tone(kind) {
+  if (!S.set.sound) return;
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  const t = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
+  if (kind === "applause") {  // filtered noise swell: no beat, nothing that pulses
+    const b = AC.createBuffer(1, AC.sampleRate * 3, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .3);
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = .6;
+    s.buffer = b; s.connect(f); f.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .6); g.gain.linearRampToValueAtTime(0, t + 3); s.start(t); return;
+  }
+  const o = AC.createOscillator(); o.connect(g);
+  const [f0, f1, dur, vol, type] = {chime: [880, 1320, 1.2, .12, "sine"], sputter: [180, 90, .5, .1, "sawtooth"], right: [660, 990, .5, .1, "triangle"], wrong: [220, 160, .5, .1, "triangle"]}[kind];
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.start(t); o.stop(t + dur);
+}
+
+/* ---------- oil ---------- */
+function oil(delta, why) {
+  S.oil = Math.max(0, Math.min(100, S.oil + delta)); save(); hud();
+  if (!S.helpOff?.oilhelp && !document.querySelector("dialog[open]")) setTimeout(() => openDlg("oilhelp"), 400);
+  if (delta < 0) { tone("sputter"); caption(`[Lantern sputters] ${why} Oil −${-delta}.` + (S.oil === 0 ? " The lantern is down to a faint glow, but it still works." : "")); }
+  else if (delta > 0) caption(`[Lantern flares] ${why} Oil +${delta}.`);
+}
+
+/* ---------- objective + HUD ---------- */
+const taskOpen = t => D.frags.some(f => f.card === t.needs && has(f.id));
+let curTask = D.tasks[0]?.id;
+const caseFrags = () => D.case.slots.filter(s => s.kind !== "date").map(s => s.answer);
+function objective() {
+  const linked = Object.keys(S.links).length, n = D.case.slots.length;
+  if (!S.caseDone) {
+    if (caseFrags().every(has)) return `Next: link the evidence on the board (B). ${linked} of ${n} linked.`;
+    return `Next: search the dark for the case pieces. ${caseFrags().filter(has).length} of ${caseFrags().length} case pieces found.`;
+  }
+  if (!S.perfWon) return "Next: open The Performance (P) and win a standing ovation.";
+  const t = D.tasks.find(t => taskOpen(t) && !S.tasks[t.id]);
+  if (t) return `Next (${t.kind === "signature" ? "room challenge" : "side goal"}): ${t.title}.`;
+  const left = D.frags.length - S.found.length;
+  return left ? `Next (side goal): find the ${left} pieces still in the dark.` : `Every goal done. The ghost light burns over ${D.place}.`;
+}
+function hud() {
+  $("#objective").textContent = objective();
+  $("#oilText").textContent = `Lantern oil: ${S.oil}%`; $("#oilBar").style.width = S.oil + "%";
+  $("#bPerf").hidden = !S.caseDone;
+  $("#audGauge").hidden = !$("#d-perf").open;
+  renderTaskBtns();
+  document.body.classList.toggle("reduce", S.set.reduce);
+  window.GL && GL.sync();
+}
+
+/* ---------- dialogs: focus returns to the opener, else the objective ---------- */
+function openDlg(id, opener) {
+  const d = $("#d-" + id); if (d.open) return;
+  d._opener = opener || document.activeElement;
+  ({book: renderBook, board: renderBoard, search: () => renderZones($("#zones2")), task: renderTask, perf: renderPerf, settings: renderSettings, goals: renderGoals}[id] || (() => {}))();
+  const h = $("#help-" + id); if (h) setHelp(id, id === "oilhelp" || !S.helpOff?.[id]);
+  d.showModal(); window.GL && GL.pause(true);
+  if (id === "board") requestAnimationFrame(drawStrings);
+}
+$$("dialog").forEach(d => d.addEventListener("close", () => {
+  if ($("#captions").textContent) ageCaption();
+  window.GL && GL.pause(false);
+  let o = d._opener; if (o && !o.isConnected && o.dataset?.f) o = (document.querySelector("dialog[open]") || document).querySelector(`[data-f="${o.dataset.f}"]`);  // the list was rebuilt; look in the dialog still open first
+  const cv = $("#stage canvas"), home = cv && cv.getClientRects().length ? cv : $("#objective");  // in 3D the walking keys work only on the canvas, which may have loaded behind the intro
+  (o && o.isConnected && o.offsetParent !== null && o !== document.body && o !== $("#objective") ? o : home).focus();
+  hud();
+}));
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { if (o.dataset.task) curTask = o.dataset.task; openDlg(o.dataset.open, o); }
+  if (e.target.closest("[data-close]")) e.target.closest("dialog").close();
+});
+
+/* ---------- finding a piece (shared by 3D and text mode) ---------- */
+function collect(fid, opener) {
+  const f = FR[fid], c = CARD[f.card], first = !has(fid);
+  if (first) { S.found.push(fid); save(); tone("chime"); }
+  $("#exTag").textContent = `Piece ${f.n} of ${f.of}`;
+  $("#exDate").textContent = c.d;
+  $("#exCn").hidden = !c.cn; $("#exCn").textContent = c.cn || "";
+  $("#exText").textContent = f.text;
+  $("#h-ex").textContent = f.hidden ? "A hidden page" : "A torn page";
+  let note = first ? "Pinned to your evidence board." : "Already pinned.";
+  if (first && cardDone(f.card)) note += ` Every piece of this page is found: “${c.t}” is whole again in your Prompt Book.`;
+  $("#exNote").textContent = note;
+  openDlg("examine", opener);
+  window.GL && GL.turntable(fid);
+  if (first) { caption(f.hidden ? "[Soft chime] A hidden piece!" : "[Soft chime] A piece of a torn page."); if (f.hidden) oil(25, "Hidden pieces refill the lantern."); }
+  hud(); renderZones($("#zones")); if ($("#d-search").open) renderZones($("#zones2"));
+}
+window.collect = collect;
+
+/* ---------- text mode: places to search ---------- */
+function renderZones(el) {
+  el.innerHTML = "";
+  for (const [title, parts, places] of D.groups || [["", "", D.open]]) {  // a room of several places lists them under one heading each
+    if (title) { const h = document.createElement("h3"), p = document.createElement("p"); h.className = "group"; h.textContent = title; p.textContent = `Parts to know: ${parts}.`; el.append(h, p); }
+  for (const z of places) {
+    const box = document.createElement("div"); box.className = "zone";
+    const fr = D.frags.filter(f => f.zone === z), open = S.searched.includes(z);
+    box.innerHTML = `<h${title ? 4 : 3}>${D.zones[z][0].toUpperCase() + D.zones[z].slice(1)}</h${title ? 4 : 3}>`;
+    if (!open) { const b = document.createElement("button"); b.textContent = `Search ${D.zones[z]}`; b.onclick = () => { S.searched.push(z); save(); renderZones(el); el.querySelector(`[data-z="${z}"]`)?.focus(); }; box.append(b); }
+    else {
+      const ul = document.createElement("ul"); ul.dataset.z = z; ul.tabIndex = -1;
+      fr.forEach(f => { const li = document.createElement("li"), b = document.createElement("button");
+        b.dataset.f = f.id; b.textContent = has(f.id) ? `Found: piece ${f.n} of ${f.of} (${CARD[f.card].d}). Read it again` : "Something catches the light: examine it";
+        b.onclick = () => collect(f.id, b); li.append(b); ul.append(li); });
+      for (const [h, n] of Object.entries(D.near)) if (n === z) D.frags.filter(f => f.zone === h).forEach(f => {
+        const li = document.createElement("li"), b = document.createElement("button");
+        b.dataset.f = f.id; b.textContent = has(f.id) ? `Found: piece ${f.n} of ${f.of} (${CARD[f.card].d}), ${D.zones[h]}. Read it again` : `Look closer: ${D.zones[h]}`;
+        b.onclick = () => collect(f.id, b);
+        const lid = window.GL?.lids?.().find(l => l.zone === h);  // a shut container: open it first (same lid as in 3D)
+        if (lid && !lid.open && !has(f.id)) { b.textContent = `Open ${lid.name}`; b.onclick = () => { GL.toggleLid(lid.id); renderZones(el); el.querySelector(`[data-f="${f.id}"]`)?.focus(); }; }
+        li.append(b); ul.append(li); });
+      box.append(ul);
+    }
+    el.append(box);
+  } }
+}
+
+/* ---------- hints ---------- */
+function lookTip(place) {  // where a hidden spot is and which key helps, never what is there
+  if (window.GL?.lids?.().some(l => l.open && D.zones[l.zone] === place)) return "Walk up to it and look down (F).";  // the lid is already open
+  return /mound|túmulo/.test(place) ? "Kneel (C) to crawl inside." : /inside (a|the) (chest|basket|jar|trunk|box|hamper|cupboard|drawer)|dentro (de una?|de la|del) (cofre|cesta|canasta|tinaja|baúl|caja|armario|cajón)/.test(place) ? "Face it and press E to open the lid, then look inside." : /^(under|beneath|debajo)/.test(place) ? "Look down (F) or kneel (C)." : /^(inside|dentro)/.test(place) ? "Walk up to it and look down (F)."
+    : /^(behind|detrás)/.test(place) ? "Walk around it, then look down (F)." : "Get close and look down (F), or kneel (C).";
+}
+function hintLabel() { $("#bHint").firstChild.textContent = S.firstHintUsed ? "Hint (costs oil)" : "Hint (first one free)"; }
+function tip(t) { const b = $("#tip"); b.querySelector("p").textContent = t; b.hidden = false; }
+$("#tip button").onclick = () => { $("#tip").hidden = true; const c = $("#stage canvas"); c ? c.focus() : $("#objective").focus(); };
+$("#bHint").onclick = () => {
+  const next = D.frags.find(f => !has(f.id) && (S.caseDone || caseFrags().includes(f.id))) || D.frags.find(f => !has(f.id));
+  if (!next) return caption("Nothing left in the dark.");
+  const how = next.hidden ? " " + lookTip(D.zones[next.zone]) : "";
+  if (!S.firstHintUsed) { S.firstHintUsed = true; save(); hintLabel(); caption(`[Lantern glows] This first hint is free. After this, hints cost lantern oil. The lantern pulls you toward ${D.zones[next.zone]}.${how}`); }
+  else { oil(-10, "Hint taken."); caption(`[Lantern sputters] The lantern pulls you toward ${D.zones[next.zone]}.${how} Oil −10.`); }
+  window.GL && GL.hint(next.id);
+};
+
+/* ---------- Prompt Book: pages rebuild as pieces come in ---------- */
+function renderBook() {
+  const done = D.cards.filter(c => cardDone(c.id)).length;
+  $("#bookSum").textContent = `${done} of ${D.cards.length} pages whole. ${S.found.length} of ${D.frags.length} pieces found.`;
+  $("#bookList").innerHTML = "";
+  for (const c of D.cards) {
+    const fr = D.frags.filter(f => f.card === c.id), got = fr.filter(f => has(f.id));
+    if (!got.length) continue;
+    const el = document.createElement("article"); el.className = "book-card" + (got.length === fr.length ? " done" : "");
+    if (got.length === fr.length) el.innerHTML = `<h3></h3><p class="pieces"></p>${c.cn ? '<p class="cn"></p>' : ""}<p></p><p></p>`;
+    else el.innerHTML = `<h3>A torn page</h3><p class="pieces"></p>${c.cn ? '<p class="cn"></p>' : ""}<p></p>`;
+    const p = el.querySelectorAll("p");
+    if (got.length === fr.length) { el.querySelector("h3").textContent = c.t; p[0].textContent = `${c.d} · ${c.kind === "world" ? "The world" : "The stage"} · whole`; let i = 1; if (c.cn) p[i++].textContent = c.cn; p[i].textContent = c.desc; p[i + 1].textContent = c.ctx || ""; }
+    else { p[0].textContent = `${c.d} · ${got.length} of ${fr.length} pieces`; let i = 1; if (c.cn) p[i++].textContent = c.cn; p[i].textContent = fr.map(f => has(f.id) ? f.text : "[ … missing … ]").join(" "); }
+    if (got.length === fr.length && c.gl?.length) {  // Archive glossary terms this page uses (matched at build time)
+      const h = document.createElement("h4"), dl = document.createElement("dl"); h.textContent = "Words & context"; dl.className = "gloss";
+      for (const g of D.glossary.filter(g => c.gl.includes(g.id))) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = g.term; dd.textContent = g.def + (g.why ? " " + g.why : ""); dl.append(dt, dd); }
+      el.append(h, dl);
+    }
+    $("#bookList").append(el);
+  }
+  recordVisited(D.cards.filter(c => c.id.startsWith("t-") && cardDone(c.id)).map(c => c.id));
+  if (!$("#bookList").children.length) $("#bookList").textContent = "Nothing yet. Search the dark with your lantern.";
+}
+
+/* ---------- evidence board ---------- */
+function renderBoard() {
+  $("#boardBrief").textContent = D.case.brief;
+  const pins = $("#pins"); pins.innerHTML = "";
+  S.found.forEach(fid => { const p = document.createElement("div"); p.className = "pin" + (Object.values(S.links).includes(fid) ? " linked" : ""); p.id = "pin-" + fid.replace("#", "_"); p.textContent = FR[fid].text; pins.append(p); });
+  if (!S.found.length) pins.textContent = "No evidence yet.";
+  const slots = $("#slots"); slots.innerHTML = "";
+  for (const s of D.case.slots) {
+    const box = document.createElement("div"); box.className = "slot" + (S.links[s.key] ? " ok" : ""); box.id = "slot-" + s.key;
+    const lab = document.createElement("label"); lab.textContent = s.label; lab.htmlFor = "sel-" + s.key; box.append(lab);
+    if (S.links[s.key]) { const a = document.createElement("p"); a.className = "ans"; a.textContent = "Linked: " + (s.kind === "date" ? CARD[s.answer].d : FR[s.answer].text); box.append(a); }
+    else {
+      const sel = document.createElement("select"); sel.id = "sel-" + s.key;
+      sel.innerHTML = '<option value="">Choose evidence…</option>';
+      if (s.kind === "date") [...new Set(S.found.map(f => FR[f].card))].forEach(cid => sel.add(new Option(CARD[cid].d, cid)));
+      else S.found.filter(f => !Object.values(S.links).includes(f)).forEach(f => sel.add(new Option(FR[f].text.length > 90 ? FR[f].text.slice(0, 88) + "…" : FR[f].text, f)));
+      const b = document.createElement("button"); b.textContent = "Link"; b.onclick = () => link(s, sel.value, sel);
+      box.append(sel, b);
+    }
+    slots.append(box);
+  }
+  if (S.caseDone) { const m = $("#boardMsg"); m.className = "msg ok"; m.textContent = D.case.solved; }
+}
+function link(s, v, sel) {
+  const m = $("#boardMsg");
+  if (!v) { m.className = "msg bad"; m.textContent = "Choose a piece of evidence first."; return sel.focus(); }
+  if (v === s.answer) {
+    S.links[s.key] = v; tone("right");
+    const solved = D.case.slots.every(x => S.links[x.key]);
+    if (solved && !S.caseDone) { S.caseDone = true; caption("[Strings glow] " + D.case.solved); }
+    save(); hud(); renderBoard(); drawStrings(true);
+    m.className = "msg ok"; m.textContent = solved ? D.case.solved + " The Performance is open." : `Linked. The string holds: ${s.label}`;
+    (document.querySelector("#slots select") || $("#h-board")).focus();
+  } else { oil(-15, "That link doesn't hold."); m.className = "msg bad"; m.textContent = `That doesn't answer “${s.label}” Oil −15. Read the piece again.`; sel.focus(); }
+}
+function drawStrings(animate) {
+  const svg = $("#strings"), wrap = $("#boardWrap").getBoundingClientRect(); svg.innerHTML = "";
+  svg.setAttribute("width", wrap.width); svg.setAttribute("height", wrap.height);
+  for (const s of D.case.slots) {
+    const v = S.links[s.key]; if (!v || s.kind === "date") continue;
+    const a = $("#pin-" + v.replace("#", "_")), b = $("#slot-" + s.key); if (!a || !b) continue;
+    const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    const x1 = r1.right - wrap.left, y1 = r1.top + r1.height / 2 - wrap.top, x2 = r2.left - wrap.left, y2 = r2.top + 18 - wrap.top;
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", `M${x1},${y1} C${x1 + 40},${y1 + 30} ${x2 - 40},${y2 + 30} ${x2},${y2}`);
+    svg.append(p);
+    if (animate && !S.set.reduce) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset .8s ease-out"; p.style.strokeDashoffset = 0; }
+  }
+}
+$("#pins").addEventListener("scroll", () => drawStrings(false));
+addEventListener("resize", () => $("#d-board").open && drawStrings(false));
+
+/* ---------- challenges: the room's signature mechanic and side goals (data in v2_rooms.py) ---------- */
+function renderTaskBtns() {
+  const el = $("#taskBtns"), want = D.tasks.filter(taskOpen).map(t => t.id).join();
+  if (el.dataset.ids === want) return; el.dataset.ids = want; el.innerHTML = "";
+  D.tasks.filter(taskOpen).forEach(t => { const b = document.createElement("button"); b.dataset.open = "task"; b.dataset.task = t.id; b.textContent = t.title; el.append(b); });
+}
+// Step kinds: choice (radio; multi: checkboxes), order (Move up / Move down), groups (several labelled radio groups checked together).
+// A step with `needs` stays locked until that card is whole (every piece found), so it never grades a fact not yet read; right steps are kept (S.tasks["id:n"]) so later rounds can open.
+const stepOpen = st => !st.needs || D.frags.filter(f => f.card === st.needs).every(f => has(f.id));
+const stepDone = (t, si) => S.tasks[t.id] || S.tasks[`${t.id}:${si}`];
+const cardName = id => (D.cards.find(c => c.id === id) || {}).t || id;
+function radios(fs, name, options, multi, done, answer) {
+  options.forEach((o, oi) => {
+    const lab = document.createElement("label"), inp = document.createElement("input");
+    inp.type = multi ? "checkbox" : "radio"; inp.name = name; inp.value = o; inp.id = `${name}_${oi}`;
+    if (done) { inp.checked = answer.includes(o); inp.disabled = true; }
+    lab.style.display = "block"; lab.append(inp, " " + o); fs.append(lab);
+  });
+}
+function renderTask() {
+  const t = D.tasks.find(x => x.id === curTask), done = S.tasks[t.id], el = $("#taskSteps");
+  $("#h-task").textContent = (t.kind === "signature" ? "Room challenge: " : "Side goal: ") + t.title;
+  $("#taskIntro").textContent = t.intro; el.innerHTML = "";
+  t.steps.forEach((st, si) => {
+    const fs = document.createElement("fieldset"); fs.className = "goal"; fs.dataset.si = si; fs.innerHTML = "<legend></legend>";
+    fs.querySelector("legend").textContent = st.prompt; const sd = !!stepDone(t, si);
+    if (!stepOpen(st)) { const p = document.createElement("p"); p.textContent = `Locked. This opens when you rebuild the page “${cardName(st.needs)}”.`; fs.append(p); }
+    else if (st.kind === "order") {
+      const ol = document.createElement("ol"); ol.className = "order";
+      (sd ? st.answer : st.options).forEach(o => {
+        const li = document.createElement("li"); li.dataset.v = o; li.append(o + " ");
+        if (!sd) for (const [dir, lab] of [[-1, "Move up"], [1, "Move down"]]) {
+          const b = document.createElement("button"); b.type = "button"; b.textContent = lab; b.setAttribute("aria-label", `${lab}: ${o}`);
+          b.onclick = () => { const sib = dir < 0 ? li.previousElementSibling : li.nextElementSibling; if (!sib) return;
+            dir < 0 ? ol.insertBefore(li, sib) : ol.insertBefore(sib, li); b.focus();
+            const m = $("#taskMsg"); m.className = "msg"; m.textContent = `${o}: position ${[...ol.children].indexOf(li) + 1} of ${ol.children.length}.`; };
+          li.append(b, " ");
+        }
+        ol.append(li);
+      });
+      fs.append(ol);
+    } else if (st.kind === "groups") st.groups.forEach((g, gi) => {
+      const sub = document.createElement("fieldset"); sub.innerHTML = "<legend></legend>"; sub.querySelector("legend").textContent = g.label;
+      radios(sub, `ts${si}g${gi}`, g.options, false, sd, g.answer); fs.append(sub);
+    });
+    else radios(fs, `ts${si}`, st.options, !!st.multi, sd, st.answer);
+    el.append(fs);
+  });
+  const open = t.steps.some((st, si) => stepOpen(st) && !stepDone(t, si));
+  const m = $("#taskMsg"); m.className = "msg" + (done ? " ok" : ""); m.textContent = done ? t.solved : open ? "" : "The next part is still locked. Keep searching.";
+  $("#taskCheck").disabled = !!done || !open;
+}
+$("#taskCheck").onclick = () => {
+  const t = D.tasks.find(x => x.id === curTask), m = $("#taskMsg"), key = a => [...a].sort().join("|");
+  const picked = n => $$(`#taskSteps input[name="${n}"]:checked`).map(i => i.value);
+  const bad = [], live = t.steps.map((st, si) => si).filter(si => stepOpen(t.steps[si]) && !stepDone(t, si));
+  for (const si of live) {
+    const st = t.steps[si]; let ok;
+    if (st.kind === "order") ok = $$(`#taskSteps fieldset[data-si="${si}"] li`).map(li => li.dataset.v).join("|") === st.answer.join("|");
+    else if (st.kind === "groups") { const g = st.groups.filter((g, gi) => key(picked(`ts${si}g${gi}`)) !== key(g.answer)).map(g => g.label); ok = !g.length; if (!ok) bad.push(g.join(" and ") + ": not quite"); }
+    else ok = key(picked(`ts${si}`)) === key(st.answer);
+    if (ok) S.tasks[`${t.id}:${si}`] = true; else if (st.kind !== "groups") bad.push(st.prompt);
+  }
+  save();
+  if (t.steps.every((st, si) => stepDone(t, si))) { S.tasks[t.id] = true; save(); hud(); tone("right"); caption((t.cue || "[Stagehands cheer]") + " " + t.solved); renderTask(); m.focus(); return; }
+  hud();
+  if (!bad.length) { tone("right"); renderTask(); m.className = "msg ok"; m.textContent = "Right. The next part opens when you find more pieces."; m.focus(); return; }
+  oil(-10, "Not quite.");
+  m.className = "msg bad"; m.textContent = `${bad.length} of ${live.length} answers aren't right yet (${bad.join("; ")}). Oil −10. Re-read the pages you've found` + (t.clue ? `. ${t.clue}` : ".");
+};
+$("#taskMsg").tabIndex = -1;
+
+/* ---------- The Performance: riddles as stage emergencies, audience meter, no timer ---------- */
+const EM = D.emergencies;
+let P = {aud: 40, streak: 0, pool: [], cur: null, answered: false, used: new Set()};
+function deal() {
+  let left = D.qs.map((_, i) => i).filter(i => !P.used.has(i)); if (left.length < 6) { P.used.clear(); left = D.qs.map((_, i) => i); }
+  P.pool = left.sort(() => Math.random() - .5);
+}
+function nextQ() { if (!P.pool.length) deal(); P.cur = P.pool.pop(); P.used.add(P.cur); P.answered = false;
+  P.order = D.qs[P.cur].o.map((_, i) => i).sort(() => Math.random() - .5); }  // most riddles keep the answer first, so shuffle
+function renderPerf() {
+  $("#audGauge").hidden = false;
+  if (S.perfWon && P.cur === null) { $("#perfStatus").textContent = "You already earned a standing ovation. Play again any time for practice."; }
+  if (P.cur === null) { deal(); nextQ(); }
+  const q = D.qs[P.cur];
+  $("#perfStatus").textContent = `Audience ${P.aud}%. Streak ${P.streak}. Reach 100% for a standing ovation. No clock: take your time.`;
+  $("#perfEm").textContent = EM[P.cur % EM.length] + " Call it:";
+  $("#perfQ").textContent = q.q;
+  const o = $("#perfOpts"); o.innerHTML = "";
+  P.order.forEach(i => { const b = document.createElement("button"); b.textContent = q.o[i]; b.dataset.i = i; b.onclick = () => answer(i, b); o.append(b); });
+  $("#perfMsg").textContent = ""; $("#perfMsg").className = "msg"; $("#perfNext").hidden = true;
+  audHud();
+}
+function audHud() { $("#audText").textContent = `Audience: ${P.aud}%`; $("#audBar").style.width = P.aud + "%"; }
+function answer(i, btn) {
+  if (P.answered) return; P.answered = true;
+  const q = D.qs[P.cur], ok = i === q.a, m = $("#perfMsg");
+  [...$("#perfOpts").children].forEach(b => { const k = +b.dataset.i; b.disabled = true; if (k === q.a) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); });
+  if (ok) {
+    P.streak++; const gain = P.streak >= 3 ? 30 : 20; P.aud = Math.min(100, P.aud + gain); tone("right");
+    m.className = "msg ok"; m.textContent = (P.streak >= 3 ? `Streak of ${P.streak}! The house roars. ` : "Right call. ") + q.why;
+  } else {
+    P.streak = 0; P.aud = Math.max(0, P.aud - 20); tone("wrong"); oil(-10, "Wrong cue.");
+    m.className = "msg bad"; m.textContent = `Wrong call. The right one: “${q.o[q.a]}”. ${q.why}`;
+  }
+  audHud();
+  const nx = $("#perfNext"); nx.hidden = false;
+  if (P.aud >= 100) {
+    S.perfWon = true; save(); recordWin(new Date().toISOString()); tone("applause"); caption("[Applause] A standing ovation! The house lights come up.");
+    m.textContent += " Standing ovation! The house lights come up. The ghost light's first fragment is yours.";
+    nx.textContent = "Take a bow"; nx.onclick = () => { P = {aud: 40, streak: 0, pool: [], cur: null, answered: false, used: new Set()}; $("#d-perf").close(); hud(); };
+    window.GL && GL.sync();
+  } else if (P.aud <= 0) {
+    caption("[The audience walks out] The scene resets with new questions.");
+    m.textContent += " The audience walks out. Reset: new questions, audience back to 40%.";
+    nx.textContent = "Reset the scene"; nx.onclick = () => { P.aud = 40; P.streak = 0; deal(); nextQ(); renderPerf(); $("#perfQ").focus(); };
+  } else { nx.textContent = "Next cue"; nx.onclick = () => { nextQ(); renderPerf(); $("#perfQ").focus(); }; }
+  nx.focus();
+}
+$("#perfQ").tabIndex = -1;
+
+/* ---------- settings ---------- */
+function renderSettings() { $("#sMode").value = S.set.mode; $("#sQual").value = S.set.quality; $("#sRet").value = S.set.ret ?? "n"; $("#sRetC").value = S.set.retc ?? "cream"; $("#sMotion").checked = S.set.reduce; $("#sSound").checked = S.set.sound; $("#sKeys").checked = keysOn(); }
+$("#sMode").onchange = e => { S.set.modeChosen = true; setMode(e.target.value); };
+$("#sQual").onchange = e => { S.set.quality = e.target.value; save(); window.GL && GL.quality(); };
+function applyRet() { const c = $("#crosshair"); c.classList.toggle("r-l", S.set.ret === "l"); c.classList.toggle("r-xl", S.set.ret === "xl"); c.classList.toggle("hc", S.set.retc === "hc"); }  // reticle size and colour (user: "this is still difficult to see")
+// the aiming mark is one choice for the Hub and every room: kept in the shared prefs the Hub writes (auditor 2026-12-08)
+const AIM = "stageWorldTimeline.v1.prefs", aimGet = () => { try { return JSON.parse(localStorage.getItem(AIM) || "{}"); } catch (_) { return {}; } };
+{ const p = aimGet(); if (p.ret) S.set.ret = p.ret; if (p.retc) S.set.retc = p.retc; }
+const aimSet = (k, v) => { const p = aimGet(); p[k] = v; try { localStorage.setItem(AIM, JSON.stringify(p)); } catch (_) {} };
+$("#sRet").onchange = e => { S.set.ret = e.target.value; aimSet("ret", S.set.ret); save(); applyRet(); };
+$("#sRetC").onchange = e => { S.set.retc = e.target.value; aimSet("retc", S.set.retc); save(); applyRet(); };
+$("#sLang").value = aimGet().lang === "es" ? "es" : "en"; $("#sLang").onchange = e => { aimSet("lang", e.target.value); langGo(); };  /* shared pref; langGo moves to the other-language page */
+applyRet();
+$("#sMotion").onchange = e => { S.set.reduce = e.target.checked; save(); hud(); };
+$("#sSound").onchange = e => { S.set.sound = e.target.checked; save(); };
+$("#sKeys").onchange = e => { try { localStorage.setItem(PKEY, JSON.stringify({...prefs(), keys: e.target.checked})); } catch (_) {} renderKbd(); };
+function renderKbd() { $$("nav.tools kbd").forEach(k => k.hidden = !keysOn()); }
+$("#sReset").onclick = () => { if (confirm(`Start ${D.title} over?` + " Your found pieces and cases will be cleared.")) { localStorage.removeItem(KEY); location.reload(); } };
+function setMode(m) {
+  fellBack = false; S.set.mode = m; save();
+  document.body.classList.toggle("mode-3d", m === "3d"); document.body.classList.toggle("mode-text", m === "text");
+  if (m === "3d") start3d(); else { renderZones($("#zones")); window.GL && GL.pause(true); }
+  hud();
+}
+
+
+/* ---------- explainers: shown the first times a tool opens, always behind "?" ---------- */
+const HELP = {
+  goals: "Your quest log for this room. 3D: the arrow keys turn and walk. R and F (or Page Up and Page Down) look up and down, and V levels your view. C (or Shift+C) kneels to see under things. E or a click examines what the light finds, and opens or closes a door or lid you face. You can also drag to look, and W A S D move once you click into the view. Text mode lists every place to search. Hidden pieces sit under, behind or inside things: get close, look down (F) or kneel (C), then press E.",
+  book: "Your notebook. Every piece you find is filed here under its page. When you have all the pieces of a page, the whole page comes back, with its date and what was going on around it.",
+  board: "This is where you solve the case. Each question needs one piece of evidence. Choose the piece that answers it and press Link. A right link ties a glowing string; a wrong one costs 15 oil.",
+  search: "Every place in this room as a list, for keyboard or screen-reader play. Search a place to see what's there. Hidden spots show up as “Look closer” under the place they're near.",
+  task: "A challenge for this room. Answer each step from what the pages you found say. A wrong answer costs 10 oil, and you can try again as often as you like.",
+  perf: "The play has started and things keep going wrong. Each emergency is a question: call the right answer. Right calls raise the audience meter, and three in a row is a streak worth extra. Wrong calls lower it. Reach 100% for a standing ovation. If it drops to 0, the audience walks out and the scene restarts with new questions. There's no clock.",
+  oilhelp: "Your lantern runs on oil. Your first hint in each room is free. After that a hint costs 10, a wrong link 15, a wrong answer in a challenge 10, and a wrong cue in the Performance 10. Every hidden piece you find adds 25. At zero the lantern still glows faintly, so you can always keep playing.",
+};
+S.helpOff = S.helpOff || {};
+for (const [id, text] of Object.entries(HELP)) {
+  const h2 = $("#d-" + id + " h2"), q = document.createElement("button"), box = document.createElement("div");
+  q.className = "qbtn"; q.textContent = "? What is this?"; q.setAttribute("aria-controls", "help-" + id);
+  box.className = "help"; box.id = "help-" + id; box.hidden = true;
+  box.innerHTML = `<p></p><label><input type="checkbox" checked> Don't open this automatically again</label> <button>Got it</button>`;
+  box.querySelector("p").textContent = text;
+  q.onclick = () => { setHelp(id, box.hidden); if (!box.hidden) box.querySelector("p").focus(); };
+  box.querySelector("p").tabIndex = -1;
+  box.querySelector("button").onclick = () => {
+    if (box.querySelector("input").checked) { S.helpOff[id] = true; save(); }
+    if (id === "oilhelp") return $("#d-oilhelp").close();
+    setHelp(id, false); q.focus();
+  };
+  h2.after(q, box); if (id === "oilhelp") q.hidden = true;
+}
+function setHelp(id, show) { const b = $("#help-" + id); b.hidden = !show; b.previousElementSibling.setAttribute("aria-expanded", show); }
+
+/* ---------- Goals: a quest log for both modes ---------- */
+function renderGoals() {
+  const hid = D.frags.filter(f => f.hidden), hidGot = hid.filter(f => has(f.id)).length;
+  const caseGot = caseFrags().filter(has).length, linked = Object.keys(S.links).length;
+  const G = [
+    {t: "Main case: " + D.case.title, done: S.caseDone,
+     what: D.case.goal,
+     st: S.caseDone ? "Done. The record is restored." : `${caseGot} of ${caseFrags().length} case pieces found, ${linked} of ${D.case.slots.length} links made.`},
+    {t: "The Performance", done: S.perfWon,
+     what: "Save the scene by calling the right cues until the audience gives you a standing ovation. No timer.",
+     st: S.perfWon ? "Done. Standing ovation." : S.caseDone ? "Open now: press The Performance (P)." : "Locked. It opens when you solve the main case."},
+    ...D.tasks.map(t => ({t: (t.kind === "signature" ? "Room challenge: " : "Side goal: ") + t.title, done: !!S.tasks[t.id], what: t.what,
+     st: S.tasks[t.id] ? "Done." : taskOpen(t) ? `Open now: press “${t.title}”.` + (t.clue ? " " + t.clue : "") : `Locked. It opens when you find ${t.lock}.`})),
+    {t: "Side goal: Lost pages", done: hidGot === hid.length,
+     what: "Pieces tucked out of sight: under seats, behind things, inside things. Get close, look down (F) or kneel (C) to see under things, look into open pots and chests, then press E. Each one refills your lantern oil by 25.",
+     st: `${hidGot} of ${hid.length} found.`},
+    {t: "Your Prompt Book", done: D.frags.every(f => has(f.id)),
+     what: "Your notebook, where every piece is filed. All the pieces of a page bring the whole page back.",
+     st: `${D.cards.filter(c => cardDone(c.id)).length} of ${D.cards.length} pages whole, ${S.found.length} of ${D.frags.length} pieces found.`},
+  ];
+  if (lastCap) G.push({t: "Last message", done: false, what: lastCap, st: ""});
+  const el = $("#goalList"); el.innerHTML = "";
+  for (const g of G) {
+    const a = document.createElement("section"); a.className = "goal" + (g.done ? " done" : "");
+    a.innerHTML = "<h3></h3><p></p><p class='st'></p>";
+    a.querySelector("h3").textContent = (g.done ? "✓ " : "") + g.t; a.querySelectorAll("p")[0].textContent = g.what; a.querySelectorAll("p")[1].textContent = g.st;
+    el.append(a);
+  }
+}
+
+/* ---------- keys ---------- */
+addEventListener("keydown", e => {
+  if (document.querySelector("dialog[open]") || e.target.matches("input,select,textarea") || !keysOn() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const map = {j: "book", b: "board", t: "search", g: "goals", p: S.caseDone && "perf"};
+  if (map[k]) { e.preventDefault(); openDlg(map[k], document.activeElement); }
+  else if (k === "h") $("#bHint").click();
+});
+
+/* ---------- 3D (loaded on demand; text mode never needs it) ---------- */
+let loading3d;
+function start3d() {
+  if (window.GL) return GL.pause(false);
+  if (loading3d) return; loading3d = true;
+  import(`./${D.room}-v2.scene.js`).then(m => { window.GL = m.init({D, S, save, collect, caption, hud, tip, lookTip}); hud(); })
+    .catch(err => { console.error(err); dispatchEvent(new Event("gl-ready")); setMode("text"); fellBack = true; save(); loading3d = false; caption("3D couldn't start this time, so you're in text mode. Everything works the same. You can try 3D again in Settings."); });
+}
+
+/* ---------- boot ---------- */
+$("#caseBrief").textContent = D.case.brief;
+$("#introTasks").textContent = D.tasks.map(t => t.title.toLowerCase()).join(", ");
+renderZones($("#zones")); renderKbd(); hintLabel();
+if (S.set.mode === "text" && !S.set.modeChosen) S.set.mode = "3d";  // a "text" the player never picked (saves from before the fallback fix) gets 3D again
+setMode(S.set.mode);
+// a slow computer can freeze for seconds while the set is built: do it here, behind a status, with Begin held until the theatre is ready
+if (S.set.mode === "3d" && !window.__glReady) { $("#begin").setAttribute("aria-disabled", "true"); $("#prep").textContent = "Preparing the theatre…"; }
+addEventListener("gl-ready", () => { window.__glReady = true; if ($("#begin").hasAttribute("aria-disabled")) { $("#begin").removeAttribute("aria-disabled"); $("#prep").textContent = "The theatre is ready."; if (S.seen) caption("The theatre is ready."); } }, { once: true });
+setTimeout(() => { if (!window.__glReady) dispatchEvent(new Event("gl-ready")); }, 90000);  // never leave Begin dead: after 90 s run as before (auditor 2026-12-14)
+$("#begin").onclick = () => { if ($("#begin").hasAttribute("aria-disabled")) return; S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("3d"); caption("Stage Manager: Standby to search… Go."); };
+$("#beginText").onclick = () => { S.seen = true; S.set.modeChosen = true; save(); $("#d-intro").close(); setMode("text"); $("#tmh").focus(); };
+$("#tmh").tabIndex = -1;
+if (!S.seen) openDlg("intro", $("#objective")); else caption(S.set.mode === "3d" && !window.__glReady ? "Preparing the theatre…" : "Welcome back, Dramaturg. Your evidence is where you pinned it.");  // a returning 3D player waits here, play keys held
+hud();
+</script>
+</body>
+</html>

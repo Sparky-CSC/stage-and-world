@@ -13,7 +13,7 @@ langGo();</script><!--/LANGSWITCH-->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23111%27/%3E%3Ccircle cx=%2716%27 cy=%2711%27 r=%276%27 fill=%27%23ffd27a%27/%3E%3Cpath d=%27M16 17v10M11 27h10%27 stroke=%27%23cbb68a%27 stroke-width=%272%27/%3E%3C/svg%3E">
 <meta name="robots" content="noindex">
 <script>window.ASSET_V = {"assets/ancient/ancient-set.glb": "71256ec515"};</script>
-<script type="importmap">{"imports": {"three": "./assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "./assets/vendor/three@0.160.0/examples/jsm/", "./v2-engine.js": "./v2-engine.js?v=c3c4925dd3", "./ancient-v2.scene.js": "./ancient-v2.scene.js?v=8c12f57bfb"}}</script>
+<script type="importmap">{"imports": {"three": "./assets/vendor/three@0.160.0/build/three.module.js", "three/addons/": "./assets/vendor/three@0.160.0/examples/jsm/", "./v2-engine.js": "./v2-engine.js?v=3a450f7c9d", "./ancient-v2.scene.js": "./ancient-v2.scene.js?v=8c12f57bfb"}}</script>
 <link rel="stylesheet" href="./assets/vendor/fonts/fonts.css">
 <style>
 :root{--bg:#07080b;--ink:#ece6d8;--dim:#b8b0a0;--amber:#f2b45a;--ok:#8fd19e;--bad:#f2a09a;--panel:#111318;--line:#3a3d46;
@@ -62,7 +62,8 @@ body.mode-text #tip{display:none}
 #textmode{max-width:860px;margin:0 auto;padding:150px 18px 120px}
 #textmode h2{font:400 26px var(--serif)}
 .zone{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--panel)}
-.zone h3{margin:0 0 6px;font-size:17px}
+.zone h3,.zone h4{margin:0 0 6px;font-size:17px}
+.group{margin:26px 0 4px;font:400 22px var(--serif)}
 .zone ul{margin:6px 0 0;padding-left:20px}
 body.mode-text #stage,body.mode-text #crosshair,body.mode-text #peek{display:none}
 body.mode-3d #textmode{display:none}
@@ -147,7 +148,7 @@ dialog h2{font:400 26px/1.2 var(--serif);margin:0 0 10px}
   <button id="bPerf" data-open="perf" hidden>The Performance<kbd>P</kbd></button>
   <button id="bHint">Hint (first one free)<kbd>H</kbd></button>
   <button data-open="settings">Settings</button>
-  <a href="hub.html" style="align-self:center">Back to the Hub</a>
+  <a href="hub.html" style="align-self:center;background:var(--panel);padding:6px 10px;border-radius:8px">Back to the Hub</a>
 </nav>
 <div id="captions" role="status" aria-live="polite"></div>
 
@@ -428,10 +429,12 @@ window.collect = collect;
 /* ---------- text mode: places to search ---------- */
 function renderZones(el) {
   el.innerHTML = "";
-  for (const z of D.open) {
+  for (const [title, parts, places] of D.groups || [["", "", D.open]]) {  // a room of several places lists them under one heading each
+    if (title) { const h = document.createElement("h3"), p = document.createElement("p"); h.className = "group"; h.textContent = title; p.textContent = `Parts to know: ${parts}.`; el.append(h, p); }
+  for (const z of places) {
     const box = document.createElement("div"); box.className = "zone";
     const fr = D.frags.filter(f => f.zone === z), open = S.searched.includes(z);
-    box.innerHTML = `<h3>${D.zones[z][0].toUpperCase() + D.zones[z].slice(1)}</h3>`;
+    box.innerHTML = `<h${title ? 4 : 3}>${D.zones[z][0].toUpperCase() + D.zones[z].slice(1)}</h${title ? 4 : 3}>`;
     if (!open) { const b = document.createElement("button"); b.textContent = `Search ${D.zones[z]}`; b.onclick = () => { S.searched.push(z); save(); renderZones(el); el.querySelector(`[data-z="${z}"]`)?.focus(); }; box.append(b); }
     else {
       const ul = document.createElement("ul"); ul.dataset.z = z; ul.tabIndex = -1;
@@ -448,7 +451,7 @@ function renderZones(el) {
       box.append(ul);
     }
     el.append(box);
-  }
+  } }
 }
 
 /* ---------- hints ---------- */

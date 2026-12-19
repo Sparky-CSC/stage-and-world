@@ -12,6 +12,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 export { THREE };
+{ const C = THREE.ShaderChunk, k = "tonemapping_pars_fragment", at = "color = ACESOutputMat * color;";  // near-black goes neutral: 8-bit rounding left lone red steps (1,0,0) on black, which count as red flashes when the view turns
+  if (C[k].includes(at)) C[k] = C[k].replace(at, at + "\n\tcolor = max( color, vec3( 0.0 ) ); { float nbMax = max( color.r, max( color.g, color.b ) ); color = mix( vec3( dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ) ), color, smoothstep( 0.0012, 0.008, nbMax ) ); }"); }
 // KTX2 (ETC1S) twins of the 512 px colour tiles and the sets stay block-compressed on the GPU (about a quarter of the memory of a JPEG);
 // normal maps load as JPEG because no KTX2 encoding of them was smaller than the JPEG (user chose "smaller downloads").
 // The original JPEG or glb is the fallback when a twin is missing or the browser cannot transcode it. Same API as TextureLoader.load.
@@ -110,7 +112,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
   /* ---- light: low ambient, cool moon, the lantern; the room adds its own flames ---- */
   const hemi = new THREE.HemisphereLight(0x33405c, 0x140d08, 0.12); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0x8aa2d6, 0.18); moon.position.set(-8, 14, 6); scene.add(moon);
-  const lantern = new THREE.SpotLight(0xffd8a0, 70, 26, 0.42, 0.65, 1.6);
+  const lantern = new THREE.SpotLight(0xffd8a0, 70, 26, 0.42, 0.95, 1.6);  // soft pool edge: a hard edge swept across a dark column flashed over 3/s (Rome garden flash test 2026-12-17)
   lantern.shadow.mapSize.set(1024, 1024); lantern.shadow.bias = -0.0005;
   { const up = lantern.shadow.updateMatrices; lantern.shadow.updateMatrices = function (l) { const d = l.distance; l.distance = 10; up.call(this, l); l.distance = d; }; }  // shadows only within the beam's useful 10 m, so the shadow pass skips the far scene (the light still reaches 26 m)
   camera.add(lantern); lantern.position.set(0.25, -0.2, 0); lantern.target.position.set(0, 0, -1); camera.add(lantern.target);
@@ -451,7 +453,7 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
   /* ---- loop ---- */
   let paused = false, last = performance.now(), t = 0, playT = 0, nextCheck = 0, autoDone = false; const ft = [];
   // lantern dims as the player nears what it lights (about 3% at 0.45 m, full at 4 m+) so close walls don't wash out
-  let lampBase = 70, lampK = 1, lampD = 4, lampN = 0, snug = 0; const LAMP_OFF = [[0, 0], [.18, 0], [-.18, 0], [0, .18], [0, -.18], [0, .45], [.45, 0], [-.45, 0]];  // wide rays up and sideways catch a low roof or close wall at the beam's edge (mound passage capstone)
+  let lampBase = 70, lampK = 1, lampD = 4, lampN = 0, snug = 0, lampYaw = null, lampPitch = 0, yawWas = 0, spin = 0; const lampDir = new THREE.Vector3(), lampEye = new THREE.PerspectiveCamera(); const LAMP_OFF = [[0, 0], [.18, 0], [-.18, 0], [0, .18], [0, -.18], [0, .45], [.45, 0], [-.45, 0]];  // wide rays up and sideways catch a low roof or close wall at the beam's edge (mound passage capstone)
   function sync() {
     for (const o of objs) o.visible = !S.found.includes(o.userData.frag) && !doors.some(d => d.lid && d.zone === o.userData.zone && !openDoors.has(d.id));  // a shut lid hides what's inside
     for (const c of covers) if (c.t < 0 && S.found.includes(c.frag)) { c.t = S.set.reduce || !started ? 1 : 0; if (started) setTimeout(() => caption("[La tela cruje] Levantas la tela y la doblas a un lado." + " " + document.getElementById("captions").textContent)); }  // after the oil caption that follows at once, which used to overwrite this one
@@ -481,15 +483,21 @@ export function run({ D, S, save, collect, caption, tip = caption, lookTip = () 
     camera.position.set(player.x, player.y + bob, player.z);
     camera.rotation.set(0, 0, 0); camera.rotateY(player.yaw); camera.rotateX(player.pitch);
     camera.updateMatrixWorld();
+    // the held lantern follows the view with a short lag (~0.4 s), as a hand would, so quick back-and-forth turns don't sweep its pool on and off a column several times a second (flash test 2026-12-18)
+    if (lampYaw === null) { lampYaw = yawWas = player.yaw; lampPitch = player.pitch; }
+    if (dt > 0) spin += (Math.min(1, Math.abs(player.yaw - yawWas) / dt / 1.6) - spin) * Math.min(1, dt * 1.5); yawWas = player.yaw;  // 0 at rest, 1 after about a second of fast turning: the light burns lower then, since lit columns sliding across the screen flash too (flash test 2026-12-18)
+    { const k = Math.min(1, dt * 2.5); lampYaw += (player.yaw - lampYaw) * k; lampPitch += (player.pitch - lampPitch) * k;
+      const cp = Math.cos(lampPitch); lampDir.set(-Math.sin(lampYaw) * cp, Math.sin(lampPitch), -Math.cos(lampYaw) * cp).add(camera.position); lantern.target.position.copy(camera.worldToLocal(lampDir)); }
     if ((t * 4 | 0) !== ((t - dt) * 4 | 0)) { labelTick(performance.now()); growTrees(1); }  // a few checks a second is plenty
-    if (++lampN % 3 === 0) { const d = nearest(scene, camera, LAMP_OFF, 4);  // nearest surface across the rays, so a crack or gap in the middle doesn't fool it
-      lampK = clamp(Math.pow(d / 4, 1.6), 0.02, 1); lampD = d; }  // matches the beam's 1.6 decay so a near wall (down to about 0.35 m) is lit like one at 4 m, never burnt white (main 2026-12-08)
+    if (++lampN % 3 === 0) { lampEye.position.copy(camera.position); lampEye.rotation.set(0, 0, 0); lampEye.rotateY(lampYaw); lampEye.rotateX(lampPitch); lampEye.updateMatrixWorld();  // measured where the lagging light points, not where the view points: view rays catching passing columns halved the light again and again (flash trace 2026-12-18)
+      const d = nearest(scene, lampEye, LAMP_OFF, 4);  // nearest surface across the rays, so a crack or gap in the middle doesn't fool it
+      lampK = clamp(Math.pow(d / 4, 1.6), 0.02, 1) * (0.6 + 0.4 * clamp(d / 0.8, 0, 1)); lampD = d; }  // extra dimming inside 0.8 m, so turning at a column can't flash it (flash test 2026-12-17)  // matches the beam's 1.6 decay so a near wall (down to about 0.35 m) is lit like one at 4 m, never burnt white (main 2026-12-08)
     // no extra cut when looking down: lampK already matches the beam to the real distance, so a second dimmer left the ground near black (user 2026-12-13: "it is everywhere except when i scan this area")
     // R.inside(x, z): a low passage. The lantern is held in the middle instead of against the wall, and its light spreads to the stones all round (the narrow, dimmed beam left them black)
-    snug += ((kneeling && R.inside?.(player.x, player.z) ? 1 : 0) - snug) * Math.min(1, dt * 6); if (snug < 0.001) snug = 0;
+    snug += ((kneeling && R.inside?.(player.x, player.z) ? 1 : 0) - snug) * Math.min(1, dt * 2); if (snug < 0.001) snug = 0;
     lantern.position.set(0.25 * (1 - snug), -0.2 + 0.25 * snug, 0.15 * snug); lantern.angle = 0.42 + 0.68 * snug; lantern.shadow.bias = -0.0005 - 0.014 * snug; lantern.shadow.normalBias = 0.004 * snug;  // the wide beam needs more bias, or the stones get fine shadow stripes
-    const aim = lampBase * lampK * Math.min(1, (0.48 / Math.max(0.3, Math.sin(-player.pitch))) ** 1.3) * (S.set.quality !== "high" && ROOM.lowLampGain ? 1 + (ROOM.lowLampGain - 1) * clamp((0.5 - Math.sin(-player.pitch)) / 0.5, 0, 1) * clamp((lampD - 1.5) / 1.5, 0, 1) : 1);  // Low has no bloom: a per-room lift for the far view (full when level, none from about -0.52 pitch down, where Low already matches), and none for a surface nearer than 1.5 m, so a near wall never burns (auditor 2026-12-13)  // ground seen from above faces the beam square on and reads brighter than ground ahead; this evens it out (measured 97 ahead vs 169 straight down before)
-    { const want = aim + (Math.max(aim, (S.set.quality === "high" ? 2.3 : 5) * lampBase / 70) - aim) * snug; lantern.intensity = want < lantern.intensity ? want : lantern.intensity + (want - lantern.intensity) * Math.min(1, dt * 6); }  // dims at once, brightens gently: easing down let a close stone flash white for a moment (tester 2026-12-13)
+    const aim = lampBase * lampK * (1 - 0.6 * spin) * Math.min(1, (0.48 / Math.max(0.3, Math.sin(-player.pitch))) ** 1.3) * (S.set.quality !== "high" && ROOM.lowLampGain ? 1 + (ROOM.lowLampGain - 1) * clamp((0.5 - Math.sin(-player.pitch)) / 0.5, 0, 1) * clamp((lampD - 1.5) / 1.5, 0, 1) : 1);  // Low has no bloom: a per-room lift for the far view (full when level, none from about -0.52 pitch down, where Low already matches), and none for a surface nearer than 1.5 m, so a near wall never burns (auditor 2026-12-13)  // ground seen from above faces the beam square on and reads brighter than ground ahead; this evens it out (measured 97 ahead vs 169 straight down before)
+    { const want = aim + (Math.max(aim, (S.set.quality === "high" ? 2.3 : 5) * lampBase / 70 * (1 - 0.6 * spin)) - aim) * snug; lantern.intensity = want < lantern.intensity ? want : lantern.intensity + (want - lantern.intensity) * Math.min(1, dt * 0.8); }  // brightening over ~1.2 s: turning at a column dimmed and re-lit it several times a second (flash test 2026-12-18)  // dims at once, brightens gently: easing down let a close stone flash white for a moment (tester 2026-12-13)
     for (const T of R.torches) { const f = S.set.reduce ? 1 : 0.88 + 0.12 * Math.sin(t * 2.3 + T.seed) * Math.sin(t * 1.1 + T.seed * 2); T.L.intensity = T.power * f; T.flame.children.forEach(k => { if (k.userData.billboard) k.rotation.y = Math.atan2(camera.position.x - T.flame.position.x, camera.position.z - T.flame.position.z) + k.position.x * 3; else if (k.userData.ember) k.material.emissiveIntensity = 0.7 + f * 0.9 * Math.abs(Math.sin(t * 1.3 + k.userData.ember)); }); }
     if (!S.set.reduce) flameTime.value = t;  // reduce-motion: a still flame
     if (!S.set.reduce) { const a = dustG.attributes.position; for (let i = 0; i < dustN; i++) { let y = a.array[i * 3 + 1] - dt * 0.08; if (y < 0) y = 7; a.array[i * 3 + 1] = y; } a.needsUpdate = true; }
